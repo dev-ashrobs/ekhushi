@@ -1,0 +1,655 @@
+/* ============================================
+   Design tokens
+   Colors default here, then overridden per-visitor
+   by theme.js from config.js. Chosen for warm,
+   celebratory contrast that still reads cleanly
+   at small button sizes (WCAG AA on white/cream).
+   ============================================ */
+:root {
+    /* Colors */
+    --background-color-1: #FDEBEA;
+    --background-color-2: #FBDDBB;
+    --button-color: #C2185B;
+    --button-hover: #A8134C;
+    --text-color: #7A2E45;
+    --accent-gold: #D4A24C;          /* decorative only (borders, candle stripes) — not WCAG-safe as text */
+    --accent-gold-text: #8A6122;     /* darker, AA-contrast-safe variant for small text/labels */
+
+    --ink: #3F2A34;                 /* body text — warm near-black, easier on the eye than pure black */
+    --surface: rgba(255, 255, 255, 0.94);
+    --surface-soft: rgba(255, 255, 255, 0.6);
+
+    /* Spacing scale (8px baseline) */
+    --space-1: 8px;
+    --space-2: 16px;
+    --space-3: 24px;
+    --space-4: 32px;
+    --space-5: 48px;
+
+    /* Animations */
+    --float-duration: 16s;
+    --float-distance: 50px;
+    --bounce-speed: 0.6s;
+    --heart-explosion-size: 1.4;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: linear-gradient(135deg, var(--background-color-1), var(--background-color-2));
+    font-family: 'Poppins', Arial, sans-serif;
+    color: var(--ink);
+    overflow-x: hidden;
+    padding-top: 76px;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+}
+
+/* Visible focus ring for keyboard users on every interactive element */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 3px;
+}
+
+/* ============================================
+   Card container shared by every page
+   ============================================ */
+.container {
+    background: var(--surface);
+    padding: var(--space-4) var(--space-4);
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(122, 46, 69, 0.12);
+    text-align: center;
+    max-width: 620px;
+    width: calc(100% - 32px);
+    margin: var(--space-3) auto;
+    overflow: visible;
+}
+
+h1, h2, h3 {
+    font-family: 'Poppins', Arial, sans-serif;
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0 0 var(--space-2);
+    line-height: 1.25;
+}
+
+h1 {
+    font-size: clamp(1.9rem, 5vw, 2.5rem);
+}
+
+h2 {
+    font-size: clamp(1.3rem, 4vw, 1.6rem);
+}
+
+p {
+    margin: 0 0 var(--space-2);
+    color: var(--ink);
+}
+
+/* ============================================
+   Floating background emojis
+   ============================================ */
+.floating-elements {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.floating-emoji {
+    position: absolute;
+    font-size: 1.8rem;
+    animation: float var(--float-duration) linear infinite;
+    opacity: 0.9;
+}
+
+@keyframes float {
+    0% { transform: translateY(100vh) translateX(0); }
+    100% { transform: translateY(-100px) translateX(var(--float-distance)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .floating-emoji,
+    .heart,
+    .bear {
+        animation: none !important;
+        display: none;
+    }
+}
+
+/* ============================================
+   Buttons — one clear primary action per screen,
+   a visually distinct secondary style for anything
+   optional, and comfortable 44px+ touch targets.
+   ============================================ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 30px;
+    min-height: 48px;
+    margin: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--button-color);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(194, 24, 91, 0.28);
+}
+
+.btn-primary:hover {
+    background: var(--button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(194, 24, 91, 0.32);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--text-color);
+    border: 2px solid rgba(122, 46, 69, 0.25);
+}
+
+.btn-secondary:hover {
+    border-color: var(--text-color);
+    background: rgba(122, 46, 69, 0.06);
+}
+
+.btn-lg {
+    font-size: 1.1rem;
+    padding: 16px 38px;
+}
+
+.btn-quiet {
+    background: transparent;
+    color: rgba(63, 42, 52, 0.55);
+    border: none;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    box-shadow: none;
+}
+
+.btn-quiet:hover {
+    color: var(--text-color);
+    transform: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ============================================
+   Shared 4-page navigation bar
+   ============================================ */
+.site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: clamp(6px, 3vw, 30px);
+    padding: 14px 10px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 14px rgba(122, 46, 69, 0.08);
+    z-index: 1000;
+}
+
+.site-nav-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #b8a3ab;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0.85;
+    transition: opacity 0.2s, color 0.2s;
+    padding: 4px;
+    border-radius: 10px;
+}
+
+.site-nav-step:hover {
+    opacity: 1;
+}
+
+.site-nav-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #f1e4e6;
+    color: #a9909a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.site-nav-step.visited {
+    color: var(--text-color);
+    opacity: 1;
+}
+
+.site-nav-step.visited .site-nav-dot {
+    background: var(--accent-gold-text);
+    color: white;
+}
+
+.site-nav-step.active {
+    color: var(--text-color);
+    opacity: 1;
+}
+
+.site-nav-step.active .site-nav-dot {
+    background: var(--button-color);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(194, 24, 91, 0.16);
+}
+
+.site-nav-label {
+    display: none;
+}
+
+@media (min-width: 560px) {
+    .site-nav-label {
+        display: inline;
+    }
+}
+
+/* ============================================
+   Music control
+   ============================================ */
+.music-controls {
+    position: fixed;
+    top: 78px;
+    right: 16px;
+    z-index: 999;
+}
+
+.music-btn {
+    background: var(--surface);
+    color: var(--text-color);
+    border: 2px solid rgba(122, 46, 69, 0.15);
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(122, 46, 69, 0.1);
+}
+
+.music-btn:hover {
+    transform: scale(1.04);
+    border-color: var(--button-color);
+    color: var(--button-color);
+}
+
+/* ============================================
+   Page 1: Landing / cover
+   ============================================ */
+.landing-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.78rem;
+    color: var(--accent-gold-text);
+    font-weight: 700;
+    margin-bottom: var(--space-1);
+}
+
+.landing-tagline {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: #5c4750;
+    margin: var(--space-2) 0;
+}
+
+.landing-from {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.7rem;
+    color: var(--text-color);
+    margin: var(--space-1) 0 var(--space-3);
+}
+
+/* ============================================
+   Page 2: Timeline
+   ============================================ */
+.timeline-intro {
+    color: #5c4750;
+    margin-bottom: var(--space-3);
+}
+
+.timeline {
+    position: relative;
+    text-align: left;
+    margin: var(--space-3) 0;
+    padding-left: 6px;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: 27px;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--accent-gold), var(--button-color));
+    border-radius: 3px;
+    opacity: 0.5;
+}
+
+.timeline-item {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    margin-bottom: var(--space-3);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.timeline-item.revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.timeline-icon {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--accent-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.timeline-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.timeline-body {
+    background: var(--surface-soft);
+    border-radius: 14px;
+    padding: 12px 16px;
+    flex: 1;
+}
+
+.timeline-date {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--button-color);
+    font-weight: 700;
+}
+
+.timeline-title {
+    margin: 4px 0;
+    color: var(--text-color);
+    font-size: 1.05rem;
+}
+
+.timeline-text {
+    margin: 0;
+    color: #5c4750;
+    font-size: 0.94rem;
+    line-height: 1.5;
+}
+
+/* ============================================
+   Page 3: Make a wish (birthday cake + candles)
+   ============================================ */
+.wish-intro {
+    color: #5c4750;
+    margin-bottom: var(--space-3);
+}
+
+.cake-wrap {
+    position: relative;
+    margin: var(--space-4) auto var(--space-3);
+    width: 240px;
+    height: 190px;
+}
+
+.candles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+}
+
+.candle {
+    background: transparent;
+    border: none;
+    padding: 0;
+    width: 34px;
+    height: 78px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.candle-stick {
+    width: 10px;
+    height: 40px;
+    margin-top: 30px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(
+        45deg,
+        var(--button-color),
+        var(--button-color) 4px,
+        #fff 4px,
+        #fff 8px
+    );
+}
+
+.candle-flame {
+    position: absolute;
+    top: 4px;
+    width: 14px;
+    height: 20px;
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    background: radial-gradient(circle at 50% 70%, #FFE38A 0%, #FFB347 55%, #FF7A45 100%);
+    box-shadow: 0 0 12px rgba(255, 170, 60, 0.7);
+    animation: flicker 0.4s ease-in-out infinite alternate;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+@keyframes flicker {
+    from { transform: scaleY(1) rotate(-2deg); }
+    to { transform: scaleY(1.08) rotate(2deg); }
+}
+
+.candle.blown .candle-flame {
+    opacity: 0;
+    transform: scale(0.2);
+}
+
+.candle-smoke {
+    position: absolute;
+    top: -4px;
+    font-size: 0.8rem;
+    opacity: 0;
+    color: #b8a3ab;
+}
+
+.candle.blown .candle-smoke {
+    animation: smoke-rise 1s ease-out forwards;
+}
+
+@keyframes smoke-rise {
+    0% { opacity: 0.8; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-24px); }
+}
+
+.cake-body {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 210px;
+    height: 100px;
+    background: linear-gradient(180deg, #FFF6E9 0%, #FDEBD8 100%);
+    border: 3px solid var(--accent-gold);
+    border-radius: 18px 18px 26px 26px;
+}
+
+.cake-body::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: -4px;
+    right: -4px;
+    height: 22px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--button-color) 0 16px,
+        var(--accent-gold) 16px 32px
+    );
+    border-radius: 12px;
+}
+
+.wish-progress {
+    color: var(--text-color);
+    font-weight: 600;
+    margin-top: var(--space-2);
+}
+
+.wish-reveal {
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    border-radius: 16px;
+    background: rgba(212, 162, 76, 0.12);
+    color: var(--text-color);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+/* ============================================
+   Page 4: Gift reveal / celebration
+   ============================================ */
+.celebration-emojis {
+    font-size: 2.2rem;
+    margin: var(--space-2) 0;
+    letter-spacing: 4px;
+}
+
+.gift-box {
+    margin: var(--space-3) 0 var(--space-1);
+}
+
+.gift-reveal {
+    margin-top: var(--space-2);
+    padding: var(--space-3);
+    border-radius: 16px;
+    background: rgba(194, 24, 91, 0.08);
+    color: var(--text-color);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.gift-signature {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-top: var(--space-2);
+}
+
+/* ================= optional photographs =================
+   Added by e खुशी. Nothing here renders unless a photo URL is supplied, so
+   a gift without photographs is byte-for-byte the design that was audited.
+
+   `aspect-ratio` reserves the space before the image arrives, so the page
+   never jumps while a photo loads on a slow connection — which is most
+   connections, most of the time.
+
+   Photos never sit under text. The contrast of every palette here was
+   measured, and a photograph behind words would throw all of it away.
+   ======================================================== */
+.ek-photo {
+  margin: 0;
+  overflow: hidden;
+  background: rgba(127, 127, 127, 0.12);
+  line-height: 0;
+}
+.ek-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ek-photo--cover {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  max-width: 300px;
+  margin: 20px auto 4px;
+}
+
+.ek-photo { border-radius: 18px; box-shadow: 0 10px 24px rgba(122, 46, 69, 0.18); }
+.ek-photo--cover { max-width: 260px; }
+
+
+/* ---- the e khushi mark, on every gift (added by e khushi) -------------
+   Sits at the very end of the page, below everything the gift is actually
+   for. Quiet by default and full strength on hover: it is a signature, not
+   a banner, and the person it was made for should reach it last. ------ */
+.ek-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 34px 16px 28px;
+  text-decoration: none;
+  opacity: .85;
+  transition: opacity .2s ease;
+}
+.ek-brand:hover,
+.ek-brand:focus-visible { opacity: 1; }
+.ek-brand img { width: 112px; height: auto; display: block; }
+.ek-brand-cta {
+  font: 600 10.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #2A1230;
+}
+@media (prefers-reduced-motion: reduce) { .ek-brand { transition: none; } }

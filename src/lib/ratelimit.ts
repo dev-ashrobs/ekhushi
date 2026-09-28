@@ -1,0 +1,82 @@
+import { sql } from "drizzle-orm";
+import { db } from "@/db";
+import { log } from "./log";
+
+/**
+ * A counter per key per window, kept in Postgres.
+ *
+ * Not in memory: every request may land on a different serverless instance, so
+ * an in-process counter protects nothing. Postgres is the only thing all of
+ * them share, and at this volume one tiny upsert per write request is free.
+ *
+ * This is the difference between "someone can fill our database overnight" and
+ * "someone gets a 429". It guards availability, and it is the only brake on a
+ * bot creating drafts or hammering a password form.
+ */
+export type Verdict = { ok: true; remaining: number } | { ok: false; retryAfterSec: number };
+
+export async function consume(key: string, limit: number, windowSec: number): Promise<Verdict> {
+  try {
+    const res = await db.execute<{ count: number; window_start: string }>(sql`
+      insert into rate_limits (key, count, window_start)
+      values (${key}, 1, now())
+      on conflict (key) do update set
+        count = case
+          when rate_limits.window_start < now() - make_interval(secs => ${windowSec}) then 1
+          else rate_limits.count + 1
+        end,
+        window_start = case
+          when rate_limits.window_start < now() - make_interval(secs => ${windowSec}) then now()
+          else rate_limits.window_start
+        end
+      returning count, window_start
+    `);
+
+    const row = res.rows[0];
+    if (!row) return { ok: true, remaining: limit - 1 };
+
+    const count = Number(row.count);
+    if (count <= limit) return { ok: true, remaining: limit - count };
+
+    const started = new Date(row.window_start).getTime();
+    const retryAfterSec = Math.max(1, Math.ceil((started + windowSec * 1000 - Date.now()) / 1000));
+    return { ok: false, retryAfterSec };
+  } catch (e) {
+    // Fail open. A limiter that takes the site down when the database hiccups
+    // is worse than the abuse it prevents.
+    log.error({ err: e, key }, "rate limiter unavailable, allowing the request");
+    return { ok: true, remaining: 0 };
+  }
+}
+
+/**
+ * Behind Vercel/Cloudflare the client address is the FIRST entry of
+ * x-forwarded-for; the socket address is the proxy's. A missing header means
+ * we cannot tell people apart, so everyone shares one bucket — deliberately
+ * strict rather than silently unlimited.
+ */
+export function clientIp(req: Request): string {
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0]!.trim();
+  return req.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+/**
+ * Tunable per deployment. If real traffic starts tripping a limit you raise
+ * the number in the host's environment — no code change, no redeploy of the
+ * app image. Defaults are deliberately tight; loosen them from evidence.
+ */
+function envLimit(name: string, fallback: number): number {
+  const v = Number(process.env[name]);
+  return Number.isFinite(v) && v > 0 ? Math.floor(v) : fallback;
+}
+
+export const LIMITS = {
+  draftCreate: { limit: envLimit("RL_DRAFT_CREATE", 20), windowSec: 3600 },
+  draftSave: { limit: envLimit("RL_DRAFT_SAVE", 240), windowSec: 3600 },
+  orderCreate: { limit: envLimit("RL_ORDER_CREATE", 10), windowSec: 3600 },
+  unlock: { limit: envLimit("RL_UNLOCK", 10), windowSec: 900 },
+  // One photo per gift, and a person changing their mind a few times. Tighter
+  // than the others because this is the only endpoint that stores megabytes.
+  photoUpload: { limit: envLimit("RL_PHOTO_UPLOAD", 12), windowSec: 3600 },
+} as const;

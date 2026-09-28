@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Light Everything Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow" id="glow"></div>
+<div class="embers" id="embers"></div>
+
+<div class="rail" id="rail"></div>
+
+<!-- ============ SCENE 1 — Cover ============ -->
+<section class="scene center" id="scene-cover">
+  <div class="lights" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span>
+  </div>
+
+  <p class="eyebrow" id="coverEyebrow"></p>
+  <h1 id="coverTitle"></h1>
+  <p class="lede" id="coverLede"></p>
+  <p class="signature" id="coverSign"></p>
+  <a class="btn btn-primary" href="#reasons" id="coverCta"></a>
+</section>
+
+<!-- ============ SCENE 2 — Reasons ============ -->
+<section class="scene" id="scene-reasons">
+  <div class="center">
+    <p class="eyebrow">Chapter one</p>
+    <h2 id="reasonsTitle"></h2>
+    <p id="reasonsIntro"></p>
+  </div>
+
+  <div class="deck" id="deck"></div>
+
+  <div class="center">
+    <p class="tally" id="tally" aria-live="polite"></p>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="#cover">← Back</a>
+      <a class="btn btn-primary" href="#cake" id="reasonsCta"></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCENE 3 — Cake ============ -->
+<section class="scene center" id="scene-cake">
+  <p class="eyebrow">Chapter two</p>
+  <h2 id="cakeTitle"></h2>
+  <p id="cakeIntro"></p>
+
+  <div class="cake">
+    <div class="candle-row" id="candleRow" role="group" aria-label="Birthday candles"></div>
+    <div class="cake-top" aria-hidden="true"></div>
+    <div class="cake-base" aria-hidden="true"></div>
+  </div>
+
+  <p class="counter" id="counter" aria-live="polite"></p>
+
+  <div id="wishBlock" hidden>
+    <p class="lede" id="wishText"></p>
+  </div>
+
+  <div class="nav-actions">
+    <a class="btn btn-ghost" href="#reasons">← Back</a>
+    <a class="btn btn-primary" href="#gift" id="cakeCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 4 — Gift ============ -->
+<section class="scene center" id="scene-gift">
+  <p class="eyebrow">Chapter three</p>
+  <h2 id="giftTitle"></h2>
+  <p id="giftIntro"></p>
+
+  <div class="parcel" id="parcel">
+    <span class="bow" aria-hidden="true">🎀</span>
+    <div class="parcel-lid" aria-hidden="true"></div>
+    <div class="parcel-body" aria-hidden="true"></div>
+  </div>
+
+  <button class="btn btn-primary" id="unwrapBtn" type="button"></button>
+
+  <div class="letter" id="letter">
+    <p id="letterBody"></p>
+    <p class="letter-sign" id="letterSign"></p>
+  </div>
+
+  <div class="nav-actions">
+    <a class="btn btn-ghost" href="#cake">← Back</a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>

@@ -1,0 +1,494 @@
+:root {
+    /* ---- A garden on soft paper (single committed visual world) ---- */
+    --blush:      #FDF6F0;
+    --blush-2:    #FFFCFA;
+    --edge:       #EADCD2;
+
+    --ink:        #4A3A3F;   /* warm plum-brown, softer than black */
+    --ink-soft:   #6F5C60;
+
+    --sage:       #4F6B4C;   /* text-safe green */
+    --sage-leaf:  #6E8B6A;   /* leaves and stems only */
+    --sage-mist:  #DCE6D8;
+    --rose:       #A54A63;   /* text-safe rose */
+    --rose-petal: #C2607A;   /* petals and fills only */
+    --rose-mist:  #F6E2E7;
+
+    --s1: 4px; --s2: 8px;  --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+    --top-h: 66px;
+    --col: 660px;
+    --bed-h: 128px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--blush); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    /* she is the reader — type runs generous and high-contrast */
+    font-family: 'Mulish', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink);
+    background-color: var(--blush);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(194, 96, 122, 0.07), transparent 42%),
+      radial-gradient(circle at 88% 4%, rgba(110, 139, 106, 0.09), transparent 40%);
+    padding: calc(var(--top-h) + var(--s6)) var(--s4) calc(var(--bed-h) + var(--s8));
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------------- Top trail (progress) ---------------- */
+  .trail {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    min-height: var(--top-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 2vw, 18px);
+    padding: var(--s2) var(--s3);
+    background: rgba(253, 246, 240, 0.95);
+    border-bottom: 1px solid var(--edge);
+    z-index: 100;
+  }
+
+  .step {
+    font-family: 'Kalam', 'Mulish', cursive;
+    font-size: 1.05rem;
+    text-decoration: none;
+    color: var(--ink-soft);
+    padding: 6px 12px;
+    min-height: 42px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  .step:hover { color: var(--ink); background: var(--rose-mist); }
+
+  .step-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--edge);
+    flex: none;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .step.done .step-dot { background: var(--sage-leaf); }
+  .step.here {
+    color: var(--rose);
+    background: var(--rose-mist);
+  }
+  .step.here .step-dot { background: var(--rose-petal); box-shadow: 0 0 0 4px rgba(194, 96, 122, 0.18); }
+
+  .step-word { display: none; }
+  @media (min-width: 640px) { .step-word { display: inline; } }
+
+  /* ---------------- Scenes ---------------- */
+  .scene { display: none; max-width: var(--col); margin: 0 auto; position: relative; z-index: 2; }
+  .scene.on { display: block; }
+
+  #scene-open.on {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - var(--top-h) - var(--bed-h) - var(--s8));
+  }
+
+  .center { text-align: center; }
+
+  h1 {
+    font-family: 'Kalam', cursive;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 9vw, 3.9rem);
+    line-height: 1.12;
+    color: var(--rose);
+    margin: 0 0 var(--s4);
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-family: 'Kalam', cursive;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 6.5vw, 2.7rem);
+    line-height: 1.15;
+    color: var(--sage);
+    margin: 0 0 var(--s3);
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-family: 'Kalam', cursive;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--rose);
+    margin: 0 0 var(--s1);
+  }
+
+  p { margin: 0 0 var(--s4); max-width: 56ch; }
+  .center p { margin-left: auto; margin-right: auto; }
+  .lede { font-size: 1.12rem; }
+  .hand { font-family: 'Kalam', cursive; font-size: 1.2rem; color: var(--ink-soft); }
+
+  /* ---------------- Soft card ---------------- */
+  .card {
+    background: var(--blush-2);
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    padding: var(--s7) var(--s6);
+    box-shadow: 0 14px 34px rgba(74, 58, 63, 0.09);
+  }
+
+  .signed {
+    font-family: 'Kalam', cursive;
+    font-weight: 700;
+    font-size: 1.7rem;
+    color: var(--rose);
+    margin: var(--s5) 0 0;
+  }
+
+  /* ---------------- Buttons ---------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    min-height: 54px;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 999px;
+    font-family: 'Mulish', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+
+  .btn-primary {
+    background: var(--rose);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(165, 74, 99, 0.24);
+  }
+  .btn-primary:hover { background: #8F3D54; transform: translateY(-2px); box-shadow: 0 12px 26px rgba(165, 74, 99, 0.3); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-sage {
+    background: var(--sage);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(79, 107, 76, 0.22);
+  }
+  .btn-sage:hover { background: #405838; transform: translateY(-2px); }
+
+  .btn-soft {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--edge);
+  }
+  .btn-soft:hover { border-color: var(--sage-leaf); background: var(--sage-mist); }
+
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--sage); outline-offset: 3px; }
+
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s6); }
+
+  /* ---------------- Scene 2: things you do (plant a flower) ---------------- */
+  .things { display: grid; gap: var(--s3); margin: var(--s5) 0; text-align: left; }
+
+  .thing {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s4);
+    text-align: left;
+    background: var(--blush-2);
+    border: 1px solid var(--edge);
+    border-left: 5px solid var(--sage-mist);
+    border-radius: 16px;
+    padding: var(--s4) var(--s5) var(--s4) var(--s4);
+    font-family: 'Mulish', sans-serif;
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.2s ease;
+  }
+  .thing:hover { transform: translateX(3px); box-shadow: 0 8px 20px rgba(74, 58, 63, 0.08); }
+
+  .thing-bud {
+    flex: none;
+    width: 34px; height: 34px;
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    line-height: 1;
+    border-radius: 50%;
+    background: var(--sage-mist);
+    transition: background 0.35s ease, transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .thing-body { flex: 1; }
+  .thing-text { display: block; font-size: 1.08rem; font-weight: 600; line-height: 1.45; }
+
+  .thing-note {
+    display: block;
+    font-family: 'Kalam', cursive;
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, opacity 0.35s ease, margin 0.3s ease;
+  }
+
+  .thing.grown {
+    border-left-color: var(--rose-petal);
+    background: #FFFAF6;
+  }
+  .thing.grown .thing-bud { background: var(--rose-mist); transform: scale(1.12); }
+  .thing.grown .thing-note { max-height: 200px; opacity: 1; margin-top: var(--s2); }
+
+  .thing-hint {
+    font-family: 'Kalam', cursive;
+    color: var(--sage);
+    font-size: 1rem;
+    display: block;
+    margin-top: var(--s1);
+  }
+  .thing.grown .thing-hint { display: none; }
+
+  .tally { font-family: 'Kalam', cursive; font-size: 1.15rem; color: var(--ink-soft); }
+
+  /* ---------------- The garden bed (fixed, fills as she reads) ---------------- */
+  .bed {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: var(--bed-h);
+    pointer-events: none;
+    /* above the scenes so the fade can actually veil what scrolls past;
+       the bottom padding on <body> keeps real content clear of it at rest */
+    z-index: 5;
+  }
+
+  /* content scrolling past the garden dissolves into it instead of colliding */
+  .bed::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: calc(var(--bed-h) + 42px);
+    background: linear-gradient(180deg, rgba(253, 246, 240, 0) 0%, rgba(253, 246, 240, 0.92) 46%, var(--blush) 72%);
+  }
+
+  .bed-soil {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 42px;
+    background: linear-gradient(180deg, var(--sage-mist), #CBD9C6);
+    border-top: 2px solid var(--sage-leaf);
+  }
+
+  .bed-plants {
+    position: absolute;
+    left: 0; right: 0; bottom: 34px;
+    height: calc(var(--bed-h) - 34px);
+  }
+
+  .plant {
+    position: absolute;
+    bottom: 0;
+    transform-origin: 50% 100%;
+    animation: sprout 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+  @keyframes sprout {
+    from { transform: scaleY(0.1) translateY(10px); opacity: 0; }
+    to   { transform: scaleY(1) translateY(0); opacity: 1; }
+  }
+
+  /* parked to the right so it never competes with the centred buttons */
+  .bed-caption {
+    position: absolute;
+    right: 14px;
+    bottom: 8px;
+    margin: 0;
+    font-family: 'Kalam', cursive;
+    font-size: 1rem;
+    color: #3C5238;
+    background: rgba(255, 252, 250, 0.75);
+    padding: 2px 14px;
+    border-radius: 999px;
+  }
+
+  /* ---------------- Scene 3: the recipe ---------------- */
+  .recipe { text-align: left; }
+
+  .recipe-head {
+    border-bottom: 2px dashed var(--edge);
+    padding-bottom: var(--s3);
+    margin-bottom: var(--s4);
+  }
+
+  .recipe-meta {
+    font-family: 'Kalam', cursive;
+    font-size: 1.05rem;
+    color: var(--sage);
+  }
+
+  .ing { list-style: none; padding: 0; margin: 0 0 var(--s5); }
+
+  .ing li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s3);
+    padding: var(--s2) 0;
+    border-bottom: 1px dotted var(--edge);
+    font-size: 1.06rem;
+  }
+  .ing li:last-child { border-bottom: none; }
+
+  .ing-amt {
+    flex: none;
+    min-width: 108px;
+    font-weight: 700;
+    color: var(--rose);
+  }
+
+  .method { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+
+  .method li {
+    position: relative;
+    padding: 0 0 var(--s4) 44px;
+    font-size: 1.06rem;
+  }
+  .method li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 2px;
+    width: 30px; height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--sage-mist);
+    color: var(--sage);
+    font-family: 'Mulish', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  /* ---------------- Scene 4: the letter ---------------- */
+  .letter { text-align: left; }
+  .letter p { font-size: 1.13rem; max-width: none; }
+  .letter .greeting {
+    font-family: 'Kalam', cursive;
+    font-weight: 700;
+    font-size: 1.9rem;
+    color: var(--sage);
+    margin-bottom: var(--s3);
+  }
+  /* beats .letter p so the signature keeps its handwriting size */
+  .letter .signed { font-size: 1.7rem; }
+
+  .pressed {
+    display: flex;
+    justify-content: center;
+    gap: var(--s3);
+    margin: var(--s5) 0 0;
+    font-size: 1.5rem;
+  }
+
+  .thanks-count {
+    font-family: 'Kalam', cursive;
+    font-size: 1.15rem;
+    color: var(--ink-soft);
+    min-height: 1.6em;
+    margin-top: var(--s3);
+  }
+
+  /* ---------------- Falling petals ---------------- */
+  .petal {
+    position: fixed;
+    width: 11px; height: 13px;
+    border-radius: 60% 40% 55% 45%;
+    pointer-events: none;
+    z-index: 60;
+    animation: fall 2s ease-out forwards;
+  }
+  @keyframes fall {
+    0%   { opacity: 1; transform: translate(0,0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .petal { display: none; }
+    .plant { animation: none; }
+    .btn, .thing, .step, .thing-bud { transition: none; }
+  }
+
+/* ================= optional photographs =================
+   Added by e खुशी. Nothing here renders unless a photo URL is supplied, so
+   a gift without photographs is byte-for-byte the design that was audited.
+
+   `aspect-ratio` reserves the space before the image arrives, so the page
+   never jumps while a photo loads on a slow connection — which is most
+   connections, most of the time.
+
+   Photos never sit under text. The contrast of every palette here was
+   measured, and a photograph behind words would throw all of it away.
+   ======================================================== */
+.ek-photo {
+  margin: 0;
+  overflow: hidden;
+  background: rgba(127, 127, 127, 0.12);
+  line-height: 0;
+}
+.ek-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ek-photo--cover {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  max-width: 300px;
+  margin: 20px auto 4px;
+}
+
+/* the cover photo is a locket — a true ellipse needs a non-square box, so
+   4:5 with a 50% radius, not 1:1 with a fudged one. The items are little
+   notes pinned in the garden, so they stay soft rectangles. */
+.ek-photo { border: 2px solid rgba(110, 139, 106, 0.5); }
+.ek-photo--cover { aspect-ratio: 4 / 5; max-width: 215px; border-radius: 50%; }
+
+
+
+/* ---- the e khushi mark, on every gift (added by e khushi) -------------
+   Sits at the very end of the page, below everything the gift is actually
+   for. Quiet by default and full strength on hover: it is a signature, not
+   a banner, and the person it was made for should reach it last. ------ */
+.ek-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* the garden bed is fixed to the bottom of the window and paints
+     over anything beneath it, so the mark clears its full height. */
+  padding: 34px 16px 148px;
+  text-decoration: none;
+  opacity: .85;
+  transition: opacity .2s ease;
+}
+.ek-brand:hover,
+.ek-brand:focus-visible { opacity: 1; }
+.ek-brand img { width: 112px; height: auto; display: block; }
+.ek-brand-cta {
+  font: 600 10.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #2A1230;
+}
+@media (prefers-reduced-motion: reduce) { .ek-brand { transition: none; } }

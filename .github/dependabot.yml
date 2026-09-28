@@ -1,0 +1,16 @@
+# Opens a pull request when a dependency has a security fix, so you find out
+# from GitHub rather than from an incident. Weekly is enough for this project.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      all-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

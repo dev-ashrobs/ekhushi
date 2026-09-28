@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gully Cricket Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Mukta:wght@400;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="toran" id="toran" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ SCENE 1 — the scoreboard ============ -->
+<section class="scene center" id="scene-toss">
+  <svg class="ball-art" viewBox="0 0 100 100" role="img" aria-label="A cricket ball">
+    <circle cx="50" cy="50" r="42" fill="#B5232B" stroke="#7A161C" stroke-width="3"/>
+    <path d="M28 16c12 20 12 48 0 68" fill="none" stroke="#FFF9EC" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
+    <path d="M72 16c-12 20-12 48 0 68" fill="none" stroke="#FFF9EC" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
+    <ellipse cx="38" cy="34" rx="9" ry="6" fill="rgba(255,255,255,0.18)" transform="rotate(-25 38 34)"/>
+  </svg>
+
+  <h1 id="coverTitle"></h1>
+  <p class="devanagari" id="coverHindi"></p>
+
+  <div class="board">
+    <div class="board-row"><span id="lblStriker"></span> <b id="valStriker"></b></div>
+    <div class="board-row"><span id="lblMatch"></span> <b id="valMatch"></b></div>
+    <p class="board-status" id="boardStatus"></p>
+    <p class="board-note" id="boardNote"></p>
+  </div>
+
+  <p class="lede" id="coverLede"></p>
+
+  <div class="actions">
+    <a class="btn btn-gold" href="#highlights" id="coverCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 2 — highlights ============ -->
+<section class="scene center" id="scene-highlights">
+  <h2 id="hlTitle"></h2>
+  <p class="sub" id="hlIntro"></p>
+
+  <div class="highlights" id="highlights"></div>
+
+  <p class="runs" id="hlRuns" aria-live="polite"></p>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#toss">← Back</a>
+    <a class="btn btn-gold" href="#record" id="hlCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 3 — the series record ============ -->
+<section class="scene center" id="scene-record">
+  <h2 id="recTitle"></h2>
+  <p class="sub" id="recIntro"></p>
+
+  <div class="teams">
+    <div class="team a" id="teamA"></div>
+    <div class="vs">VS</div>
+    <div class="team b" id="teamB"></div>
+  </div>
+
+  <div class="overs" id="overs"></div>
+
+  <div class="actions">
+    <button class="btn btn-ball" type="button" id="playBtn"></button>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#highlights">← Back</a>
+    <a class="btn btn-gold" href="#award" id="recCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 4 — man of the match ============ -->
+<section class="scene center" id="scene-award">
+  <p class="award" id="awardBand"></p>
+
+  <div class="speech">
+    <h3 id="speechHead"></h3>
+    <p id="speechBody1"></p>
+    <p id="speechBody2"></p>
+    <p class="thread" id="speechThread"></p>
+    <p class="signoff" id="speechSignoff"></p>
+    <p class="hindi" id="speechHindi"></p>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-ball" type="button" id="clapBtn"></button>
+  </div>
+  <p class="clap-count" id="clapCount" aria-live="polite"></p>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#record">← Back</a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>

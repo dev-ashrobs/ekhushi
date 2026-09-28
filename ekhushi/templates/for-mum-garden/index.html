@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Everything You Grew</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="trail" id="trail"></div>
+
+<!-- the garden bed grows across every scene -->
+<div class="bed" aria-hidden="true">
+  <div class="bed-plants" id="bedPlants"></div>
+  <div class="bed-soil"></div>
+  <p class="bed-caption" id="bedCaption"></p>
+</div>
+
+<!-- ============ SCENE 1 — the opening ============ -->
+<section class="scene center" id="scene-open">
+  <div class="card">
+    <p class="hand" id="openKicker"></p>
+    <h1 id="openTitle"></h1>
+    <p class="lede" id="openLede"></p>
+    <p class="signed" id="openSigned"></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="#things" id="openCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 2 — everything you do ============ -->
+<section class="scene center" id="scene-things">
+  <h2 id="thingsTitle"></h2>
+  <p class="hand" id="thingsIntro"></p>
+
+  <div class="things" id="things"></div>
+
+  <p class="tally" id="thingsTally" aria-live="polite"></p>
+
+  <div class="actions">
+    <a class="btn btn-soft" href="#open">← Back</a>
+    <a class="btn btn-primary" href="#recipe" id="thingsCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 3 — the recipe ============ -->
+<section class="scene center" id="scene-recipe">
+  <h2 id="recipeTitle"></h2>
+  <p class="hand" id="recipeIntro"></p>
+
+  <div class="card recipe">
+    <div class="recipe-head">
+      <h3 id="recipeName"></h3>
+      <p class="recipe-meta" id="recipeMeta"></p>
+    </div>
+
+    <h3 id="ingHead"></h3>
+    <ul class="ing" id="ingList"></ul>
+
+    <h3 id="methodHead"></h3>
+    <ol class="method" id="methodList"></ol>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-soft" href="#things">← Back</a>
+    <a class="btn btn-primary" href="#letter" id="recipeCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 4 — the letter ============ -->
+<section class="scene center" id="scene-letter">
+  <div class="card letter">
+    <p class="greeting" id="letterGreeting"></p>
+    <p id="letterBody1"></p>
+    <p id="letterBody2"></p>
+    <p class="signed" id="letterSigned"></p>
+    <p class="pressed" aria-hidden="true">🌸 🌿 🌷</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-sage" type="button" id="thanksBtn"></button>
+  </div>
+  <p class="thanks-count" id="thanksCount" aria-live="polite"></p>
+
+  <div class="actions">
+    <a class="btn btn-soft" href="#recipe">← Back</a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>

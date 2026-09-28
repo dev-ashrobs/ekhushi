@@ -1,0 +1,1 @@
+ALTER TABLE "plans" ALTER COLUMN "days_live" DROP NOT NULL;

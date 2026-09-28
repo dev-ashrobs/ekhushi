@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Us, So Far</title>
+<link href="https://fonts.googleapis.com/css2?family=Khand:wght@500;600;700&family=Anek+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<!-- ============ SCENE 1 — the count ============ -->
+<section class="scene center" id="scene-count">
+  <p class="label" id="countLabel"></p>
+  <h1 id="countTitle"></h1>
+
+  <div class="count-card">
+    <p class="milestone" id="milestone"></p>
+    <p class="breakdown" id="breakdown"></p>
+    <p class="sub" id="countLede"></p>
+
+    <div class="tallies" id="tallies"></div>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-coral" href="#months" id="countCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 2 — every month ============ -->
+<section class="scene center" id="scene-months">
+  <h2 id="monthsTitle"></h2>
+  <p class="sub" id="monthsIntro"></p>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="legend" aria-hidden="true">
+    <span><i style="background:var(--cell)"></i> <span id="legendPlain"></span></span>
+    <span><i style="background:var(--apricot)"></i> <span id="legendNote"></span></span>
+  </p>
+
+  <div class="note" id="notePanel">
+    <p class="note-when" id="noteWhen"></p>
+    <p class="note-what" id="noteWhat"></p>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#count">← Back</a>
+    <a class="btn btn-coral" href="#firsts" id="monthsCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 3 — the firsts ============ -->
+<section class="scene center" id="scene-firsts">
+  <h2 id="firstsTitle"></h2>
+  <p class="sub" id="firstsIntro"></p>
+
+  <div class="firsts" id="firsts"></div>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#months">← Back</a>
+    <a class="btn btn-coral" href="#next" id="firstsCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 4 — the next one ============ -->
+<section class="scene center" id="scene-next">
+  <h2 id="nextTitle"></h2>
+
+  <div class="letter">
+    <h3 id="letterHead"></h3>
+    <p id="letterBody1"></p>
+    <p id="letterBody2"></p>
+
+    <div class="next-up">
+      <p class="next-n" id="nextN"></p>
+      <p class="next-w" id="nextW"></p>
+    </div>
+
+    <p class="signoff" id="letterSignoff"></p>
+    <p class="devanagari" id="letterHindi"></p>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-sea" type="button" id="yesBtn"></button>
+  </div>
+  <p class="yes-count" id="yesCount" aria-live="polite"></p>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#firsts">← Back</a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>

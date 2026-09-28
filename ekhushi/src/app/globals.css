@@ -1,0 +1,809 @@
+  :root {
+    /* Font seam: swapping to next/font/local means overriding just these
+       two on <html>. A var must always be defined — an undefined var makes
+       the whole font-family declaration invalid, not fall through. */
+    --font-display: 'Baloo 2';
+    --font-body: 'Mukta';
+    /* ================= palette, all measured =================
+       The two most festive Indian colours cannot carry text on a light
+       ground — marigold is 1.7:1 and bright rani 4.1:1. On the dark
+       celebration ground marigold is 9.5:1. That is *why* the last screen
+       is dark: it is the only place those colours can mean something. */
+    --cream:    #FFF6F2;
+    --card:     #FFFFFF;
+    --sunk:     #FBEBE4;
+    --hair:     #F0DCD3;   /* dividers only */
+    --edge:     #957D96;   /* 3.5:1 — boundaries on anything selectable */
+
+    --ink:      #2A1633;   /* 15.6:1 */
+    --muted:    #6E5A73;   /*  5.9:1 */
+    --rani:     #C2185B;   /*  5.5:1 — the action colour */
+    --rani-dk:  #9E1349;
+    --rani-br:  #E91E63;   /*  4.1:1 — FILL ONLY on light */
+    --violet:   #5B2A9E;   /*  8.7:1 */
+    --mint:     #0F7A5F;   /*  5.0:1 */
+    --marigold: #FFB020;   /*  1.7:1 on light — DECORATION ONLY. 9.5:1 on dark. */
+
+    --night:    #23103A;   /* the celebration ground */
+    --night-2:  #341A52;
+    --mint-br:  #5CE0B4;   /* 10.6:1 on night */
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px;
+    --r: 18px;
+    --dock: 156px;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: #F0E4DE; }
+
+  /* Found by looking at the checkout: the skip button was showing on a screen
+     that hides it, because `.skip { display: block }` outranks the hidden
+     attribute's UA style. The sheet had the same fault. It never appeared in
+     the hosted build, whose page skeleton carries this exact reset — so the
+     downloadable copy was broken while the preview looked right. Reset it
+     here so the file is correct on its own. */
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #F0E4DE;
+    font-family: var(--font-body), 'Mukta', system-ui, sans-serif;
+    font-size: 16px;              /* never below 16 — 1.4.4 */
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    display: grid; grid-template-columns: 1fr;
+    gap: var(--s6);
+    padding: var(--s5) var(--s4) var(--s7);
+    max-width: 1140px; margin: 0 auto; align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .stage { grid-template-columns: 392px 1fr; gap: var(--s7); padding-top: var(--s7); }
+  }
+
+  .notes { display: none; }
+  @media (min-width: 1000px) { .notes { display: block; order: 2; } }
+
+  .notes h1 {
+    font-family: var(--font-display), 'Baloo 2', system-ui, sans-serif;
+    font-size: 2.1rem; line-height: 1.2; margin: 0 0 var(--s2);
+  }
+  .notes .lede { color: var(--muted); margin: 0 0 var(--s5); max-width: 54ch; }
+
+  .note-card {
+    background: var(--card); border: 1px solid var(--hair);
+    border-radius: var(--r); padding: var(--s4) var(--s5); margin-bottom: var(--s3);
+  }
+  .note-card h3 {
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1.02rem;
+    margin: 0 0 var(--s1); color: var(--violet);
+  }
+  .note-card p { margin: 0; font-size: 0.94rem; color: var(--muted); }
+  .note-card b { color: var(--ink); font-weight: 600; }
+  .note-card + .note-card { margin-top: 0; }
+
+  /* ================= the phone ================= */
+  .phone-wrap { order: 1; display: flex; justify-content: center; }
+
+  .phone {
+    width: 100%; max-width: 392px;
+    background: var(--cream);
+    border-radius: 36px; border: 10px solid #150B22;
+    box-shadow: 0 28px 64px rgba(42, 22, 51, 0.3);
+    overflow: hidden; position: relative;
+    height: 780px; display: flex; flex-direction: column;
+  }
+  @media (max-width: 540px) {
+    .stage { padding: 0; }
+    .phone { max-width: none; height: 100dvh; border: none; border-radius: 0; box-shadow: none; }
+  }
+
+  .notch {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 22px; background: #150B22;
+    border-radius: 0 0 14px 14px; z-index: 30;
+  }
+  @media (max-width: 540px) { .notch { display: none; } }
+
+  .appbar {
+    flex: none; display: flex; align-items: center; gap: var(--s3);
+    padding: 30px var(--s4) var(--s3);
+    background: var(--cream); z-index: 20;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+  @media (max-width: 540px) { .appbar { padding-top: max(env(safe-area-inset-top), 14px); } }
+
+  .iconbtn {
+    flex: none; width: 46px; height: 46px;      /* 2.5.8 target size */
+    border-radius: 14px; border: 1.5px solid var(--edge);
+    background: var(--card); color: var(--ink);
+    font-size: 1.15rem; cursor: pointer;
+    display: grid; place-items: center; font-family: inherit;
+  }
+  .iconbtn:hover { border-color: var(--rani); color: var(--rani); }
+  /* The back button is genuinely absent on screen 1, so it gets `hidden` and
+     leaves the a11y tree. Its slot is held by the wrapper, not by faking the
+     button's display — which is what kept breaking. */
+  .backslot { flex: none; width: 46px; height: 46px; }
+
+  .appname {
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 700;
+    font-size: 1.32rem; flex: 1;
+    /* Devanagari hangs matras above the shirorekha and below the baseline.
+       At line-height 1.1 the matra on खुशी was clipped by the appbar.
+       A Devanagari wordmark needs vertical room a Latin one does not. */
+    line-height: 1.45;
+    display: flex; align-items: baseline; gap: 0.16em;
+  }
+  /* Mixed script. A lowercase Latin "e" is only x-height tall while Devanagari
+     fills the whole em, so at matched font-size the "e" reads as a stray letter
+     rather than a prefix. Set larger and baseline-aligned, the two scripts sit
+     as one word. Colour is decoration only — the name reads the same in
+     greyscale, so 1.4.1 holds. */
+  .appname .e { color: var(--rani); font-size: 1.24em; line-height: 1; }  /* 5.5:1 on cream */
+  .appname .word { line-height: 1.45; }
+
+  .saved {
+    flex: none; font-size: 0.78rem; font-weight: 600; color: var(--mint);
+    opacity: 0; transition: opacity 0.3s ease;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .saved.on { opacity: 1; }
+
+  .track { flex: none; height: 4px; background: var(--sunk); }
+  .track span { display: block; height: 100%; width: 0; background: var(--rani); transition: width 0.45s ease; }
+
+  .body {
+    flex: 1; overflow-y: auto;
+    padding: var(--s5) var(--s4) var(--dock);
+    /* 2.4.11 Focus Not Obscured — a focused field must never end up
+       hidden behind the sticky dock when the browser scrolls to it */
+    scroll-padding-bottom: var(--dock);
+    scroll-padding-top: var(--s4);
+  }
+
+  /* ---- celebration mode flips the whole shell ---- */
+  .phone.party { background: var(--night); }
+  .phone.party .appbar { background: var(--night); }
+  .phone.party .appname { color: var(--cream); }
+  .phone.party .appname .e { color: var(--marigold); }  /* 9.5:1 on night */
+  .phone.party .iconbtn { background: var(--night-2); border-color: #6A4C88; color: var(--cream); }
+  .phone.party .track { background: var(--night-2); }
+  .phone.party .dock { background: linear-gradient(180deg, rgba(35,16,58,0), var(--night) 34%); }
+  /* Caught by the audit: these two are light-ground colours. On the night
+     ground mint fell to 3.29:1 and muted to 2.8:1 — both 1.4.3 failures.
+     Flipping the ground means re-checking every colour that sits on it. */
+  .phone.party .saved { color: var(--mint-br); }   /* 10.6:1 */
+  .phone.party .skip  { color: #C0A8CE; }          /*  8.1:1 */
+  .phone.party .skip:hover { color: var(--cream); }
+
+  /* ================= type ================= */
+  .step-label {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--rani); margin: 0 0 var(--s2);
+  }
+
+  h2.q {
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 700;
+    font-size: 1.72rem; line-height: 1.22; margin: 0 0 var(--s2);
+  }
+  .hint { color: var(--muted); font-size: 0.98rem; margin: 0 0 var(--s5); }
+
+  .hi { font-family: var(--font-body), 'Mukta', sans-serif; }   /* Devanagari spans carry lang="hi" — 3.1.2 */
+
+  /* ================= choice cards ================= */
+  .choices { display: grid; gap: var(--s3); }
+
+  .choice {
+    display: flex; align-items: center; gap: var(--s4);
+    width: 100%; text-align: left;
+    background: var(--card);
+    border: 1.5px solid var(--edge);       /* white on cream is 1.07:1 — the stroke does the edge */
+    border-radius: var(--r); padding: var(--s4);
+    font-family: inherit; font-size: 1rem; color: var(--ink);
+    cursor: pointer; min-height: 76px;
+    transition: border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+  }
+  .choice:hover { border-color: var(--rani); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(42,22,51,0.1); }
+  .choice:active { transform: translateY(0) scale(0.995); }
+
+  .choice-emoji {
+    flex: none; width: 52px; height: 52px; border-radius: 16px;
+    display: grid; place-items: center; font-size: 1.6rem; background: var(--sunk);
+  }
+  .choice-txt { flex: 1; min-width: 0; }
+  .choice-name { font-weight: 700; display: block; font-size: 1.06rem; line-height: 1.3; }
+  .choice-sub { display: block; font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+  .choice-go { flex: none; color: var(--muted); font-size: 1.3rem; }
+
+  .swatch {
+    flex: none; width: 48px; height: 60px; border-radius: 10px;
+    border: 1.5px solid var(--edge); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .swatch i { display: block; flex: 1; }
+  .swatch u {
+    display: grid; place-items: center; height: 17px; text-decoration: none;
+    font-size: 0.44rem; font-weight: 700; letter-spacing: 0.04em;
+  }
+
+  /* ================= form ================= */
+  .field { margin-bottom: var(--s5); }
+  .field label { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+  .field .opt { color: var(--muted); font-weight: 500; font-size: 0.9rem; }
+
+  .field input[type="text"], .field input[type="date"], .field textarea {
+    width: 100%; font-family: inherit; font-size: 1rem; color: var(--ink);
+    background: var(--card); border: 1.5px solid var(--edge);
+    border-radius: 14px; padding: 14px; min-height: 52px;
+  }
+  .field textarea { min-height: 88px; resize: vertical; line-height: 1.6; }
+
+  .helper { font-size: 0.88rem; color: var(--muted); margin: 7px 0 0; }
+
+  /* ---- the starter lines: the blank box is the enemy ---- */
+  .starters {
+    background: var(--sunk); border-radius: 14px;
+    padding: var(--s3); margin-top: var(--s3);
+  }
+  .starters p {
+    margin: 0 0 var(--s2); font-size: 0.88rem; font-weight: 600; color: var(--ink);
+  }
+  .starter {
+    display: block; width: 100%; text-align: left;
+    background: var(--card); border: 1.5px solid var(--edge);
+    border-radius: 12px; padding: 11px 13px; margin-bottom: var(--s2);
+    font-family: inherit; font-size: 0.94rem; line-height: 1.5; color: var(--ink);
+    cursor: pointer; min-height: 48px;
+  }
+  .starter:last-child { margin-bottom: 0; }
+  .starter:hover { border-color: var(--violet); background: #FBF7FF; }
+  .starter b { color: var(--violet); font-weight: 700; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .chip {
+    border: 1.5px solid var(--edge); background: var(--card);
+    border-radius: 999px; padding: 11px 15px; min-height: 48px;
+    font-family: inherit; font-size: 0.95rem; font-weight: 600; color: var(--ink);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  /* 1.4.1 — selection is never colour alone; a tick carries it too */
+  .chip::before { content: ""; font-weight: 800; }
+  .chip[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .chip[aria-pressed="true"]::before { content: "✓ "; }
+
+  /* ================= live preview ================= */
+  .preview { border: 1.5px solid var(--edge); border-radius: var(--r); overflow: hidden; margin-bottom: var(--s5); }
+  .preview-top {
+    display: flex; align-items: center; gap: 8px; padding: 10px var(--s3);
+    background: var(--sunk); font-size: 0.76rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  }
+  .dot3 { display: flex; gap: 4px; }
+  .dot3 i { width: 7px; height: 7px; border-radius: 50%; background: var(--edge); display: block; }
+  .preview-body { padding: var(--s6) var(--s4); text-align: center; min-height: 140px; display: grid; place-content: center; gap: 7px; }
+  .preview-eyebrow { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+  .preview-title { font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1.45rem; line-height: 1.2; font-weight: 700; }
+  .preview-sub { font-size: 0.86rem; opacity: 0.9; }
+
+  /* Reassurance, not the task — kept but shrunk so the starter lines,
+     which ARE the task, clear the fold on a 780px phone. */
+  .privacy {
+    display: flex; gap: 7px; align-items: flex-start;
+    background: #F2FBF7; border: 1px solid #BFE6D6;
+    border-radius: 10px; padding: 7px 10px; margin-bottom: var(--s4);
+    font-size: 0.82rem; line-height: 1.45; color: #0B5C47;
+  }
+
+  /* ================= celebration ================= */
+  .party-wrap { text-align: center; color: var(--cream); }
+  .party-wrap h2.q { color: var(--cream); font-size: 2rem; }
+  .party-wrap .hint { color: #C0A8CE; }
+
+  .big-emoji { font-size: 3.4rem; line-height: 1; margin-bottom: var(--s3); display: block; }
+
+  .party-name {
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 800;
+    font-size: 2.2rem; line-height: 1.1; color: var(--marigold);   /* 9.5:1 here */
+    margin: 0 0 var(--s2);
+  }
+
+  .linkbox {
+    display: flex; align-items: center; gap: var(--s2);
+    border: 1.5px solid #6A4C88; border-radius: 14px;
+    background: var(--night-2); padding: 11px var(--s3); margin-bottom: var(--s3);
+  }
+  .linkbox code {
+    flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: 0.84rem;
+    color: var(--mint-br); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .copy {
+    flex: none; border: none; background: var(--marigold); color: var(--ink);  /* 9.1:1 */
+    border-radius: 10px; padding: 11px 15px; font-family: inherit;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer; min-height: 46px;
+  }
+
+  .sendrow { display: grid; gap: var(--s2); margin-top: var(--s4); }
+  .sendbtn {
+    display: flex; align-items: center; gap: var(--s3);
+    background: var(--night-2); border: 1.5px solid #6A4C88;
+    color: var(--cream); border-radius: 14px; padding: var(--s3) var(--s4);
+    font-family: inherit; font-size: 1rem; font-weight: 600;
+    text-align: left; cursor: pointer; min-height: 58px;
+  }
+  .sendbtn:hover { border-color: var(--mint-br); }
+  .sendbtn span:first-child { font-size: 1.3rem; }
+  .sendbtn small { display: block; font-weight: 400; color: #C0A8CE; font-size: 0.85rem; }
+
+  /* ================= 4. review & pay =================
+     The register drops here on purpose. Every other screen is warm and
+     Hinglish; the money screen is plain, grey-free, and says exactly what
+     will be charged. Playfulness at the moment someone types a card number
+     reads as evasion. Expressiveness is allocated — this is where it is
+     spent on clarity instead. */
+  .plan {
+    display: block; width: 100%; text-align: left; position: relative;
+    background: var(--card); border: 1.5px solid var(--edge);
+    border-radius: var(--r); padding: var(--s4); margin-bottom: var(--s3);
+    font-family: inherit; color: var(--ink); cursor: pointer;
+  }
+  .plan:hover { border-color: var(--rani); }
+  /* 1.4.1 — selection carries a tick and a 3px stroke, never colour alone */
+  .plan[aria-pressed="true"] { border-color: var(--rani); border-width: 3px; padding: calc(var(--s4) - 1.5px); }
+  /* the tick sits top-right on the same line as the price, and "Free" is
+     wider than a rupee figure — leave it room or they overlap */
+  .plan-top { display: flex; align-items: baseline; gap: var(--s2); padding-right: 26px; }
+  .plan-name { font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.15rem; flex: 1; }
+  .plan-price { font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.32rem; color: var(--rani); }
+  .plan-live { font-size: 0.88rem; color: var(--muted); margin: 2px 0 var(--s2); }
+  .plan ul { margin: 0; padding-left: 1.1em; font-size: 0.9rem; line-height: 1.6; }
+  .plan-tick { position: absolute; top: var(--s4); right: var(--s4); font-weight: 800; color: var(--rani); opacity: 0; }
+  .plan[aria-pressed="true"] .plan-tick { opacity: 1; }
+  .plan-flag {
+    display: inline-block; background: var(--violet); color: #fff;   /* 8.7:1 inverted */
+    border-radius: 999px; padding: 3px 9px; font-size: 0.72rem;
+    font-weight: 700; letter-spacing: 0.04em; margin-bottom: 6px;
+  }
+
+  /* the bill. Every line visible, nothing rolled up. */
+  .bill {
+    border: 1.5px solid var(--edge); border-radius: var(--r);
+    background: var(--card); padding: var(--s4); margin-bottom: var(--s4);
+  }
+  .bill h3 { font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1rem; margin: 0 0 var(--s3); }
+  .bill-row { display: flex; justify-content: space-between; gap: var(--s3); font-size: 0.95rem; padding: 5px 0; }
+  .bill-row span:last-child { font-variant-numeric: tabular-nums; }
+  .bill-row.sub { color: var(--muted); font-size: 0.9rem; }
+  .bill-total {
+    display: flex; justify-content: space-between; gap: var(--s3);
+    border-top: 1.5px solid var(--hair); margin-top: var(--s2); padding-top: var(--s3);
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.18rem;
+  }
+  .bill-note { font-size: 0.85rem; color: var(--muted); margin: var(--s2) 0 0; }
+
+  .consent {
+    display: flex; gap: var(--s3); align-items: flex-start;
+    background: var(--sunk); border: 1.5px solid var(--edge);
+    border-radius: 14px; padding: var(--s3); margin-bottom: var(--s3);
+  }
+  .consent input[type="checkbox"] { width: 26px; height: 26px; margin: 0; flex: none; accent-color: var(--rani); }
+  .consent label { display: block; font-size: 0.92rem; line-height: 1.55; }
+  .consent-links { display: flex; flex-wrap: wrap; gap: 0 var(--s1); margin: 2px 0 0 -8px; }
+  .consent.bad { border-color: #B3261E; background: #FDF0EF; }
+
+  .err {
+    display: flex; gap: 7px; align-items: flex-start;
+    color: #8C1D18;                       /* 7.6:1 on cream */
+    font-size: 0.9rem; font-weight: 600; margin: 0 0 var(--s3);
+  }
+  .err:empty { display: none; }
+
+  .paymodes {
+    display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3);
+  }
+  .paymode {
+    border: 1.5px solid var(--edge); border-radius: 10px; background: var(--card);
+    padding: 7px 11px; font-size: 0.85rem; font-weight: 600; color: var(--muted);
+  }
+  .demo {
+    display: flex; gap: 7px; align-items: flex-start;
+    background: #FFF8E6; border: 1px solid #E8CF95; border-radius: 10px;
+    padding: 9px 11px; font-size: 0.85rem; line-height: 1.5;
+    color: #5C4508;                       /* 8.2:1 on its own ground */
+    margin-bottom: var(--s4);
+  }
+
+  .receipt {
+    border: 1.5px solid #6A4C88; border-radius: 14px;
+    background: var(--night-2); padding: var(--s3) var(--s4);
+    margin-top: var(--s4); text-align: left;
+  }
+  .receipt-row { display: flex; justify-content: space-between; gap: var(--s3); font-size: 0.9rem; padding: 3px 0; color: #D9CBE6; }
+  .receipt-row b { color: var(--cream); font-weight: 700; }
+  .receipt .invoice {
+    display: inline-block; margin-top: var(--s2); background: none; border: none;
+    color: var(--mint-br); font-family: inherit; font-size: 0.9rem; font-weight: 600;
+    text-decoration: underline; cursor: pointer; padding: 12px 0; min-height: 44px;
+  }
+
+  /* ================= the legal footer =================
+     One element, placed after every screen inside the scroller, so it lands
+     under whichever screen is showing. Razorpay's activation check looks for
+     these links being reachable, and a buyer looks for them before paying —
+     same requirement from two directions. */
+  .legal {
+    border-top: 1px solid var(--hair);
+    margin-top: var(--s7); padding-top: var(--s3);
+    display: flex; flex-wrap: wrap; gap: 2px var(--s1);
+  }
+  .legal-link {
+    background: none; border: none; cursor: pointer;
+    font-family: inherit; font-size: 0.82rem; font-weight: 500;
+    color: var(--muted);                  /* 5.9:1 — small text needs 4.5:1 */
+    text-decoration: underline; text-underline-offset: 2px;
+    /* 2.5.8 — these are not inline-in-a-sentence links, so they owe the
+       24x24 minimum. Padding, not font-size, buys it. */
+    padding: 7px 8px; min-height: 32px;
+  }
+  .legal-link:hover { color: var(--rani); }
+  .legal-biz { flex-basis: 100%; font-size: 0.78rem; color: var(--muted); padding: var(--s2) 8px 0; line-height: 1.6; }
+  .phone.party .legal { border-top-color: #4A2E6B; }
+  .phone.party .legal-link { color: #C0A8CE; }      /* 8.1:1 on night */
+  .phone.party .legal-link:hover { color: var(--marigold); }
+  .phone.party .legal-biz { color: #A88FBC; }        /* 5.6:1 on night */
+
+  /* ================= policy sheet =================
+     A sheet, not a flow screen: the progress bar and Back mean something in
+     the flow, and a policy page must be openable from anywhere — including
+     mid-checkout — without touching the draft. */
+  .sheet {
+    position: absolute; inset: 0; z-index: 60;
+    background: var(--cream); display: flex; flex-direction: column;
+    animation: rise 0.26s cubic-bezier(0.2,0.9,0.3,1) both;
+  }
+  /* `display:flex` outranks the hidden attribute's UA `display:none`, so the
+     closed sheet stayed laid out — invisible, inset:0, eating every click on
+     the app underneath. Any class that sets display owes itself this line. */
+  .sheet[hidden] { display: none; }
+  @keyframes rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+  .sheet-bar {
+    flex: none; display: flex; align-items: center; gap: var(--s3);
+    padding: 30px var(--s4) var(--s3); border-bottom: 1px solid var(--hair);
+  }
+  @media (max-width: 540px) { .sheet-bar { padding-top: max(env(safe-area-inset-top), 14px); } }
+  .sheet-bar h2 {
+    flex: 1; margin: 0; font-family: var(--font-display), 'Baloo 2', sans-serif;
+    font-size: 1.16rem; line-height: 1.3;
+  }
+  .sheet-body { flex: 1; overflow-y: auto; padding: var(--s5) var(--s4) var(--s7); }
+
+  .doc h3 {
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1.04rem;
+    margin: var(--s5) 0 var(--s2); color: var(--violet);
+  }
+  .doc h3:first-child { margin-top: 0; }
+  .doc p, .doc li { font-size: 0.94rem; line-height: 1.68; }
+  .doc p { margin: 0 0 var(--s3); }
+  .doc ul { margin: 0 0 var(--s3); padding-left: 1.2em; }
+  .doc li { margin-bottom: 6px; }
+  .doc .stamp { font-size: 0.82rem; color: var(--muted); margin-bottom: var(--s5); }
+  .doc table { width: 100%; border-collapse: collapse; margin: 0 0 var(--s3); font-size: 0.9rem; }
+  .doc th, .doc td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .doc th { font-weight: 700; background: var(--sunk); }
+  .doc td:last-child, .doc th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Everything only Ayush can supply is marked, not invented. A placeholder
+     left in place is exactly what fails the Razorpay review, so it should be
+     impossible to miss. */
+  .fill {
+    background: #FFF0B8; border-bottom: 2px solid #C9A227;
+    padding: 0 4px; border-radius: 3px; font-weight: 700; color: #4A3B00;  /* 9.4:1 */
+  }
+  .doc .callout {
+    background: var(--card); border: 1.5px solid var(--edge);
+    border-radius: 14px; padding: var(--s3) var(--s4); margin: 0 0 var(--s4);
+  }
+  .doc .callout p:last-child { margin-bottom: 0; }
+
+  /* ================= dock ================= */
+  .dock {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: var(--s3) var(--s4) var(--s4);
+    background: linear-gradient(180deg, rgba(255,246,242,0), var(--cream) 34%);
+    z-index: 25;
+  }
+  @media (max-width: 540px) { .dock { padding-bottom: max(env(safe-area-inset-bottom), 16px); } }
+
+  .btn {
+    width: 100%; display: inline-flex; align-items: center; justify-content: center;
+    gap: var(--s2); min-height: 56px; padding: 15px 22px;
+    border: none; border-radius: 16px; font-family: var(--font-display), 'Baloo 2', sans-serif;
+    font-size: 1.1rem; font-weight: 700; cursor: pointer;
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+  .btn-primary { background: var(--rani); color: #fff; }      /* 5.9:1 */
+  .btn-primary:hover { background: var(--rani-dk); }
+  .btn-primary:active { transform: scale(0.985); }
+  .btn-primary:disabled { background: #E4D2CB; color: #6B5A55; cursor: not-allowed; }
+  .btn-gold { background: var(--marigold); color: var(--ink); }  /* 9.1:1 */
+
+  .skip {
+    display: block; width: 100%; background: none; border: none;
+    color: var(--muted); font-family: inherit; font-size: 0.95rem; font-weight: 600;
+    padding: 12px; min-height: 48px; cursor: pointer; text-decoration: underline;
+  }
+  .skip:hover { color: var(--ink); }
+
+  /* 2.4.7 — a focus ring that is impossible to miss, on both grounds */
+  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 3px solid var(--violet);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .phone.party button:focus-visible, .phone.party a:focus-visible { outline-color: var(--mint-br); }
+
+  .screen { display: none; }
+  .screen.on { display: block; animation: slide 0.3s cubic-bezier(0.2,0.9,0.3,1) both; }
+  @keyframes slide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+  .crumb {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--sunk); border-radius: 999px; padding: 6px 12px;
+    font-size: 0.84rem; font-weight: 600; color: var(--violet); margin-bottom: var(--s3);
+  }
+
+  /* confetti */
+  .conf {
+    position: absolute; width: 9px; height: 13px; border-radius: 2px;
+    pointer-events: none; z-index: 40; animation: drop 1.9s ease-out forwards;
+  }
+  @keyframes drop {
+    0%   { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(var(--dy)) rotate(var(--rot)); }
+  }
+
+  /* 2.3.3 — everything decorative stops; nothing meaningful is lost */
+  @media (prefers-reduced-motion: reduce) {
+    .conf { display: none; }
+    .screen.on { animation: none; }
+    .choice, .btn, .track span, .saved, .appbar, .phone { transition: none; }
+  }
+
+  /* ============================================================
+     PROTOTYPE SHELL -> PRODUCT SHELL
+     Everything above is the audited stylesheet, unchanged: the palette was
+     measured, the target sizes and focus rules were tested, and the comments
+     explain why each value is what it is. Rewriting it into utility classes
+     would have thrown all of that away, so the only change is the container.
+     The phone mock becomes a normal responsive column.
+     ============================================================ */
+  html, body { background: var(--cream); }
+  .stage { display: block; padding: 0; max-width: none; }
+  .phone-wrap { display: block; }
+  .notch, .notes { display: none; }
+
+  .phone {
+    max-width: 560px; margin: 0 auto; height: auto; min-height: 100dvh;
+    border: none; border-radius: 0; box-shadow: none; overflow: visible;
+  }
+  .appbar { position: sticky; top: 0; padding-top: var(--s4); }
+  .track { position: sticky; top: 74px; z-index: 19; }
+  .body { overflow: visible; padding-bottom: var(--dock); }
+  .dock { position: fixed; max-width: 560px; margin: 0 auto; }
+  .sheet { position: fixed; z-index: 60; }
+  .sheet-bar { padding-top: var(--s4); }
+
+  /* server-rendered policy pages live outside the builder shell */
+  .legalpage { max-width: 680px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
+  .legalpage h1 {
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1.9rem; line-height: 1.2; margin: 0 0 var(--s2);
+  }
+  .legalpage .back {
+    display: inline-block; color: var(--rani); font-weight: 600; text-decoration: none;
+    padding: 10px 0; min-height: 44px;
+  }
+  .legalpage nav { display: flex; flex-wrap: wrap; gap: 0 var(--s1); margin-top: var(--s6);
+    border-top: 1px solid var(--hair); padding-top: var(--s3); }
+  .legalpage nav a {
+    color: var(--muted); font-size: 0.85rem; text-decoration: underline;
+    padding: 8px; min-height: 32px; display: inline-block;
+  }
+  .legalpage table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-bottom: var(--s4); }
+  .legalpage th, .legalpage td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--hair); }
+  .legalpage th { background: var(--sunk); font-weight: 700; }
+  .legalpage td:not(:first-child), .legalpage th:not(:first-child) {
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+
+  /* Visually hidden, still announced. Used to tell screen-reader users that a
+     checkout policy link opens a new tab. */
+  .vh {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---- the one optional photograph ----------------------------------
+     Sized so the empty state is obviously tappable and the filled state
+     shows the picture big enough to tell whether it is the right one,
+     without pushing the rest of the form off the screen. */
+  .photo-drop {
+    display: flex; align-items: center; gap: var(--s3);
+    width: 100%; text-align: left; min-height: 76px;
+    background: var(--card); border: 1.5px dashed var(--edge);
+    border-radius: 14px; padding: var(--s3) var(--s4);
+    font-family: inherit; color: var(--ink); cursor: pointer;
+  }
+  .photo-drop:hover { border-color: var(--violet); background: #FBF7FF; }
+  .photo-drop:disabled { opacity: 0.6; cursor: default; }
+  .photo-drop > span:first-child { font-size: 1.5rem; line-height: 1; }
+  .photo-drop > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+  .photo-drop b { font-size: 1rem; font-weight: 700; }
+  .photo-drop span span { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+
+  /* A compact row, not a big preview. A phone screen has a fixed button dock
+     at the bottom, and a full-size image pushed Change and Remove underneath
+     it — the two controls a person reaches for most. */
+  .photo-picked {
+    border: 1.5px solid var(--edge); border-radius: 14px;
+    background: var(--sunk); padding: var(--s3);
+    display: flex; align-items: flex-start; gap: var(--s3);
+  }
+  .photo-picked img {
+    flex: 0 0 auto; width: 84px; aspect-ratio: 3 / 4;
+    object-fit: cover; border-radius: 10px; background: var(--card);
+    border: 1px solid var(--hair);
+  }
+  .photo-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .photo-side b { font-size: 0.96rem; font-weight: 700; }
+  .photo-side > span { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+  .photo-acts { display: flex; gap: var(--s2); margin-top: var(--s2); }
+  .ghostbtn {
+    flex: 1; min-height: 46px;
+    background: var(--card); border: 1.5px solid var(--edge); border-radius: 12px;
+    font-family: inherit; font-size: 0.92rem; font-weight: 700; color: var(--ink);
+    cursor: pointer; padding: 10px 12px;
+  }
+  .ghostbtn:hover { border-color: var(--violet); }
+  .ghostbtn:disabled { opacity: 0.6; cursor: default; }
+  .ghostbtn.danger { color: #8C1D18; }
+  .ghostbtn.danger:hover { border-color: #8C1D18; background: #FDF0EF; }
+
+  /* ---- one price, where there is no free option to weigh it against ----
+     A single figure, stated plainly. The old screen asked people to compare
+     four tiers before they could buy anything; at these amounts that is a
+     decision that adds nothing. */
+  .onlyprice {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: var(--card); border: 1.5px solid var(--edge);
+    border-radius: var(--r); padding: var(--s5) var(--s4);
+    margin-bottom: var(--s4); text-align: center;
+  }
+  .onlyprice-amt {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 2.4rem; font-weight: 700; line-height: 1.1;
+    color: var(--rani); font-variant-numeric: tabular-nums;
+  }
+  .onlyprice-what { font-size: 0.94rem; color: var(--muted); }
+
+  /* ---- the free offer, on screen one -----------------------------------
+     Said where it can be seen: between the question and the four cards,
+     not in the small print underneath them. Sized to stay out of the way —
+     the cards are the task, this is the reason to start.
+
+     Same mint family as the privacy strip so it reads as part of the app
+     rather than an ad pasted on. Both text colours measured on its own
+     ground: 7.6:1 and 6.1:1. */
+  .freebar {
+    display: flex; align-items: center; gap: var(--s3);
+    background: #F2FBF7; border: 1.5px solid #9FD7BE;
+    border-radius: 14px; padding: 9px var(--s3);
+    margin-bottom: var(--s3);
+  }
+  .freebar-gift {
+    flex: none; width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center; font-size: 1.05rem;
+    background: #DCF3E9;
+  }
+  .freebar > span:last-child { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .freebar b {
+    font-family: var(--font-display), 'Baloo 2', sans-serif;
+    font-size: 1rem; font-weight: 700; color: #0B5C47;   /* 7.6:1 */
+    line-height: 1.28;
+  }
+  .freebar-sub { font-size: 0.84rem; line-height: 1.4; color: #1C6B55; }  /* 6.1:1 */
+
+  /* ---- the account button, top right of the appbar ---------------------
+     Same 46px target as the back button on the other side, so the bar reads
+     as a pair of controls with the name between them rather than a row of
+     odds and ends. Signed in it carries initials, which are the one piece
+     of identity that needs no network request and never goes stale. */
+  .avatar {
+    flex: none; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; text-decoration: none;
+    font-family: var(--font-display), 'Baloo 2', sans-serif;
+    font-weight: 700; font-size: 0.92rem; letter-spacing: .02em;
+    background: var(--rani); color: #fff;            /* 5.5:1 */
+    border: 1.5px solid var(--rani);
+  }
+  .avatar:hover { background: var(--rani-dk); border-color: var(--rani-dk); }
+  /* Signed out it is an invitation, not a status: quiet, outlined, the same
+     weight as the back button rather than a second call to action competing
+     with the one at the bottom of the screen. */
+  .avatar-out { background: var(--card); color: var(--ink); border-color: var(--edge); }
+  .avatar-out:hover { background: var(--sunk); border-color: var(--rani); color: var(--rani); }
+  .phone.party .avatar { background: var(--marigold); border-color: var(--marigold); color: var(--ink); }  /* 9.5:1 */
+  .phone.party .avatar-out { background: var(--night-2); border-color: #6A4C88; color: var(--cream); }
+
+  /* ---- the sign-in panel at checkout ----
+     Said before they reach for the button, not after they press it. */
+  .signin-gate {
+    border: 1.5px solid var(--edge); border-radius: var(--r);
+    background: var(--card); padding: var(--s4); margin-bottom: var(--s4);
+    display: flex; flex-direction: column; gap: var(--s2);
+  }
+  .signin-gate p { margin: 0; font-size: 0.94rem; color: var(--muted); line-height: 1.55; }
+  .signin-gate p b { font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1.08rem; color: var(--ink); }
+  .signin-gate .btn { margin-top: var(--s2); text-decoration: none; }
+
+  /* ---- account and admin pages ---- */
+  .sheetpage { max-width: 680px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
+  .sheetpage h1 {
+    font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1.9rem;
+    line-height: 1.2; margin: 0 0 var(--s2);
+  }
+  .whoami { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) 0 var(--s5); }
+  .whoami .avatar { width: 54px; height: 54px; font-size: 1.05rem; }
+  .whoami b { display: block; font-size: 1.06rem; }
+  .whoami span { display: block; font-size: 0.9rem; color: var(--muted); word-break: break-all; }
+
+  .giftrow {
+    background: var(--card); border: 1.5px solid var(--hair); border-radius: 14px;
+    padding: var(--s3) var(--s4); margin-bottom: var(--s3);
+    display: flex; flex-wrap: wrap; gap: 4px var(--s3); align-items: baseline;
+  }
+  .giftrow .to { font-weight: 700; font-size: 1.02rem; flex: 1 1 auto; min-width: 0; }
+  .giftrow .amt { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .giftrow .meta { flex-basis: 100%; font-size: 0.86rem; color: var(--muted); }
+  .giftrow .meta code { font-size: 0.92em; background: var(--sunk); border-radius: 4px; padding: 0 5px; }
+  .pill {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    border-radius: 999px; padding: 2px 9px; border: 1px solid currentColor;
+  }
+  .pill.live { color: var(--mint); }
+  .pill.gone { color: var(--muted); }
+  .empty { color: var(--muted); background: var(--sunk); border-radius: 14px; padding: var(--s4); }
+
+  /* A callout inside a policy page or the invoice screen. It had no rule at
+     all for a while, which is invisible in review — an unstyled div still
+     renders its words — and meant every "read this carefully" paragraph in
+     the Terms looked exactly like the paragraph before it. */
+  .note {
+    background: var(--sunk); border-left: 3px solid var(--violet);
+    border-radius: 0 14px 14px 0; padding: var(--s3) var(--s4);
+    font-size: 0.94rem; line-height: 1.6;
+  }
+  .note p + p { margin-top: var(--s2); }
+
+  .invform { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); flex-basis: 100%; }
+  .invform input {
+    flex: 1 1 150px; min-width: 0; font: inherit; font-size: 0.94rem;
+    padding: 9px 11px; border: 1.5px solid var(--edge); border-radius: 10px;
+    background: var(--card); color: var(--ink); min-height: 44px;
+  }
+  .invform button {
+    flex: none; min-height: 44px; padding: 9px 16px; border: 0; border-radius: 10px;
+    background: var(--rani); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .invform button:hover { background: var(--rani-dk); }
+  /* Nothing to save until both the number and a reason have changed, and a
+     solid button that does nothing when pressed is the thing this codebase
+     keeps refusing to ship. */
+  .invform button:disabled { background: #E4D2CB; color: #6B5A55; cursor: not-allowed; }
+  .changelog { flex-basis: 100%; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  .changelog b { color: var(--ink); }

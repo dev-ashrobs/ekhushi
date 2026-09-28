@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saat Phere Anniversary</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Sarala:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<!-- ============ SCENE 1 — the invitation ============ -->
+<section class="scene center" id="scene-card">
+  <div class="invite">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+
+    <p class="label" id="inviteLabel"></p>
+    <p class="years" id="inviteYears"></p>
+    <p class="years-word" id="inviteYearsWord"></p>
+    <p class="names" id="inviteNames"></p>
+    <div class="divider" aria-hidden="true">✦</div>
+    <p class="devanagari" id="inviteHindi"></p>
+    <p class="lede" id="inviteLede"></p>
+    <p class="sub" id="inviteFrom"></p>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-red" href="#phere" id="inviteCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 2 — the seven vows ============ -->
+<section class="scene center" id="scene-phere">
+  <h2 id="phereTitle"></h2>
+  <p class="sub" id="phereIntro"></p>
+
+  <div class="mandap" id="mandap">
+    <div class="mandap-ring" aria-hidden="true"></div>
+    <div class="fire" id="fire" aria-hidden="true"><span class="flame" id="flame"></span></div>
+  </div>
+
+  <p class="fire-count" id="fireCount" aria-live="polite"></p>
+
+  <div class="vow" id="vowPanel">
+    <p class="vow-no" id="vowNo"></p>
+    <p class="vow-promise" id="vowPromise"></p>
+    <p class="vow-kept"><span class="vow-kept-label" id="vowKeptLabel"></span><span id="vowKept"></span></p>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#card">← Back</a>
+    <a class="btn btn-red" href="#works" id="phereCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 3 — how it actually works ============ -->
+<section class="scene center" id="scene-works">
+  <h2 id="worksTitle"></h2>
+  <p class="sub" id="worksIntro"></p>
+
+  <div class="pairs" id="pairs"></div>
+
+  <p class="pairs-count" id="pairsCount" aria-live="polite"></p>
+  <p class="closing-line" id="worksClosing"></p>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#phere">← Back</a>
+    <a class="btn btn-red" href="#eighth" id="worksCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 4 — the eighth vow ============ -->
+<section class="scene center" id="scene-eighth">
+  <h2 id="eighthTitle"></h2>
+  <p class="sub" id="eighthIntro"></p>
+
+  <div class="letter">
+    <h3 id="letterHead"></h3>
+    <p id="letterBody1"></p>
+    <p id="letterBody2"></p>
+
+    <button class="eighth" type="button" id="eighthBox" aria-expanded="false">
+      <p class="eighth-hint" id="eighthHint"></p>
+      <p class="eighth-vow" id="eighthVow"></p>
+    </button>
+
+    <p class="signoff" id="letterSignoff"></p>
+    <p class="hindi" id="letterHindi"></p>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-gold" type="button" id="blessBtn"></button>
+  </div>
+  <p class="blessing-count" id="blessCount" aria-live="polite"></p>
+
+  <div class="actions">
+    <a class="btn btn-line" href="#works">← Back</a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>
