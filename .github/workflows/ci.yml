@@ -17,7 +17,7 @@ jobs:
       RAZORPAY_WEBHOOK_SECRET: ci_webhook_secret
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
