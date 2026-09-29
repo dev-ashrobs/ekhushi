@@ -22,7 +22,7 @@ export type Block =
 export type Section = { heading?: string; blocks: Block[] };
 export type LegalDoc = { slug: string; title: string; updated?: string; sections: Section[] };
 
-const UPDATED = "25 September 2026";
+const UPDATED = "29 September 2026";
 const p = (text: string): Block => ({ kind: "p", text });
 const list = (items: string[]): Block => ({ kind: "list", items });
 
@@ -101,7 +101,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
         heading: "Who runs it",
         blocks: [
           p(`e खुशी is operated by ${B.entity}, registered at ${B.address}. We are a digital service only: there is nothing to ship and nothing to install.`),
-          p(`Reach us at ${B.email} · ${B.phone} · Monday to Saturday, 10:00–19:00 IST.`),
+          p(`Reach us at ${B.email} · ${B.phone} · Monday to Friday, 10:00–19:00 IST.`),
         ],
       },
     ],
