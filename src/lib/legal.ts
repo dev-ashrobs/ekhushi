@@ -71,13 +71,14 @@ const taxSection: Section = GST_APPLICABLE
   ? {
       heading: "Taxes",
       blocks: [
-                p(`GST is charged at ${GST_PERCENT_LABEL} under SAC 998439 (on-line content services). A tax invoice carrying ${B.entity} and GSTIN ${B.gstin} is issued for every payment and shown on your account page.`),
+        p(`GST is charged at ${GST_PERCENT_LABEL} under SAC 998439 (on-line content services). A tax invoice carrying ${B.entity} and GSTIN ${B.gstin} is issued for every payment and shown on your account page.`),
       ],
     }
   : {
       heading: "Taxes",
       blocks: [
-                p(`${B.entity} is not currently registered under GST, so no GST is charged and none is collected from you. A receipt is issued for every payment and shown on your account page. If that changes, prices and this page will be updated before it takes effect.`),
+        p(`${B.entity} is not currently registered under GST, so no GST is charged and none is collected from you. A receipt is issued for every payment and shown on your account page. If that changes, prices and this page will be updated before it takes effect.`),
+      ],
     };
 
 export const LEGAL_DOCS: LegalDoc[] = [
@@ -100,7 +101,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
         heading: "Who runs it",
         blocks: [
           p(`e खुशी is operated by ${B.entity}, registered at ${B.address}. We are a digital service only: there is nothing to ship and nothing to install.`),
-          p(`Reach us at ${B.email} · ${B.phone} · Monday to Friday, 10:00–19:00 IST.`),
+          p(`Reach us at ${B.email} · ${B.phone} · Monday to Friday, 10:00–18:00 IST.`),
         ],
       },
     ],
@@ -111,7 +112,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     sections: [
       {
         blocks: [
-          { kind: "callout", lines: [B.entity, "Trading as e खुशी", B.address, `Email: ${B.email}`, `Phone: ${B.phone}`, "Hours: Monday to Saturday, 10:00–19:00 IST"] },
+          { kind: "callout", lines: [B.entity, "Trading as e खुशी", B.address, `Email: ${B.email}`, `Phone: ${B.phone}`, "Hours: Monday to Friday, 10:00–18:00 IST"] },
         ],
       },
       {
@@ -288,7 +289,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
           p("Refunds always go back to the method you paid with. We cannot redirect them to a different account, and we do not issue credit notes in place of money."),
         ],
       },
-      { heading: "How to reach us", blocks: [p(`${B.email} · ${B.phone} · Monday to Saturday, 10:00–19:00 IST.`)] },
+      { heading: "How to reach us", blocks: [p(`${B.email} · ${B.phone} · Monday to Friday, 10:00–18:00 IST.`)] },
     ],
   },
   {
@@ -301,10 +302,9 @@ export const LEGAL_DOCS: LegalDoc[] = [
           { kind: "callout", lines: ["Nothing is shipped. e खुशी delivers a web link.", "There is no courier, no packaging, no tracking number and no delivery charge — anywhere in India or outside it."] },
         ],
       },
-      { heading: "When it arrives", blocks: [p("Your gift site goes live and the link appears on screen within 2 minutes of a successful payment. The same link and the tax invoice are emailed to you straight away.")] },
       { heading: "When it arrives", blocks: [p("Your gift site goes live and the link appears on screen the moment payment succeeds. The link, your order number and your receipt stay on your account page, so you can come back for them whenever you need to.")] },
       { heading: "You choose the moment", blocks: [p("We never contact the recipient. The link is yours to send: on WhatsApp at midnight, printed inside a card, or read out over the phone. Nothing reaches them until you decide it does.")] },
-      { heading: "If it does not arrive", blocks: [p(`If 30 minutes have passed since payment and you have no link, check your spam folder, then write to ${B.email} with your order number. We will resend it or refund you in full under the Cancellation & Refunds policy.`)] },
+      { heading: "Where it works", blocks: [p("Any device with a browser and an internet connection, anywhere in the world. No app download is needed at either end.")] },
       { heading: "If something goes wrong", blocks: [p(`If a payment has gone through but no link appeared, open your account page first — every gift you have paid for is listed there with its link. If it is missing, write to ${B.email} with your order number and we will publish it or refund you in full under the Cancellation & Refunds policy.`)] },
     ],
   },
