@@ -1,7 +1,7 @@
 import Builder from "./builder";
 import { readAnonId } from "@/lib/anon";
 import { currentUser } from "@/lib/auth";
-import { businessDetails, paymentsReady } from "@/lib/env";
+import { businessDetails, mockSettleAllowed, paymentsReady } from "@/lib/env";
 import { freeOffersLeft } from "@/lib/free-tier";
 import { googleConfigured } from "@/lib/google";
 
@@ -24,6 +24,11 @@ export default async function Home() {
   return (
     <Builder
       paymentsReady={paymentsReady()}
+      /* Separate from paymentsReady on purpose. "Payments work" and "no money
+         actually moves" are two different facts, and the checkout screen was
+         announcing the second whenever the first was true — so a live sale
+         would have told the customer nothing was being charged. */
+      testMode={mockSettleAllowed()}
       supportEmail={businessDetails.email}
       account={account}
       signInAvailable={googleConfigured()}
