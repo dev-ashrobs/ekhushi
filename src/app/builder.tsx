@@ -857,8 +857,16 @@ export default function Builder({
                     It&apos;s ready for
                   </h2>
                   <p className="party-name">{data.to}</p>
+                  {/* Where the link lives afterwards, said at the one moment
+                      it is needed. Without this line the only copy is the one
+                      in their clipboard, and closing the tab feels like losing
+                      the thing they just paid for. */}
                   <p className="hint">
-                    Nobody has seen it but you. Open it once to check, then send it.
+                    Nobody has seen it but you. Open it once to check, then send it. It is saved to{" "}
+                    <Link href="/account" style={{ color: "var(--mint-br)", fontWeight: 600 }}>
+                      your account
+                    </Link>{" "}
+                    — come back for it whenever you like.
                   </p>
 
                   <div className="linkbox">
