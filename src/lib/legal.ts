@@ -71,14 +71,13 @@ const taxSection: Section = GST_APPLICABLE
   ? {
       heading: "Taxes",
       blocks: [
-        p(`GST is charged at ${GST_PERCENT_LABEL} under SAC 998439 (on-line content services). A tax invoice carrying ${B.entity} and GSTIN ${B.gstin} is issued for every payment and emailed to you.`),
+                p(`GST is charged at ${GST_PERCENT_LABEL} under SAC 998439 (on-line content services). A tax invoice carrying ${B.entity} and GSTIN ${B.gstin} is issued for every payment and shown on your account page.`),
       ],
     }
   : {
       heading: "Taxes",
       blocks: [
-        p(`${B.entity} is not currently registered under GST, so no GST is charged and none is collected from you. A receipt is issued for every payment and emailed to you. If that changes, prices and this page will be updated before it takes effect.`),
-      ],
+                p(`${B.entity} is not currently registered under GST, so no GST is charged and none is collected from you. A receipt is issued for every payment and shown on your account page. If that changes, prices and this page will be updated before it takes effect.`),
     };
 
 export const LEGAL_DOCS: LegalDoc[] = [
@@ -303,9 +302,10 @@ export const LEGAL_DOCS: LegalDoc[] = [
         ],
       },
       { heading: "When it arrives", blocks: [p("Your gift site goes live and the link appears on screen within 2 minutes of a successful payment. The same link and the tax invoice are emailed to you straight away.")] },
-      { heading: "Scheduled delivery", blocks: [p("If you choose to send at a set time — midnight on a birthday, say — the site is live from the moment you pay, and only the message to the recipient waits. You can check or cancel a scheduled send in the app until it goes out.")] },
-      { heading: "Where it works", blocks: [p("Any device with a browser and an internet connection, anywhere in the world. No app download is needed at either end.")] },
+      { heading: "When it arrives", blocks: [p("Your gift site goes live and the link appears on screen the moment payment succeeds. The link, your order number and your receipt stay on your account page, so you can come back for them whenever you need to.")] },
+      { heading: "You choose the moment", blocks: [p("We never contact the recipient. The link is yours to send: on WhatsApp at midnight, printed inside a card, or read out over the phone. Nothing reaches them until you decide it does.")] },
       { heading: "If it does not arrive", blocks: [p(`If 30 minutes have passed since payment and you have no link, check your spam folder, then write to ${B.email} with your order number. We will resend it or refund you in full under the Cancellation & Refunds policy.`)] },
+      { heading: "If something goes wrong", blocks: [p(`If a payment has gone through but no link appeared, open your account page first — every gift you have paid for is listed there with its link. If it is missing, write to ${B.email} with your order number and we will publish it or refund you in full under the Cancellation & Refunds policy.`)] },
     ],
   },
 ];
