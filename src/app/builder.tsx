@@ -46,12 +46,15 @@ type PaidInfo = {
 
 export default function Builder({
   paymentsReady,
+  testMode,
   supportEmail,
   account,
   signInAvailable,
   freeLeft,
 }: {
   paymentsReady: boolean;
+  /** True only while settlement is faked. Never true on a live deployment. */
+  testMode: boolean;
   supportEmail: string;
   /** Null when nobody is signed in. */
   account: Account | null;
@@ -830,7 +833,7 @@ export default function Builder({
                       we&apos;ll tell you the day the rest opens.
                     </span>
                   </div>
-                ) : free ? null : (
+                ) : free || !testMode ? null : (
                   <div className="demo">
                     <span aria-hidden="true">⚠</span>
                     <span>
