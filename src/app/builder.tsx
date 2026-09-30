@@ -34,7 +34,57 @@ type OrderInfo = {
   basePaise: number;
   gstPaise: number;
   paymentsMode: "mock" | "live";
+  /** Present on a paid order in live mode; what Checkout is opened against. */
+  razorpayOrderId?: string;
+  keyId?: string | null;
 };
+
+/* ---------------- Razorpay Checkout ----------------
+   The gateway's own script, loaded only when somebody actually reaches the
+   point of paying. Injected from our bundle rather than shipped in every
+   page: the CSP uses 'strict-dynamic', so a script appended by already-
+   trusted code is allowed, and nobody browsing templates downloads it. */
+
+const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
+
+type RazorpayOptions = {
+  key: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description?: string;
+  prefill?: { name?: string; email?: string };
+  notes?: Record<string, string>;
+  theme?: { color?: string };
+  handler: () => void;
+  modal?: { ondismiss?: () => void };
+};
+
+type RazorpayInstance = { open: () => void; on: (event: string, cb: () => void) => void };
+type RazorpayCtor = new (options: RazorpayOptions) => RazorpayInstance;
+
+function razorpayCtor(): RazorpayCtor | undefined {
+  return (globalThis as unknown as { Razorpay?: RazorpayCtor }).Razorpay;
+}
+
+function loadCheckout(): Promise<boolean> {
+  if (typeof document === "undefined") return Promise.resolve(false);
+  if (razorpayCtor()) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => resolve(ok && Boolean(razorpayCtor()));
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${CHECKOUT_SRC}"]`);
+    const el = existing ?? document.createElement("script");
+    el.addEventListener("load", () => done(true), { once: true });
+    el.addEventListener("error", () => done(false), { once: true });
+    if (!existing) {
+      el.src = CHECKOUT_SRC;
+      el.async = true;
+      document.head.appendChild(el);
+    }
+  });
+}
 
 type PaidInfo = {
   ref: string;
@@ -302,8 +352,52 @@ export default function Builder({
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ orderId: info.orderId }),
         });
+        await pollUntilPaid(info.orderId);
+        return;
       }
-      await pollUntilPaid(info.orderId);
+
+      /* Live: hand the customer to Razorpay Checkout.
+         Nothing here publishes the gift — the signed webhook does that — so
+         this only has to present a payment form and then start waiting. */
+      const ready = await loadCheckout();
+      const Razorpay = razorpayCtor();
+      if (!ready || !Razorpay || !info.razorpayOrderId || !info.keyId) {
+        setPayErr(
+          "The payment window could not open. Nothing has been charged — check your connection and try again.",
+        );
+        return;
+      }
+
+      const checkout = new Razorpay({
+        key: info.keyId,
+        order_id: info.razorpayOrderId,
+        amount: info.amountPaise,
+        currency: "INR",
+        name: "e खुशी",
+        description: occ?.label ?? "Gift site",
+        prefill: account ? { name: account.name, email: account.email } : undefined,
+        notes: { ref: info.ref },
+        theme: { color: "#C2185B" },
+        handler: () => {
+          // Razorpay says the customer paid. We still ask our own server,
+          // which only agrees once the signed webhook has arrived.
+          setBusy(true);
+          void pollUntilPaid(info.orderId);
+        },
+        modal: {
+          ondismiss: () => {
+            setBusy(false);
+            setPayErr("Payment cancelled. Your gift is saved and nothing has been charged.");
+          },
+        },
+      });
+
+      checkout.on("payment.failed", () => {
+        setBusy(false);
+        setPayErr("That payment did not go through. Nothing has been charged — you can try again.");
+      });
+
+      checkout.open();
     } catch (e) {
       setPayErr(e instanceof Error ? e.message : "Payment could not be started.");
     } finally {
