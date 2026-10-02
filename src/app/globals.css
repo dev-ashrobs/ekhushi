@@ -760,8 +760,10 @@
   .whoami { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) 0 var(--s5); }
   .whoami .avatar { width: 54px; height: 54px; font-size: 1.05rem; }
   .whoami b { display: block; font-size: 1.06rem; }
-  .whoami span { display: block; font-size: 0.9rem; color: var(--muted); word-break: break-all; }
-
+    /* :not(.avatar) matters — this rule is more specific than .avatar, so
+     without it the avatar loses display:grid, the initials fall out of the
+     circle, and they inherit the muted colour instead of white. */
+  .whoami span:not(.avatar) { display: block; font-size: 0.9rem; color: var(--muted); word-break: break-all; }
   .giftrow {
     background: var(--card); border: 1.5px solid var(--hair); border-radius: 14px;
     padding: var(--s3) var(--s4); margin-bottom: var(--s3);
