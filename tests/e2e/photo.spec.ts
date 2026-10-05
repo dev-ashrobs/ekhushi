@@ -145,3 +145,39 @@ test("the builder uploads one photo, shows it, and lets you take it off again", 
   // Removed means the bytes are gone, not just unlinked.
   await expect.poll(async () => (await page.request.get(`/p/${id}`)).status()).toBe(404);
 });
+
+test("one photograph, on the opening screen, and nowhere else", async ({ request, page }) => {
+  const up = await request.post("/api/photos", {
+    headers: { "content-type": "image/jpeg" },
+    data: readFileSync(GPS_PHOTO),
+  });
+  const { id: photoId } = await up.json();
+
+  const draftId = await draft(request, {
+    to: "Mumma",
+    from: "Ananya",
+    things: "She knows before I say a word.",
+    photoId,
+  });
+  const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+  await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  await page.goto(`/g/${slug}`);
+  // Exactly one, in the design's own frame, beside the opening words.
+  await expect(page.locator(".ek-photo")).toHaveCount(1);
+  await expect(page.locator(".ek-photo--cover img")).toBeVisible();
+  // No screen of its own, and nothing in the rail leading to one.
+  await expect(page.locator("#scene-photo")).toHaveCount(0);
+  await expect(page.locator('.rail-step[data-key="photo"]')).toHaveCount(0);
+});
+
+test("a gift with no photograph shows no frame at all", async ({ request, page }) => {
+  const draftId = await draft(request, { to: "Mumma", from: "Ananya", things: "One line." });
+  const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+  await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  await page.goto(`/g/${slug}`);
+  await expect(page.locator(".ek-photo")).toHaveCount(0);
+});

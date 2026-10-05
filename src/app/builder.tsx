@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FLOW, lines, pricingFor, type Field, type Occasion, type Relationship } from "@/lib/flow";
 import { PALETTES } from "@/lib/palettes";
+import { formatFocus, parseFocus, photoFrame } from "@/lib/photo-frame";
 import { formatInr, GST_APPLICABLE, GST_PERCENT_LABEL, splitInclusiveGst } from "@/lib/money";
 import { cheapestPaidPaise, getPlan, isFree } from "@/lib/plans";
 import type { Account } from "@/lib/auth";
 import type { FreeOffer } from "@/lib/free-tier";
 import { LEGAL_NAV } from "@/lib/legal-nav";
+import { TEMPLATES } from "@/templates/registry";
+import { VOICE_CHOICES, voiceLang, type VoiceLang } from "@/lib/voice";
 
 type Data = Record<string, string>;
 type Saved = {
@@ -129,6 +132,12 @@ export default function Builder({
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState<PaidInfo | null>(null);
+  /**
+   * Paid, but the webhook has not reached us yet — holds the order reference.
+   * Deliberately not `payErr`: nothing has gone wrong, and telling someone who
+   * has just been charged that there was an error is its own small cruelty.
+   */
+  const [pending, setPending] = useState<string>("");
   const [savedAt, setSavedAt] = useState<number>(0);
 
   const agreeRef = useRef<HTMLInputElement>(null);
@@ -306,6 +315,7 @@ export default function Builder({
       return;
     }
     setPayErr("");
+    setPending("");
     setBusy(true);
     try {
       await flushSave(draftId, data);
@@ -352,7 +362,7 @@ export default function Builder({
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ orderId: info.orderId }),
         });
-        await pollUntilPaid(info.orderId);
+        await pollUntilPaid(info.orderId, info.ref);
         return;
       }
 
@@ -382,7 +392,7 @@ export default function Builder({
           // Razorpay says the customer paid. We still ask our own server,
           // which only agrees once the signed webhook has arrived.
           setBusy(true);
-          void pollUntilPaid(info.orderId);
+          void pollUntilPaid(info.orderId, info.ref);
         },
         modal: {
           ondismiss: () => {
@@ -409,8 +419,13 @@ export default function Builder({
    * The browser never decides a payment succeeded. It asks the server, and the
    * server only says "paid" once the signed webhook has said so.
    */
-  async function pollUntilPaid(orderId: string) {
-    for (let i = 0; i < 40; i++) {
+  async function pollUntilPaid(orderId: string, ref: string) {
+    /* Quick at first, because the webhook usually lands in a second or two and
+       the wait is the worst part of paying. Then slower, out to a minute: a
+       webhook delayed by ten seconds is not rare, and giving up at twenty
+       turned a normal payment into an alarming message. */
+    const waits = [...Array(20).fill(500), ...Array(20).fill(2500)];
+    for (const wait of waits) {
       const r = await fetch(`/api/orders/${orderId}`, { cache: "no-store" });
       if (r.ok) {
         const o = await r.json();
@@ -431,11 +446,15 @@ export default function Builder({
           return;
         }
       }
-      await new Promise((res) => setTimeout(res, 500));
+      await new Promise((res) => setTimeout(res, wait));
     }
-    setPayErr(
-      "The payment is taking longer than usual to confirm. Your order reference is safe — check your email.",
-    );
+    /* A minute of asking and the webhook still has not landed. This is
+       not a failure and must not be dressed as one: the money has been taken
+       and the gift publishes the moment the webhook arrives, with or without
+       this tab open. So the customer is given the one thing that is true —
+       their reference, and the page that will show the link — rather than a
+       promise of an email nobody sends yet. */
+    setPending(ref);
   }
 
   /* -------- navigation -------- */
@@ -731,11 +750,22 @@ export default function Builder({
                 {formStep === 1 && (
                   <PhotoField
                     photoId={data.photoId ?? ""}
+                    focus={data.photoFocus ?? ""}
+                    templateKey={occ.templateKey}
                     draftId={draftId}
                     toName={(data.to ?? "").trim()}
                     onChange={(id) => update("photoId", id)}
+                    onFocusChange={(f) => update("photoFocus", f)}
                   />
                 )}
+
+                {formStep === 1 && TEMPLATES[occ.templateKey].voice ? (
+                  <VoiceField
+                    value={voiceLang(data.voice)}
+                    toName={(data.to ?? "").trim()}
+                    onChange={(v) => update("voice", v)}
+                  />
+                ) : null}
 
                 {formStep === 1 && <Preview data={data} templateKey={occ.templateKey} />}
               </section>
@@ -872,6 +902,18 @@ export default function Builder({
                     </>
                   ) : null}
                 </p>
+
+                {pending ? (
+                  <div className="note paywait" role="status">
+                    <b>Your payment has gone through.</b> The bank is still confirming it with us, which
+                    occasionally takes a few minutes. Nothing more is needed from you — the gift publishes on
+                    its own, whether or not you keep this page open.
+                    <br />
+                    Your order reference is <code>{pending}</code>.{" "}
+                    <a href="/account">Open your account</a> to find the link; it appears there as soon as the
+                    gift is live. If it has not appeared within an hour, write to us with that reference.
+                  </div>
+                ) : null}
 
                 <div className={`consent${payErr && !agreed ? " bad" : ""}`} hidden={!canPublish}>
                   <input
@@ -1088,6 +1130,7 @@ export default function Builder({
                   setData({});
                   setDraftId(null);
                   setPaid(null);
+                  setPending("");
                   setAgreed(false);
                   setFormStep(0);
                 }}
@@ -1109,10 +1152,77 @@ function numWord(n: number): string {
   return ["", "Ek", "Do", "Teen"][n] ?? String(n);
 }
 
+/**
+ * Whether the gift talks the recipient through it.
+ *
+ * Off by default, deliberately. Somebody who skips past this sends exactly
+ * the gift they have always sent; only somebody who chooses it gets a voice,
+ * which is the right way round for a thing that makes noise on a stranger's
+ * phone. Nothing is spoken until they tap the button on the gift either, so
+ * this is two opt-ins deep.
+ */
+function VoiceField({
+  value,
+  toName,
+  onChange,
+}: {
+  value: VoiceLang;
+  toName: string;
+  onChange: (v: VoiceLang) => void;
+}) {
+  const who = toName || "they";
+  return (
+    <div className="field">
+      <label id="voice-label">
+        Awaaz guide<span className="opt"> · optional</span>
+      </label>
+      <div className="chips" role="group" aria-labelledby="voice-label">
+        {VOICE_CHOICES.map((c) => (
+          <button
+            key={c.id || "off"}
+            type="button"
+            className="chip"
+            aria-pressed={value === c.id}
+            onClick={() => onChange(c.id)}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <p className="helper">
+        {value
+          ? `${who === "they" ? "They" : who} will see a small button on the gift. Tapping it reads out what to do next — tap the cards, blow the candles, open the parcel. ${who === "they" ? "They" : who} can turn it off or switch language any time.`
+          : "A gentle voice on the gift that explains what to tap — the cards, the candles, the parcel. Useful when the person opening it has never seen one of these before."}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * A glimpse of the gift, in the design's own colours.
+ *
+ * It was called "Live preview", which it is not: it shows no layout and none
+ * of the pages, so people went looking for their gift here, did not find it,
+ * and concluded the thing was broken. A box that promises a preview and shows
+ * a colour swatch is worse than one that promises a glimpse and shows a
+ * glimpse, so it now says what it is and shows rather more — the names, the
+ * lines they have written, and the photograph in its real frame.
+ */
 function Preview({ data, templateKey }: { data: Data; templateKey: keyof typeof PALETTES }) {
   const pal = PALETTES[templateKey];
   const to = (data.to ?? "").trim();
   const from = (data.from ?? "").trim();
+
+  /* Each design repeats a different field — memories, vows, powers, notes.
+     Reading the name from the registry keeps this working for an eleventh
+     template without a second list to maintain. */
+  const written = lines(data[TEMPLATES[templateKey].listField]);
+  const shown = written.slice(0, 3);
+
+  const photoId = (data.photoId ?? "").trim();
+  const frame = photoFrame(templateKey);
+  const spot = parseFocus(data.photoFocus);
+
   return (
     <div className="preview">
       <div className="preview-top">
@@ -1121,9 +1231,18 @@ function Preview({ data, templateKey }: { data: Data; templateKey: keyof typeof 
           <i />
           <i />
         </span>{" "}
-        Live preview
+        Ek jhalak
       </div>
       <div className="preview-body" style={{ background: pal.pal[0] }} aria-live="polite">
+        {photoId ? (
+          <div
+            className={`preview-photo${frame.round ? " round" : ""}`}
+            style={{ aspectRatio: frame.aspect, borderColor: pal.pal[2] }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/p/${photoId}`} alt="" style={{ objectPosition: `${spot.x}% ${spot.y}%` }} />
+          </div>
+        ) : null}
         <div className="preview-eyebrow" style={{ color: pal.pal[2] }}>
           {pal.label}
         </div>
@@ -1133,7 +1252,24 @@ function Preview({ data, templateKey }: { data: Data; templateKey: keyof typeof 
         <div className="preview-sub" style={{ color: pal.ink }}>
           {from ? `— ${from}` : "building as you type…"}
         </div>
+        {shown.length ? (
+          <ul className="preview-lines" style={{ color: pal.ink }}>
+            {shown.map((line, i) => (
+              <li key={i} style={{ borderColor: pal.pal[2] }}>
+                {line}
+              </li>
+            ))}
+            {written.length > shown.length ? (
+              <li className="more" style={{ borderColor: "transparent" }}>
+                + {written.length - shown.length} more
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
       </div>
+      {/* Said plainly, because the old label implied otherwise and people
+          went hunting for a full site that was never there. */}
+      <p className="preview-foot">Colours, naam aur photo. The whole site opens once you publish it.</p>
     </div>
   );
 }
@@ -1219,21 +1355,80 @@ async function shrinkToJpeg(file: File): Promise<Blob> {
  */
 function PhotoField({
   photoId,
+  focus,
+  templateKey,
   draftId,
   toName,
   onChange,
+  onFocusChange,
 }: {
   photoId: string;
+  /** "x y" as percentages, or empty for the default. */
+  focus: string;
+  templateKey: string;
   draftId: string | null;
   toName: string;
   onChange: (id: string) => void;
+  onFocusChange: (focus: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [localSrc, setLocalSrc] = useState<string>("");
+  const [dragging, setDragging] = useState(false);
 
   const src = localSrc || (photoId ? `/p/${photoId}` : "");
+  const frame = photoFrame(templateKey);
+  const spot = parseFocus(focus);
+
+  /**
+   * Dragging moves the photograph behind a fixed window, so the gesture is
+   * the opposite of moving a cursor: pulling the picture down has to reveal
+   * what was above it. Movement is scaled to the frame, which keeps a small
+   * phone-sized frame from feeling twitchy.
+   */
+  function moveBy(dx: number, dy: number) {
+    const box = frameRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const nx = spot.x - (dx / box.width) * 100;
+    const ny = spot.y - (dy / box.height) * 100;
+    onFocusChange(formatFocus(nx, ny));
+  }
+
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (!src) return;
+    e.preventDefault();
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    setDragging(true);
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragging) return;
+    e.preventDefault();
+    moveBy(e.movementX, e.movementY);
+  }
+
+  function endDrag(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragging) return;
+    (e.target as Element).releasePointerCapture?.(e.pointerId);
+    setDragging(false);
+  }
+
+  /** Arrow keys do the same job for anyone not using a pointer. */
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    const step = e.shiftKey ? 10 : 2;
+    const moves: Record<string, [number, number]> = {
+      ArrowUp: [0, step],
+      ArrowDown: [0, -step],
+      ArrowLeft: [step, 0],
+      ArrowRight: [-step, 0],
+    };
+    const m = moves[e.key];
+    if (!m) return;
+    e.preventDefault();
+    onFocusChange(formatFocus(spot.x - m[0], spot.y - m[1]));
+  }
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -1289,14 +1484,37 @@ function PhotoField({
 
       {src ? (
         <div className="photo-picked">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={src}
-            alt={toName ? `The photo you chose for ${toName}` : "The photo you chose"}
-          />
+          {/* The real frame this design uses — same proportions, same oval
+              where there is one. Anything smaller or squarer would show a
+              crop that is not the one that gets published. */}
+          <div
+            ref={frameRef}
+            className={`photo-frame${frame.round ? " round" : ""}${dragging ? " dragging" : ""}`}
+            style={{ aspectRatio: frame.aspect }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onKeyDown={onKeyDown}
+            role="slider"
+            tabIndex={0}
+            aria-label="Drag to choose which part of the photo shows"
+            aria-valuetext={`Showing ${spot.x} percent across, ${spot.y} percent down`}
+            aria-valuenow={spot.y}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={toName ? `The photo you chose for ${toName}` : "The photo you chose"}
+              style={{ objectPosition: `${spot.x}% ${spot.y}%` }}
+              draggable={false}
+            />
+          </div>
           <div className="photo-side">
-            <b>Photo added</b>
-            <span>It appears once, on the opening screen.</span>
+            <b>This is how it will look</b>
+            <span>Drag the photo to choose what shows. This is the exact frame this design uses.</span>
             <div className="photo-acts">
               <button
                 type="button"

@@ -127,3 +127,30 @@ test("leaving for a policy page and coming back keeps your place", async ({ page
   await expect(page.locator(".bill-total")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator("#f_to")).toHaveCount(0);
 });
+
+test("the glimpse shows what they have actually written", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Partner/ }).click();
+  await page.getByRole("button", { name: /Surprise her/ }).click();
+
+  await page.locator("#f_to").fill("Meera");
+  await page.locator("#f_from").fill("Arjun");
+
+  // It no longer calls itself a preview, because it is not one: people went
+  // looking for their whole gift in this box and reported it as broken.
+  await expect(page.locator(".preview-top")).not.toContainText(/live preview/i);
+  await expect(page.locator(".preview-title")).toContainText("Meera ke liye");
+  await expect(page.locator(".preview-foot")).toContainText(/publish/i);
+
+  await page.getByRole("button", { name: /Aage chalo/ }).click();
+  await page.locator("#f_memories").fill("The day we met.\nThat trip to Goa.\nYour terrible chai.\nOne line too many.");
+
+  // The lines they wrote appear, not a colour swatch and two names.
+  const glimpse = page.locator(".preview-lines");
+  await expect(glimpse).toContainText("The day we met.");
+  await expect(glimpse).toContainText("Your terrible chai.");
+  // Three, then an honest count of the rest, so a long list cannot run away
+  // with the card.
+  await expect(glimpse).toContainText("+ 1 more");
+  await expect(glimpse).not.toContainText("One line too many.");
+});

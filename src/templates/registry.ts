@@ -33,6 +33,13 @@ export type TemplateSpec = {
    * or leave it out entirely and take no photo at all.
    */
   photoKey?: string;
+  /**
+   * This design ships spoken guidance in its config.js, so the builder offers
+   * the choice. Rolled out one template at a time rather than all ten at
+   * once: the lines have to be written for each design's own scenes, and a
+   * voice reading the wrong instructions is worse than no voice.
+   */
+  voice?: true;
   extra?: (content: Record<string, unknown>) => Record<string, unknown>;
 };
 
@@ -58,6 +65,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     listKey: "reasons.items",
     textKey: "text",
     photoKey: "coverPhoto",
+    voice: true,
   },
   couple_anniversary: {
     dir: "anniversary-couple-counted",

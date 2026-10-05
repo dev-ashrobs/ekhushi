@@ -22,7 +22,7 @@ export type Block =
 export type Section = { heading?: string; blocks: Block[] };
 export type LegalDoc = { slug: string; title: string; updated?: string; sections: Section[] };
 
-const UPDATED = "29 September 2026";
+const UPDATED = "2 October 2026";
 const p = (text: string): Block => ({ kind: "p", text });
 const list = (items: string[]): Block => ({ kind: "list", items });
 
@@ -143,7 +143,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       {
         heading: "What you are paying for",
         blocks: [
-          p("A private web address that hosts the gift you built, kept online for one year, viewable by anyone you give the link to. Building and previewing a site is always free; payment is taken only when you publish."),
+          p("A private web address that hosts the gift you built, kept online for one year, viewable by anyone you give the link to. Building a site is always free; payment is taken only when you publish."),
           p("There is one price per gift and no tiers to compare. What it costs depends on which gift you are making, and the amount is shown before you pay."),
         ],
       },
@@ -172,7 +172,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       },
       {
         heading: "What the service is",
-        blocks: [p("We host a web page built from the words and photos you give us, at a private link, for one year from the day you publish it. Building and previewing are free. Nothing is public until you publish it.")],
+        blocks: [p("We host a web page built from the words and photos you give us, at a private link, for one year from the day you publish it. Building is free. Nothing is public until you publish it.")],
       },
       {
         heading: "Your content",

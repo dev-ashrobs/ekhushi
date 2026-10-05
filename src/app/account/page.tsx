@@ -15,6 +15,20 @@ function when(d: Date | null): string {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/**
+ * The database's own word for a gift is not a thing to show a customer.
+ * "awaiting_payment" in particular lands on this page in the minutes after a
+ * payment, while the webhook is still in flight — the one moment somebody is
+ * most likely to be looking, and least able to read a status column.
+ */
+function statusLabel(status: string): string {
+  if (status === "live") return "Live";
+  if (status === "awaiting_payment") return "Confirming";
+  if (status === "expired") return "Finished";
+  if (status === "draft") return "Not published";
+  return status;
+}
+
 export default async function AccountPage() {
   const account = await currentUser();
 
@@ -100,12 +114,16 @@ export default async function AccountPage() {
         rows.map((r) => {
           const to = ((r.content ?? {}) as Record<string, unknown>).to;
           const isLive = r.status === "live";
+          const confirming = r.status === "awaiting_payment";
           return (
             <div className="giftrow" key={r.slug}>
               <span className="to">For {typeof to === "string" && to ? to : "someone"}</span>
-              <span className={`pill ${isLive ? "live" : "gone"}`}>{isLive ? "Live" : r.status}</span>
+              <span className={`pill ${isLive ? "live" : "gone"}`}>{statusLabel(r.status)}</span>
               <span className="amt">{r.amountPaise ? formatInr(r.amountPaise) : "Free"}</span>
               <span className="meta">
+                {confirming ? (
+                  <>Waiting for the bank to confirm the payment. The link appears here on its own. · </>
+                ) : null}
                 {isLive ? (
                   <>
                     <a href={`/g/${r.slug}`} target="_blank" rel="noreferrer">

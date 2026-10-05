@@ -4,6 +4,8 @@ import path from "node:path";
 import vm from "node:vm";
 import { env } from "@/lib/env";
 import { lines } from "@/lib/flow";
+import { focusToCss } from "@/lib/photo-frame";
+import { voiceLang } from "@/lib/voice";
 import { templateSpec, type TemplateSpec } from "./registry";
 
 const ROOT = path.join(process.cwd(), "templates");
@@ -74,7 +76,23 @@ export async function buildConfig(
 
   const cfg = await templateDefaults(spec);
 
-  if (spec.photoKey && opts.photoSrc) cfg[spec.photoKey] = opts.photoSrc;
+  if (spec.photoKey && opts.photoSrc) {
+    cfg[spec.photoKey] = opts.photoSrc;
+    /* Where inside the frame the photograph sits, chosen in the builder and
+       carried here as two numbers rather than a cropped copy — the original
+       file is never altered, so the choice stays reversible. Only set when
+       there is a photo: with no photo there is no frame to position. */
+    cfg[`${spec.photoKey}Focus`] = focusToCss(content.photoFocus);
+  }
+
+
+  /* Spoken guidance, where the design ships lines for it. Gated on the
+     template's own defaults rather than a second list to keep in step: a
+     template with no `voice` block gets no `voiceLang`, and adding one to a
+     config.js is all it takes for this to start working there. */
+  if (cfg.voice && typeof cfg.voice === "object") {
+    cfg.voiceLang = voiceLang(content.voice);
+  }
 
   const to = typeof content.to === "string" ? content.to.trim() : "";
   const from = typeof content.from === "string" ? content.from.trim() : "";

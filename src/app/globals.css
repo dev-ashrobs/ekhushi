@@ -276,7 +276,7 @@
   .chip[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: #fff; }
   .chip[aria-pressed="true"]::before { content: "✓ "; }
 
-  /* ================= live preview ================= */
+  /* ================= ek jhalak ================= */
   .preview { border: 1.5px solid var(--edge); border-radius: var(--r); overflow: hidden; margin-bottom: var(--s5); }
   .preview-top {
     display: flex; align-items: center; gap: 8px; padding: 10px var(--s3);
@@ -289,6 +289,31 @@
   .preview-eyebrow { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
   .preview-title { font-family: var(--font-display), 'Baloo 2', sans-serif; font-size: 1.45rem; line-height: 1.2; font-weight: 700; }
   .preview-sub { font-size: 0.86rem; opacity: 0.9; }
+
+  /* A long memory must wrap rather than stretch the grid track past the
+     card: grid items default to min-width:auto, which happily overflows. */
+  .preview-body > * { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+
+  /* The photograph in the frame this design actually crops to, positioned
+     where they dragged it — the same two numbers the published page uses. */
+  .preview-photo {
+    width: 92px; justify-self: center; overflow: hidden;
+    border-radius: 10px; border: 2px solid; margin-bottom: 2px;
+  }
+  .preview-photo.round { border-radius: 50%; }
+  .preview-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .preview-lines { list-style: none; text-align: left; margin: 4px auto 0; max-width: 270px; }
+  .preview-lines li {
+    font-size: 0.8rem; line-height: 1.45; padding-left: 9px;
+    border-left: 2px solid; margin-top: 5px; opacity: 0.92;
+  }
+  .preview-lines li.more { font-style: italic; opacity: 0.6; }
+
+  .preview-foot {
+    padding: 8px var(--s3); border-top: 1px solid var(--edge);
+    background: var(--card); font-size: 0.74rem; line-height: 1.45; color: var(--muted);
+  }
 
   /* Reassurance, not the task — kept but shrunk so the starter lines,
      which ARE the task, clear the fold on a 780px phone. */
@@ -654,11 +679,36 @@
     background: var(--sunk); padding: var(--s3);
     display: flex; align-items: flex-start; gap: var(--s3);
   }
-  .photo-picked img {
-    flex: 0 0 auto; width: 84px; aspect-ratio: 3 / 4;
-    object-fit: cover; border-radius: 10px; background: var(--card);
-    border: 1px solid var(--hair);
+  /* The frame, in the proportions the chosen design actually uses. It is
+     wider than the old 84px thumbnail on purpose: this is the thing someone
+     approves, and approving a crop you cannot see is how a photograph ends up
+     published with the face cut off. */
+  .photo-frame {
+    flex: 0 0 auto; width: 128px; max-width: 45%;
+    overflow: hidden; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--hair);
+    cursor: grab; touch-action: none; position: relative;
   }
+  .photo-frame.round { border-radius: 50%; }
+  .photo-frame.dragging { cursor: grabbing; border-color: var(--violet); }
+  .photo-frame img {
+    display: block; width: 100%; height: 100%;
+    object-fit: cover; user-select: none; -webkit-user-drag: none;
+  }
+  /* A grid that says "this moves" without covering the picture. Fades out
+     while dragging so the crop can be judged unobstructed. */
+  .photo-frame::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(to right, transparent 33%, rgba(255,255,255,.45) 33%, rgba(255,255,255,.45) 33.4%, transparent 33.4%),
+      linear-gradient(to right, transparent 66%, rgba(255,255,255,.45) 66%, rgba(255,255,255,.45) 66.4%, transparent 66.4%),
+      linear-gradient(to bottom, transparent 33%, rgba(255,255,255,.45) 33%, rgba(255,255,255,.45) 33.4%, transparent 33.4%),
+      linear-gradient(to bottom, transparent 66%, rgba(255,255,255,.45) 66%, rgba(255,255,255,.45) 66.4%, transparent 66.4%);
+    opacity: .55; transition: opacity .15s ease;
+  }
+  .photo-frame.dragging::after { opacity: 0; }
+  .photo-frame:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
   .photo-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
   .photo-side b { font-size: 0.96rem; font-weight: 700; }
   .photo-side > span { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
@@ -792,6 +842,18 @@
   }
   .note p + p { margin-top: var(--s2); }
 
+  /* The "paid, still confirming" notice in the builder. It sits between the
+     error line and the consent box, both of which are flush, so it brings its
+     own breathing room rather than changing .note everywhere it is used. */
+  .paywait { margin: var(--s3) 0; }
+  .paywait code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em; letter-spacing: .02em;
+    background: var(--card); border: 1px solid var(--edge);
+    border-radius: 6px; padding: 1px 6px; white-space: nowrap;
+  }
+  .paywait a { color: var(--violet); font-weight: 700; }
+
   .invform { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); flex-basis: 100%; }
   .invform input {
     flex: 1 1 150px; min-width: 0; font: inherit; font-size: 0.94rem;
@@ -809,3 +871,4 @@
   .invform button:disabled { background: #E4D2CB; color: #6B5A55; cursor: not-allowed; }
   .changelog { flex-basis: 100%; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
   .changelog b { color: var(--ink); }
+

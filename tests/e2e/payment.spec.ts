@@ -151,3 +151,27 @@ test("publishing is closed when payments are not ready", async ({ request }) => 
   const health = await (await request.get("/api/health")).json();
   expect(health.paymentsMode).toBe("mock");
 });
+
+test("an order is only readable by the person who placed it", async ({ request, playwright, baseURL }) => {
+  const draftId = await makeDraft(request);
+  const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+  await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+
+  // The person who placed it sees it, money and all.
+  const mine = await request.get(`/api/orders/${order.orderId}`);
+  expect(mine.status()).toBe(200);
+  expect((await mine.json()).amountPaise).toBe(11900);
+
+  // A stranger holding nothing but the id. 404 and not 403: a "forbidden"
+  // would confirm the id is real, which is the useful half of the answer
+  // when somebody is working through guesses.
+  const stranger = await playwright.request.newContext({ baseURL });
+  expect((await stranger.get(`/api/orders/${order.orderId}`)).status()).toBe(404);
+
+  // And a different signed-in customer, which is the case that actually
+  // happens: two real accounts, one id that leaked into a browser history,
+  // a support chat or a screenshot.
+  await signIn(stranger);
+  expect((await stranger.get(`/api/orders/${order.orderId}`)).status()).toBe(404);
+  await stranger.dispose();
+});
