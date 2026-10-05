@@ -148,14 +148,21 @@ function buildNavBar() {
     const mount = document.getElementById('siteNav');
     if (!mount) return;
 
-    const currentIndex = parseInt(document.body.dataset.page || "1", 10) - 1;
+    /* Pages are matched by name rather than by the number in each <body>:
+       one missed renumbering puts the wrong step in bold on a gift somebody
+       paid for. */
     const labels = config.navLabels || SITE_PAGES.map(p => p.key);
+    const pages = SITE_PAGES.map((p, i) => ({ file: p.file, key: p.key, label: labels[i] || p.key }));
+
+    const hereKey = document.body.dataset.pageKey || "";
+    let currentIndex = pages.findIndex(p => p.key === hereKey);
+    if (currentIndex < 0) currentIndex = 0;
 
     const nav = document.createElement('nav');
     nav.className = 'site-nav';
     nav.setAttribute('aria-label', 'Page progress');
 
-    SITE_PAGES.forEach((page, i) => {
+    pages.forEach((page, i) => {
         const step = document.createElement('a');
         step.href = page.file;
         step.className = 'site-nav-step';
@@ -172,7 +179,7 @@ function buildNavBar() {
 
         const label = document.createElement('span');
         label.className = 'site-nav-label';
-        label.textContent = labels[i] || page.key;
+        label.textContent = page.label;
 
         step.appendChild(dot);
         step.appendChild(label);

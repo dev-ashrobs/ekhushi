@@ -323,5 +323,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.PARENTS_CONFIG || {};
   var who = C.parents ? "A photo of " + C.parents : "";
-  window.ekPhotoAfter("cardLede", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("cardLede", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

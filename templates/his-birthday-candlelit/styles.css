@@ -594,3 +594,58 @@
   color: #FFF3E6;
 }
 @media (prefers-reduced-motion: reduce) { .ek-brand { transition: none; } }
+
+/* ---- spoken guidance control (added by e खुशी) ------------------------
+   Bottom-left so it clears the progress rail at the top and the e खुशी
+   mark at the end of the page. It is a small warm ember, deliberately not
+   a banner: present when wanted, ignorable otherwise. ------------------ */
+/* The e खुशी mark closes the page, and the control floats above it. Without
+   this they land on top of each other at the very bottom of the scroll. */
+body.ek-has-voice { padding-bottom: calc(var(--s8) + 72px); }
+
+.ek-voice {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ek-voice-btn,
+.ek-voice-lang {
+  font: 600 13px/1 'Manrope', system-ui, sans-serif;
+  color: var(--cream);
+  background: rgba(29, 33, 48, 0.94);
+  border: 1px solid var(--night-edge);
+  border-radius: 999px;
+  cursor: pointer;
+  /* 44px of touchable height: this is tapped with a thumb, often one-handed. */
+  min-height: 44px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  backdrop-filter: blur(10px);
+  transition: border-color .2s ease, color .2s ease;
+}
+.ek-voice-btn:hover,
+.ek-voice-lang:hover { border-color: var(--ember); }
+.ek-voice-btn.on {
+  border-color: var(--ember);
+  color: var(--ember);
+  box-shadow: 0 0 14px rgba(255, 180, 84, .28);
+}
+.ek-voice-icon { font-size: 15px; line-height: 1; }
+.ek-voice-lang { font-weight: 500; color: var(--cream-dim); padding: 0 12px; }
+/* `display: inline-flex` above beats the browser's own rule for [hidden], so
+   without this the language chip sits there before the voice is ever turned
+   on — offering to switch a language nothing is speaking. */
+.ek-voice-lang[hidden] { display: none; }
+.ek-voice-btn:focus-visible,
+.ek-voice-lang:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ek-voice-btn, .ek-voice-lang { transition: none; }
+}
+

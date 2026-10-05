@@ -290,5 +290,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.SIS_CONFIG || {};
   var who = C.sisName ? "A photo of " + C.sisName : "";
-  window.ekPhotoAfter("coneLede", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("coneLede", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

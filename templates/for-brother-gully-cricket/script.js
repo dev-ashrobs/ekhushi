@@ -284,5 +284,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.BRO_CONFIG || {};
   var who = C.broName ? "A photo of " + C.broName : "";
-  window.ekPhotoAfter("coverLede", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("coverLede", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

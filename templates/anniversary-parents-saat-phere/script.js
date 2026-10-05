@@ -309,5 +309,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.ANNIV_CONFIG || {};
   var who = C.parentNames ? "A photo of " + C.parentNames : "";
-  window.ekPhotoAfter("inviteLede", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("inviteLede", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

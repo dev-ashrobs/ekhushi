@@ -357,5 +357,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.COUPLE_CONFIG || {};
   var who = C.partnerName ? "A photo of " + C.partnerName : "";
-  window.ekPhotoAfter("countLede", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("countLede", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

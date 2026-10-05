@@ -25,5 +25,5 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!window.ekPhotoAfter) return;
   var C = window.VALENTINE_CONFIG || {};
   var who = C.herName ? "A photo of " + C.herName : "";
-  window.ekPhotoAfter("landingTagline", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("landingTagline", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

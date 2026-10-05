@@ -24,7 +24,6 @@ window.MICROSITE_CONFIG = {
       signature: "— {her}",
       cta: "Start here →"
     },
-
     reasons: {
       title: "Things about you I think about a lot",
       intro: "Tap each one to light it up.",
@@ -44,6 +43,52 @@ window.MICROSITE_CONFIG = {
       candles: 5,
       wish: "Whatever you just wished for, I hope this is the year it happens. And if it needs a second pair of hands, you know where I am.",
       cta: "One last thing →"
+    },
+
+    // ----------------------------------------------------------------
+    // SPOKEN GUIDANCE (optional)
+    //   Only used when a gift is bought with voice turned on. The person
+    //   who opens the gift taps a button; nothing is ever said by itself.
+    //   {him} and {her} work here exactly as they do above.
+    //
+    //   `hinglish` is not a third option anyone chooses — it is what gets
+    //   read when someone picks Hindi on a device that has no Hindi voice
+    //   installed, which is most desktops. Same words, Latin script, read
+    //   by the English voice.
+    //
+    //   Keep every line short. Chrome cuts off a long one mid-sentence.
+    // ----------------------------------------------------------------
+    voice: {
+      en: {
+        enable: "Voice guide",
+        stop: "Stop",
+        cover: "Happy birthday, {him}. This whole thing was made just for you. Take your time. Tap the glowing button to begin.",
+        reasons: "These are the reasons. Tap each card, one at a time, and watch it light up.",
+        cake: "Now your cake. Tap each candle to blow it out.",
+        wish: "Every candle is out. Close your eyes, {him}, and make your wish.",
+        gift: "There is one last thing waiting. Tap the button to unwrap it.",
+        letter: "This part was written for you. Read it slowly."
+      },
+      hi: {
+        enable: "आवाज़ गाइड",
+        stop: "बंद करो",
+        cover: "जन्मदिन मुबारक हो, {him}। यह सब ख़ास तुम्हारे लिए बनाया गया है। आराम से देखो। शुरू करने के लिए नीचे चमकता हुआ बटन दबाओ।",
+        reasons: "ये हैं वो बातें। एक-एक करके हर कार्ड को छूओ, और देखो वो कैसे जगमगाता है।",
+        cake: "अब तुम्हारा केक। हर मोमबत्ती को छूकर बुझाओ।",
+        wish: "सारी मोमबत्तियाँ बुझ गईं। अब आँखें बंद करो, {him}, और कोई विश माँगो।",
+        gift: "एक आख़िरी चीज़ बाकी है। बटन दबाकर उसे खोलो।",
+        letter: "यह हिस्सा तुम्हारे लिए लिखा गया है। आराम से पढ़ना।"
+      },
+      hinglish: {
+        enable: "Awaaz guide",
+        stop: "Band karo",
+        cover: "Janamdin mubarak ho, {him}. Yeh sab khaas tumhare liye banaya gaya hai. Aaram se dekho. Shuru karne ke liye neeche chamakta hua button dabao.",
+        reasons: "Yeh hain woh baatein. Ek ek karke har card ko chuo, aur dekho woh kaise jagmagata hai.",
+        cake: "Ab tumhara cake. Har mombatti ko chookar bujhao.",
+        wish: "Saari mombattiyan bujh gayin. Ab aankhein band karo, {him}, aur koi wish maango.",
+        gift: "Ek aakhiri cheez baaki hai. Button dabakar use kholo.",
+        letter: "Yeh hissa tumhare liye likha gaya hai. Aaram se padhna."
+      }
     },
 
     gift: {

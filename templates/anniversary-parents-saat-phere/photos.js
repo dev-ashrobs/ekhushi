@@ -18,7 +18,7 @@
    * `alt` comes from the words it sits beside, so a screen reader hears
    * something real rather than "image".
    */
-  window.ekPhotoAfter = function (anchorId, url, alt, extraClass) {
+  window.ekPhotoAfter = function (anchorId, url, alt, extraClass, focus) {
     var src = typeof url === "string" ? url.trim() : "";
     if (!src) return null;
 
@@ -33,6 +33,12 @@
     img.alt = alt ? String(alt).slice(0, 160) : "";
     img.loading = "lazy";
     img.decoding = "async";
+    // Which part of the photograph survives the crop. Chosen in the builder
+    // and sent through as "50% 32%"; anything else is ignored rather than
+    // written into the style, so a bad value cannot break the frame.
+    if (typeof focus === "string" && /^\d{1,3}% \d{1,3}%$/.test(focus)) {
+      img.style.objectPosition = focus;
+    }
     // A photo that fails to load takes its frame with it. Someone's gift must
     // never show a broken-image icon where a face was supposed to be.
     img.addEventListener("error", function () {

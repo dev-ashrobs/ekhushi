@@ -299,5 +299,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.MICROSITE_CONFIG || {};
   var who = C.hisName ? "A photo of " + C.hisName : "";
-  window.ekPhotoAfter("coverLede", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("coverLede", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

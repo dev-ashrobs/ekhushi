@@ -386,5 +386,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.DABBA_CONFIG || {};
   var who = C.toName ? "A photo of " + C.toName : "";
-  window.ekPhotoAfter("d_intro", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("d_intro", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();

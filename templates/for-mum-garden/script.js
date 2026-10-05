@@ -282,5 +282,5 @@
   if (!window.ekPhotoAfter) return;
   var C = window.MUM_CONFIG || {};
   var who = C.mumName ? "A photo of " + C.mumName : "";
-  window.ekPhotoAfter("openLede", C.coverPhoto, who, "ek-photo--cover");
+  window.ekPhotoAfter("openLede", C.coverPhoto, who, "ek-photo--cover", C.coverPhotoFocus);
 })();
