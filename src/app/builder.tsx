@@ -1174,7 +1174,7 @@ function VoiceField({
   return (
     <div className="field">
       <label id="voice-label">
-        Awaaz guide<span className="opt"> · optional</span>
+        Voice assistant<span className="opt"> · optional</span>
       </label>
       <div className="chips" role="group" aria-labelledby="voice-label">
         {VOICE_CHOICES.map((c) => (
