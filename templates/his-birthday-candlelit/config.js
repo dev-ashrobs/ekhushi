@@ -60,7 +60,7 @@ window.MICROSITE_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice guide",
+        enable: "Voice assistant",
         stop: "Stop",
         cover: "Happy birthday, {him}. This whole thing was made just for you. Take your time. Tap the glowing button to begin.",
         reasons: "These are the reasons. Tap each card, one at a time, and watch it light up.",
@@ -70,7 +70,7 @@ window.MICROSITE_CONFIG = {
         letter: "This part was written for you. Read it slowly."
       },
       hi: {
-        enable: "आवाज़ गाइड",
+        enable: "आवाज़ सहायक",
         stop: "बंद करो",
         cover: "जन्मदिन मुबारक हो, {him}। यह सब ख़ास तुम्हारे लिए बनाया गया है। आराम से देखो। शुरू करने के लिए नीचे चमकता हुआ बटन दबाओ।",
         reasons: "ये हैं वो बातें। एक-एक करके हर कार्ड को छूओ, और देखो वो कैसे जगमगाता है।",
@@ -80,7 +80,7 @@ window.MICROSITE_CONFIG = {
         letter: "यह हिस्सा तुम्हारे लिए लिखा गया है। आराम से पढ़ना।"
       },
       hinglish: {
-        enable: "Awaaz guide",
+        enable: "Voice assistant",
         stop: "Band karo",
         cover: "Janamdin mubarak ho, {him}. Yeh sab khaas tumhare liye banaya gaya hai. Aaram se dekho. Shuru karne ke liye neeche chamakta hua button dabao.",
         reasons: "Yeh hain woh baatein. Ek ek karke har card ko chuo, aur dekho woh kaise jagmagata hai.",

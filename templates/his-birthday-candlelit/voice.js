@@ -221,16 +221,34 @@
     });
 
     paint();
-    document.body.appendChild(wrap);
-    /* Tells the stylesheet to keep the foot of the page clear. Set here and
-       not in the HTML, because the control only exists on some gifts and on
-       some devices — the gap should not be reserved where nothing sits. */
-    document.body.classList.add("ek-has-voice");
+
+    /* It belongs under the opening button, where somebody opening a gift for
+       the first time will actually see it. But it has to stay reachable after
+       they move on — a voice you cannot turn off is worse than none — so on
+       every other screen the same control floats in the corner instead.
+       One element, two positions, rather than two controls to keep in step. */
+    var slot = document.getElementById("voiceSlot");
+    if (slot) slot.appendChild(wrap);
+    else document.body.appendChild(wrap);
+
+    function place() {
+      var floating = slot ? scene() !== "cover" : true;
+      /* The slot lives inside the cover section, and a hidden section hides
+         everything in it — fixed positioning included. So the control is
+         actually moved between the two parents rather than merely restyled.
+         Moving a node keeps its listeners, so nothing has to be rebound. */
+      var parent = floating ? document.body : slot;
+      if (parent && wrap.parentNode !== parent) parent.appendChild(wrap);
+      wrap.classList.toggle("floating", floating);
+      document.body.classList.toggle("ek-has-voice", floating);
+    }
+    place();
 
     /* ---------------- what gets spoken, and when ---------------- */
 
     window.addEventListener("hashchange", function () {
       said.wish = said.letter = false; // a revisited scene may surprise again
+      place();
       say(scene());
     });
 
