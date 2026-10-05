@@ -59,6 +59,14 @@ window.MICROSITE_CONFIG = {
     //   Keep every line short. Chrome cuts off a long one mid-sentence.
     // ----------------------------------------------------------------
     voice: {
+      /* The two moments worth narrating beyond arriving somewhere: the last
+         candle going out, and the letter opening. Named here rather than in
+         voice.js, so that file stays the same in every design. */
+      watch: [
+        { id: "wishBlock", say: "wish" },
+        { id: "letter", cls: "open", say: "letter" }
+      ],
+
       en: {
         enable: "Voice assistant",
         stop: "Stop",

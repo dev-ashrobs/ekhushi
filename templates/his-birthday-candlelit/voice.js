@@ -4,6 +4,11 @@
    never seen one before and does not know that the candles are tappable. This
    reads the room out loud: what this is, and what to do next.
 
+   One file, identical in every design. Nothing about a particular template is
+   written here — the screens are read off the page itself, and the words come
+   from that template's own config. Adding the voice to an eleventh design is
+   a `voice` block in its config.js and a slot in its HTML.
+
    Three rules it will not break:
 
      1. It never speaks on its own. Browsers block audio until somebody taps,
@@ -13,26 +18,69 @@
      2. It never appears when it cannot work. A device with no installed
         voices gets no button, rather than a button that does nothing.
 
-     3. It never touches the page's own script. Scenes are followed through
-        the address bar and the two surprises through a MutationObserver, so
-        this file can be deleted and the microsite is exactly as it was.
+     3. It never touches the page's own script. Screens are followed through
+        the address bar and the surprises through a MutationObserver, so this
+        file can be deleted and the microsite is exactly as it was.
 */
 (function () {
   "use strict";
 
-  var C = window.MICROSITE_CONFIG || {};
+  /** Every design names its config global differently; find the one with the voice in it. */
+  function findConfig() {
+    for (var k in window) {
+      try {
+        var v = window[k];
+        if (v && typeof v === "object" && v.voice && typeof v.voice === "object" && v.voiceLang !== undefined) {
+          return v;
+        }
+      } catch (e) {
+        /* some window properties throw on access; none of them are ours */
+      }
+    }
+    return null;
+  }
+
+  var C = findConfig();
+  if (!C) return;
+
   var WANT = typeof C.voiceLang === "string" ? C.voiceLang : "";
-  if (WANT !== "hi" && WANT !== "en") return; // not bought with voice; add nothing
-  if (!C.voice) return;
+  if (WANT !== "hi" && WANT !== "en") return; // not bought with a voice; add nothing
   if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") return;
 
   var synth = window.speechSynthesis;
-  var SCENES = { cover: 1, reasons: 1, cake: 1, gift: 1 };
+
+  /**
+   * The screens this gift actually has.
+   *
+   * Nine designs are one page of `.scene` sections moved between by the hash;
+   * the tenth is four separate pages that each say which one they are. Reading
+   * it off the document rather than listing it here is what lets one file
+   * serve both without knowing which design it is in.
+   */
+  var SCENE_IDS = (function () {
+    var out = {};
+    var nodes = document.querySelectorAll(".scene[id^='scene-']");
+    for (var i = 0; i < nodes.length; i++) out[nodes[i].id.slice(6)] = 1;
+    return out;
+  })();
+  var PAGED = !Object.keys(SCENE_IDS).length;
+  var PAGE_KEY = document.body.getAttribute("data-page-key") || "";
 
   function fill(s) {
-    return String(s || "")
-      .replace(/\{him\}/g, C.hisName || "")
-      .replace(/\{her\}/g, C.herName || "");
+    var text = String(s || "");
+    // Each design uses its own placeholder for the two names, so every known
+    // one is replaced and whatever is not in this config is simply left alone.
+    var names = {
+      him: C.hisName, her: C.herName, partner: C.partnerName, you: C.yourName,
+      mum: C.mumName, dad: C.dadName, bro: C.broName, sis: C.sisName,
+      parents: C.parents || C.parentNames, to: C.toName
+    };
+    for (var k in names) {
+      if (typeof names[k] === "string" && names[k]) {
+        text = text.split("{" + k + "}").join(names[k]);
+      }
+    }
+    return text.replace(/\{[a-z]+\}/g, "");
   }
 
   /**
@@ -64,11 +112,29 @@
     return null;
   }
 
+  /** Remembered only so a four-page design does not ask twice. */
+  var STORE = "ek-voice-lang";
+  function remembered() {
+    try {
+      var v = window.sessionStorage.getItem(STORE);
+      return v === "hi" || v === "en" ? v : WANT;
+    } catch (e) {
+      return WANT;
+    }
+  }
+  function remember(lang) {
+    try {
+      window.sessionStorage.setItem(STORE, lang);
+    } catch (e) {
+      /* private windows and blocked site data; the language simply resets */
+    }
+  }
+
   whenVoices(function (voices) {
     // Nothing installed to speak with. Say nothing, show nothing.
     if (!voices.length) return;
 
-    var state = { on: false, lang: WANT, voice: null, lines: null, bcp: "en-IN" };
+    var state = { on: false, lang: remembered(), voice: null, lines: null, bcp: "en-IN" };
     var unlocked = false;
     var said = {};
 
@@ -98,7 +164,7 @@
       state.lines = r.lines;
       state.bcp = r.bcp;
     }
-    apply(WANT);
+    apply(state.lang);
     if (!state.lines) return;
 
     function utter(text) {
@@ -150,8 +216,11 @@
     }
 
     function scene() {
-      var h = (location.hash || "#cover").slice(1);
-      return SCENES[h] ? h : "cover";
+      if (PAGED) return PAGE_KEY;
+      var h = (location.hash || "").slice(1);
+      if (SCENE_IDS[h]) return h;
+      var first = document.querySelector(".scene[id^='scene-']");
+      return first ? first.id.slice(6) : "";
     }
 
     function hush() {
@@ -193,7 +262,7 @@
 
     function paint() {
       var l = state.lines || {};
-      label.textContent = state.on ? l.stop || "Stop" : l.enable || "Voice guide";
+      label.textContent = state.on ? l.stop || "Stop" : l.enable || "Voice assistant";
       toggle.setAttribute("aria-pressed", state.on ? "true" : "false");
       toggle.classList.toggle("on", state.on);
       icon.textContent = state.on ? "🔈" : "🔊";
@@ -214,6 +283,7 @@
 
     swap.addEventListener("click", function () {
       apply(state.lang === "hi" ? "en" : "hi");
+      remember(state.lang);
       paint();
       // Repeat where they are in the new language, so the switch is audible
       // rather than something that happens the next time they move.
@@ -228,12 +298,10 @@
        every other screen the same control floats in the corner instead.
        One element, two positions, rather than two controls to keep in step. */
     var slot = document.getElementById("voiceSlot");
-    if (slot) slot.appendChild(wrap);
-    else document.body.appendChild(wrap);
 
     function place() {
-      var floating = slot ? scene() !== "cover" : true;
-      /* The slot lives inside the cover section, and a hidden section hides
+      var floating = slot ? scene() !== firstScene() : true;
+      /* The slot lives inside the opening section, and a hidden section hides
          everything in it — fixed positioning included. So the control is
          actually moved between the two parents rather than merely restyled.
          Moving a node keeps its listeners, so nothing has to be rebound. */
@@ -242,31 +310,42 @@
       wrap.classList.toggle("floating", floating);
       document.body.classList.toggle("ek-has-voice", floating);
     }
+
+    function firstScene() {
+      if (PAGED) return PAGE_KEY; // every page carries its own slot
+      var first = document.querySelector(".scene[id^='scene-']");
+      return first ? first.id.slice(6) : "";
+    }
+
     place();
 
     /* ---------------- what gets spoken, and when ---------------- */
 
     window.addEventListener("hashchange", function () {
-      said.wish = said.letter = false; // a revisited scene may surprise again
+      said = {}; // a revisited screen may surprise again
       place();
       say(scene());
     });
 
-    /* The cake and the parcel are the two moments worth narrating, and both
-       are driven by the template's own closures. Watching the DOM for them
-       keeps this file out of that script entirely. */
-    var wish = document.getElementById("wishBlock");
-    if (wish && window.MutationObserver) {
-      new window.MutationObserver(function () {
-        if (!wish.hidden) once("wish");
-      }).observe(wish, { attributes: true, attributeFilter: ["hidden"] });
-    }
-
-    var letter = document.getElementById("letter");
-    if (letter && window.MutationObserver) {
-      new window.MutationObserver(function () {
-        if (letter.classList.contains("open")) once("letter");
-      }).observe(letter, { attributes: true, attributeFilter: ["class"] });
+    /**
+     * The moments worth narrating beyond arriving somewhere — a cake going
+     * out, a letter opening. Each design names its own in config.js, and a
+     * design that names none simply gets no observers. Watching the DOM for
+     * them keeps this file out of the template's own script entirely.
+     */
+    var watch = Array.isArray(C.voice.watch) ? C.voice.watch : [];
+    if (window.MutationObserver) {
+      for (var w = 0; w < watch.length; w++) {
+        (function (spec) {
+          var el = document.getElementById(spec.id);
+          if (!el || !spec.say) return;
+          var attr = spec.cls ? "class" : "hidden";
+          new window.MutationObserver(function () {
+            var fired = spec.cls ? el.classList.contains(spec.cls) : !el.hidden;
+            if (fired) once(spec.say);
+          }).observe(el, { attributes: true, attributeFilter: [attr] });
+        })(watch[w]);
+      }
     }
 
     // Leaving the tab with a voice still talking is the one way this becomes

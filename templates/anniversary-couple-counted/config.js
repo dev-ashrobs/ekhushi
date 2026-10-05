@@ -18,6 +18,45 @@ window.COUPLE_CONFIG = {
     // one photo on the opening screen, or "" for none
     coverPhoto: "",
 
+    // ----------------------------------------------------------------
+    // SPOKEN GUIDANCE (optional)
+    //   Only used when a gift is bought with voice turned on. The person
+    //   who opens the gift taps a button; nothing is ever said by itself.
+    //
+    //   `hinglish` is not a third option anyone chooses — it is what gets
+    //   read when someone picks Hindi on a device with no Hindi voice
+    //   installed, which is most desktops. Same words, Latin script.
+    //
+    //   Keep every line short. Chrome cuts off a long one mid-sentence.
+    // ----------------------------------------------------------------
+    voice: {
+      en: {
+        enable: "Voice assistant",
+        stop: "Stop",
+        count: "Happy anniversary, {partner}. Someone counted every day of it. Tap the button to see the months.",
+        months: "One square for every month together. The lit ones have something inside — tap those.",
+        firsts: "The firsts. Dates they thought they would forget, and never did.",
+        next: "One last thing, about the year coming."
+      },
+      hi: {
+        enable: "आवाज़ सहायक",
+        stop: "बंद करो",
+        count: "सालगिरह मुबारक हो, {partner}। हर एक दिन गिना गया है। महीने देखने के लिए बटन दबाओ।",
+        months: "हर महीने के लिए एक खाना। जो जगमगा रहे हैं उनमें कुछ छिपा है — उन्हें छूओ।",
+        firsts: "पहली बार वाली तारीख़ें। जो याद नहीं रहतीं, पर कभी भूली भी नहीं।",
+        next: "एक आख़िरी बात, आने वाले साल के बारे में।"
+      },
+      hinglish: {
+        enable: "Voice assistant",
+        stop: "Band karo",
+        count: "Saalgirah mubarak ho, {partner}. Har ek din gina gaya hai. Mahine dekhne ke liye button dabao.",
+        months: "Har mahine ke liye ek khana. Jo jagmaga rahe hain unmein kuch chhipa hai — unhe chuo.",
+        firsts: "Pehli baar waali tarikhein. Jo yaad nahi rehtin, par kabhi bhooli bhi nahi.",
+        next: "Ek aakhiri baat, aane waale saal ke baare mein."
+      }
+    },
+
+
     yourName: "Aarav",
     partnerName: "Meera",
 

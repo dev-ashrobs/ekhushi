@@ -14,6 +14,45 @@ window.SIS_CONFIG = {
     // one photo on the opening screen, or "" for none
     coverPhoto: "",
 
+    // ----------------------------------------------------------------
+    // SPOKEN GUIDANCE (optional)
+    //   Only used when a gift is bought with voice turned on. The person
+    //   who opens the gift taps a button; nothing is ever said by itself.
+    //
+    //   `hinglish` is not a third option anyone chooses — it is what gets
+    //   read when someone picks Hindi on a device with no Hindi voice
+    //   installed, which is most desktops. Same words, Latin script.
+    //
+    //   Keep every line short. Chrome cuts off a long one mid-sentence.
+    // ----------------------------------------------------------------
+    voice: {
+      en: {
+        enable: "Voice assistant",
+        stop: "Stop",
+        cone: "Happy birthday, {sis}. This year somebody did your mehendi. Tap the button to see the design.",
+        palm: "Every line means something. Open each one and watch that part stain in.",
+        colour: "The darker the mehendi, the more you are loved. Scrape a bit off and see.",
+        name: "There is always a name hidden in the design. Look properly."
+      },
+      hi: {
+        enable: "आवाज़ सहायक",
+        stop: "बंद करो",
+        cone: "जन्मदिन मुबारक हो, {sis} दीदी। इस बार तुम्हारी मेहंदी किसी और ने लगाई है। डिज़ाइन देखने के लिए बटन दबाओ।",
+        palm: "हर लकीर का कोई मतलब है। एक-एक को खोलो और उस हिस्से को रचते देखो।",
+        colour: "मेहंदी जितनी गहरी, प्यार उतना ज़्यादा। थोड़ी छुड़ाकर देखो।",
+        name: "डिज़ाइन में एक नाम हमेशा छिपा होता है। ध्यान से देखो।"
+      },
+      hinglish: {
+        enable: "Voice assistant",
+        stop: "Band karo",
+        cone: "Janamdin mubarak ho, {sis} didi. Is baar tumhari mehendi kisi aur ne lagayi hai. Design dekhne ke liye button dabao.",
+        palm: "Har lakeer ka koi matlab hai. Ek ek ko kholo aur us hisse ko rachte dekho.",
+        colour: "Mehendi jitni gehri, pyaar utna zyada. Thodi chhudakar dekho.",
+        name: "Design mein ek naam hamesha chhipa hota hai. Dhyan se dekho."
+      }
+    },
+
+
     sisName: "Diya",
     yourName: "Ananya",
 

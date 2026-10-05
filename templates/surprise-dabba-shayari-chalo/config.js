@@ -22,6 +22,42 @@ window.DABBA_CONFIG = {
     // one photo on the opening screen, or "" for none
     coverPhoto: "",
 
+    // ----------------------------------------------------------------
+    // SPOKEN GUIDANCE (optional)
+    //   Only used when a gift is bought with voice turned on. The person
+    //   who opens the gift taps a button; nothing is ever said by itself.
+    //
+    //   `hinglish` is not a third option anyone chooses — it is what gets
+    //   read when someone picks Hindi on a device with no Hindi voice
+    //   installed, which is most desktops. Same words, Latin script.
+    //
+    //   Keep every line short. Chrome cuts off a long one mid-sentence.
+    // ----------------------------------------------------------------
+    voice: {
+      en: {
+        enable: "Voice assistant",
+        stop: "Stop",
+        dabba: "No occasion. Somebody packed a few things for you. Press the button to draw one out.",
+        shayari: "Two lines, nothing more. Written badly and honestly.",
+        chalo: "A plan, right now. Shuffle one, and if you like it say pakka."
+      },
+      hi: {
+        enable: "आवाज़ सहायक",
+        stop: "बंद करो",
+        dabba: "कोई ख़ास दिन नहीं है। बस कुछ चीज़ें तुम्हारे लिए पैक की गई हैं। एक निकालने के लिए बटन दबाओ।",
+        shayari: "दो लाइनें, और कुछ नहीं। ख़राब और सच्ची, दोनों।",
+        chalo: "एक प्लान, अभी इसी वक़्त। शफ़ल करो, और पसंद आए तो पक्का कह देना।"
+      },
+      hinglish: {
+        enable: "Voice assistant",
+        stop: "Band karo",
+        dabba: "Koi khaas din nahi hai. Bas kuch cheezein tumhare liye pack ki gayi hain. Ek nikalne ke liye button dabao.",
+        shayari: "Do lines, aur kuch nahi. Kharab aur sachhi, dono.",
+        chalo: "Ek plan, abhi isi waqt. Shuffle karo, aur pasand aaye to pakka keh dena."
+      }
+    },
+
+
     fromName: "Aarav",
     toName: "Meera",
 

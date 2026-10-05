@@ -13,6 +13,45 @@ window.PARENTS_CONFIG = {
     // one photo on the opening screen, or "" for none
     coverPhoto: "",
 
+    // ----------------------------------------------------------------
+    // SPOKEN GUIDANCE (optional)
+    //   Only used when a gift is bought with voice turned on. The person
+    //   who opens the gift taps a button; nothing is ever said by itself.
+    //
+    //   `hinglish` is not a third option anyone chooses — it is what gets
+    //   read when someone picks Hindi on a device with no Hindi voice
+    //   installed, which is most desktops. Same words, Latin script.
+    //
+    //   Keep every line short. Chrome cuts off a long one mid-sentence.
+    // ----------------------------------------------------------------
+    voice: {
+      en: {
+        enable: "Voice assistant",
+        stop: "Stop",
+        card: "A card nobody else in the world has. Tap the button to see the drawings.",
+        drawings: "Drawings, one at a time. Use the buttons to move between them.",
+        coupons: "Promises you can actually use. Tap one to keep it.",
+        letter: "And a letter at the end. Take your time with it."
+      },
+      hi: {
+        enable: "आवाज़ सहायक",
+        stop: "बंद करो",
+        card: "ऐसा कार्ड दुनिया में किसी और के पास नहीं है। ड्रॉइंग देखने के लिए बटन दबाइए।",
+        drawings: "एक-एक करके ड्रॉइंग। आगे-पीछे जाने के लिए बटन दबाइए।",
+        coupons: "ऐसे वादे जो सचमुच इस्तेमाल हो सकते हैं। रखने के लिए किसी एक को छूइए।",
+        letter: "और आख़िर में एक चिट्ठी। आराम से पढ़िए।"
+      },
+      hinglish: {
+        enable: "Voice assistant",
+        stop: "Band karo",
+        card: "Aisa card duniya mein kisi aur ke paas nahi hai. Drawing dekhne ke liye button dabaiye.",
+        drawings: "Ek ek karke drawing. Aage peeche jaane ke liye button dabaiye.",
+        coupons: "Aise vaade jo sachmuch istemaal ho sakte hain. Rakhne ke liye kisi ek ko chuiye.",
+        letter: "Aur aakhir mein ek chitthi. Aaram se padhiye."
+      }
+    },
+
+
     parents: "Mumma & Papa",
     childName: "Ananya",
 

@@ -15,6 +15,45 @@ window.ANNIV_CONFIG = {
     // one photo on the opening screen, or "" for none
     coverPhoto: "",
 
+    // ----------------------------------------------------------------
+    // SPOKEN GUIDANCE (optional)
+    //   Only used when a gift is bought with voice turned on. The person
+    //   who opens the gift taps a button; nothing is ever said by itself.
+    //
+    //   `hinglish` is not a third option anyone chooses — it is what gets
+    //   read when someone picks Hindi on a device with no Hindi voice
+    //   installed, which is most desktops. Same words, Latin script.
+    //
+    //   Keep every line short. Chrome cuts off a long one mid-sentence.
+    // ----------------------------------------------------------------
+    voice: {
+      en: {
+        enable: "Voice assistant",
+        stop: "Stop",
+        card: "An invitation, again. Tap the button to see the seven vows.",
+        phere: "Seven steps, seven promises. Tap each one to see what it looked like at home.",
+        works: "The small things nobody warns you about. Tap each pair.",
+        eighth: "There are only seven vows. This one was added."
+      },
+      hi: {
+        enable: "आवाज़ सहायक",
+        stop: "बंद करो",
+        card: "एक बार फिर, न्योता। सात वचन देखने के लिए बटन दबाइए।",
+        phere: "सात फेरे, सात वादे। हर एक को छूकर देखिए कि घर में वो कैसा दिखता था।",
+        works: "वो छोटी बातें जिनके बारे में कोई नहीं बताता। हर जोड़ी को छूइए।",
+        eighth: "वचन सात ही होते हैं। यह आठवाँ जोड़ा गया है।"
+      },
+      hinglish: {
+        enable: "Voice assistant",
+        stop: "Band karo",
+        card: "Ek baar phir, nyota. Saat vachan dekhne ke liye button dabaiye.",
+        phere: "Saat phere, saat vaade. Har ek ko chookar dekhiye ki ghar mein wo kaisa dikhta tha.",
+        works: "Wo chhoti baatein jinke baare mein koi nahi batata. Har jodi ko chuiye.",
+        eighth: "Vachan saat hi hote hain. Yeh aathvaan joda gaya hai."
+      }
+    },
+
+
     maName: "Ma",
     papaName: "Papa",
     parentNames: "Sunita & Rajesh",

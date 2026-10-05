@@ -13,6 +13,45 @@ window.DAD_CONFIG = {
     // one photo on the opening screen, or "" for none
     coverPhoto: "",
 
+    // ----------------------------------------------------------------
+    // SPOKEN GUIDANCE (optional)
+    //   Only used when a gift is bought with voice turned on. The person
+    //   who opens the gift taps a button; nothing is ever said by itself.
+    //
+    //   `hinglish` is not a third option anyone chooses — it is what gets
+    //   read when someone picks Hindi on a device with no Hindi voice
+    //   installed, which is most desktops. Same words, Latin script.
+    //
+    //   Keep every line short. Chrome cuts off a long one mid-sentence.
+    // ----------------------------------------------------------------
+    voice: {
+      en: {
+        enable: "Voice assistant",
+        stop: "Stop",
+        cover: "Happy birthday, Super {dad}. Tap the button to see your powers.",
+        powers: "Your superpowers. Tap each one to find out what it does.",
+        card: "The official hero card. These stats were checked.",
+        real: "And the last page, which is the real reason for all this."
+      },
+      hi: {
+        enable: "आवाज़ सहायक",
+        stop: "बंद करो",
+        cover: "जन्मदिन मुबारक हो, सुपर {dad}। अपनी शक्तियाँ देखने के लिए बटन दबाइए।",
+        powers: "आपकी सुपर शक्तियाँ। हर एक को छूकर देखिए वो क्या करती है।",
+        card: "आधिकारिक हीरो कार्ड। ये आँकड़े जाँचे हुए हैं।",
+        real: "और आख़िरी पन्ना, जो इस सब की असली वजह है।"
+      },
+      hinglish: {
+        enable: "Voice assistant",
+        stop: "Band karo",
+        cover: "Janamdin mubarak ho, Super {dad}. Apni shaktiyan dekhne ke liye button dabaiye.",
+        powers: "Aapki super shaktiyan. Har ek ko chookar dekhiye wo kya karti hai.",
+        card: "Adhikarik hero card. Ye aankde jaanche hue hain.",
+        real: "Aur aakhiri panna, jo is sab ki asli wajah hai."
+      }
+    },
+
+
     dadName: "Papa",
     childName: "Ananya",
 

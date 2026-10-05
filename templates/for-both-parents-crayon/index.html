@@ -21,6 +21,10 @@
   </div>
   <div class="actions">
     <a class="btn btn-primary" href="#drawings" id="cardCta"></a>
+  <!-- The voice control lands here, under the opening button, where it is
+       actually noticed. Empty and invisible when the gift was not bought
+       with a voice. See voice.js. -->
+  <div class="ek-voice-slot" id="voiceSlot"></div>
   </div>
 </section>
 
@@ -86,6 +90,7 @@
 <script src="config.js"></script>
 <script src="photos.js"></script>
 <script src="script.js"></script>
+<script src="voice.js"></script>
 <!-- e khushi, on every gift it made. The href is rewritten to the live
      site when a gift is served; left as-is it still points somewhere sane. -->
 <a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
