@@ -87,3 +87,41 @@ test("every published gift carries the e खुशी mark", async ({ request })
   expect(logo.status()).toBe(200);
   expect(logo.headers()["content-type"]).toContain("svg");
 });
+
+test("a friend's gift is ₹99 either way, and is never free", async ({ request }) => {
+  await signIn(request);
+  for (const occasionId of ["him", "her"]) {
+    const d = await request.post("/api/drafts", {
+      data: { relationshipId: "friends", occasionId, content: { to: "Rohan", from: "Arjun" } },
+    });
+    expect(d.status(), `friends/${occasionId} draft`).toBe(201);
+    const draftId = (await d.json()).id as string;
+
+    const res = await request.post("/api/orders", { data: { draftId } });
+    expect(res.status()).toBe(201);
+    expect((await res.json()).amountPaise, `friends/${occasionId}`).toBe(9900);
+
+    // There is no free friend gift to ask for.
+    const free = await request.post("/api/orders", { data: { draftId, useFree: true } });
+    expect(free.status(), `friends/${occasionId} free`).toBe(400);
+  }
+});
+
+test("a friend's gift is not signed the way a partner's is", async ({ request }) => {
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "friends",
+      occasionId: "him",
+      content: { to: "Rohan", from: "Arjun", reasons: "You show up, every single time." },
+    },
+  });
+  const draftId = (await d.json()).id as string;
+  const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+  await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  const html = await (await request.get(`/g/${slug}`)).text();
+  expect(html).toContain("yaar");
+  expect(html).not.toMatch(/my love/i);
+});

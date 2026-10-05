@@ -3,6 +3,7 @@ import { FLOW, type TemplateKey } from "@/lib/flow";
 import { PALETTES } from "@/lib/palettes";
 import { TEMPLATES, TEMPLATE_KEYS } from "@/templates/registry";
 import { buildConfig, renderGiftPage, safeJson, templateDefaults } from "@/templates/render";
+import { findOccasion } from "@/lib/flow";
 
 const ALL_OCCASIONS = FLOW.flatMap((r) => r.occasions.map((o) => ({ rel: r.id, ...o })));
 
@@ -187,5 +188,55 @@ describe("the downloadable copy", () => {
     expect(html).not.toContain("/t/her-birthday-blush/");
     expect(html).toContain('href="timeline.html"');
     expect(html).not.toContain("/g/S/");
+  });
+});
+
+describe("a friend's gift borrows the design, not the romance", () => {
+  it("replaces the lines that assume a partner", async () => {
+    const partner = await buildConfig("his_birthday_candlelit", { to: "Rohan", from: "Arjun" });
+    const friend = await buildConfig(
+      "his_birthday_candlelit",
+      { to: "Rohan", from: "Arjun" },
+      { overrides: findOccasion("friends", "him")!.configOverrides },
+    );
+
+    // The partner version signs off the way a partner would. The friend one
+    // must not, or somebody sends their mate a site calling him "my love".
+    const pGift = partner.gift as Record<string, string>;
+    const fGift = friend.gift as Record<string, string>;
+    expect(pGift.signature).toMatch(/my love/i);
+    expect(fGift.signature).not.toMatch(/my love/i);
+    expect(fGift.signature).toContain("yaar");
+    expect(fGift.letter).not.toMatch(/my love|in love/i);
+  });
+
+  it("leaves everything the override does not name exactly as the design wrote it", async () => {
+    const partner = await buildConfig("his_birthday_candlelit", { to: "R" });
+    const friend = await buildConfig(
+      "his_birthday_candlelit",
+      { to: "R" },
+      { overrides: findOccasion("friends", "him")!.configOverrides },
+    );
+    expect(friend.cake).toBeDefined();
+    expect((friend.cover as Record<string, string>).title).toBe(
+      (partner.cover as Record<string, string>).title,
+    );
+  });
+
+  it("still lets the buyer's own words win over both", async () => {
+    const cfg = await buildConfig(
+      "his_birthday_candlelit",
+      { to: "Rohan", from: "Arjun", reasons: "You show up, every time." },
+      { overrides: findOccasion("friends", "him")!.configOverrides },
+    );
+    const items = (cfg.reasons as { items: { text: string }[] }).items;
+    expect(items).toHaveLength(1);
+    expect(items[0]!.text).toBe("You show up, every time.");
+  });
+
+  it("changes nothing for a gift whose occasion names no overrides", async () => {
+    const plain = await buildConfig("mum_garden", { to: "Mumma" });
+    const same = await buildConfig("mum_garden", { to: "Mumma" }, { overrides: undefined });
+    expect(same).toEqual(plain);
   });
 });

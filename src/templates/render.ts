@@ -69,12 +69,26 @@ export async function buildConfig(
      * point of the field being optional.
      */
     photoSrc?: string | null;
+    /**
+     * Lines this occasion replaces in the template's own copy, by dotted
+     * path. Applied before anything the buyer wrote, so their words still
+     * win — these only move the design's own defaults.
+     */
+    overrides?: Record<string, unknown>;
   } = {},
 ): Promise<Record<string, unknown>> {
   const spec = templateSpec(templateKey);
   if (!spec) throw new Error(`Unknown template: ${templateKey}`);
 
   const cfg = await templateDefaults(spec);
+
+  /* Two occasions can share a design and not share its words: the friend
+     versions reuse the partner templates, which say things like "my love".
+     Applied here, between the design's defaults and the buyer's own lines,
+     so neither is lost. */
+  if (opts.overrides) {
+    for (const [dotted, value] of Object.entries(opts.overrides)) setPath(cfg, dotted, value);
+  }
 
   if (spec.photoKey && opts.photoSrc) {
     cfg[spec.photoKey] = opts.photoSrc;

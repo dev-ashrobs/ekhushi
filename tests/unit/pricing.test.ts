@@ -24,6 +24,11 @@ const EXPECTED: Record<string, { rupees: number; free?: boolean }> = {
   "parents/mum": { rupees: 119 },
   "siblings/ysis": { rupees: 119 },
   "siblings/esis": { rupees: 119 },
+  // A friend's birthday is one flat price whichever design they pick, and
+  // never free: friends are the largest group anyone has, so a free one here
+  // would cost more than it does anywhere else.
+  "friends/him": { rupees: 99 },
+  "friends/her": { rupees: 99 },
   // Anniversaries
   "partner/anniv": { rupees: 129 },
   "parents/panniv": { rupees: 99 },

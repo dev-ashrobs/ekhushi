@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { templateSpec } from "@/templates/registry";
+import { findOccasion } from "@/lib/flow";
 import { buildConfig, renderGiftPage } from "@/templates/render";
 import { photoIdFrom, photos } from "./photo-store";
 import { makeZip, type ZipEntry } from "./zip";
@@ -21,6 +22,11 @@ export async function buildGiftArchive(gift: {
   slug: string;
   templateKey: string;
   content: Record<string, unknown>;
+  /* Optional because the archive predates occasions carrying their own copy.
+     Without them the design's own words are used, which is what every gift
+     made before the friend versions existed should get. */
+  relationshipId?: string;
+  occasionId?: string;
 }): Promise<{ filename: string; bytes: Buffer; files: string[] }> {
   const spec = templateSpec(gift.templateKey);
   if (!spec) throw new Error(`Unknown template: ${gift.templateKey}`);
@@ -33,6 +39,7 @@ export async function buildGiftArchive(gift: {
   const PHOTO_FILE = "photo.jpg";
 
   const config = await buildConfig(gift.templateKey, gift.content, {
+    overrides: findOccasion(gift.relationshipId ?? "", gift.occasionId ?? "")?.configOverrides,
     photoSrc: photo ? PHOTO_FILE : null,
   });
   const to = typeof gift.content.to === "string" ? gift.content.to.trim() : "someone";

@@ -7,6 +7,7 @@ import { unlockCookieName, unlockTokenValid } from "./giftlock";
 import { escapeHtml } from "@/templates/render";
 import { buildConfig, renderGiftPage } from "@/templates/render";
 import { templateSpec } from "@/templates/registry";
+import { findOccasion } from "@/lib/flow";
 
 /**
  * Reading a published gift is wrapped in the cache, keyed and tagged by slug.
@@ -157,6 +158,7 @@ export async function giftPageResponse(req: Request, slug: string, page?: string
   const content = (gift.content ?? {}) as Record<string, unknown>;
   const photoId = photoIdFrom(content);
   const config = await buildConfig(gift.templateKey, content, {
+    overrides: findOccasion(gift.relationshipId, gift.occasionId)?.configOverrides,
     photoSrc: photoId ? photoUrl(photoId) : null,
   });
   const to = typeof content.to === "string" ? content.to : "someone";

@@ -42,6 +42,16 @@ export type Occasion = {
    * Surprise him.
    */
   freePlanId?: string;
+  /**
+   * Lines of the template's own copy this occasion replaces, by dotted path.
+   *
+   * Two occasions can share a design and still not share its words. The
+   * friend versions reuse the partner templates, which say things like
+   * "my love" — true of a partner and wrong for a friend. Overriding the few
+   * lines that assume a romance is what lets one design serve both without a
+   * second copy of the folder to keep in step.
+   */
+  configOverrides?: Record<string, unknown>;
   fields: Field[];
 };
 
@@ -184,6 +194,74 @@ export const FLOW: Relationship[] = [
               "The first message — and how long I took to send it.",
               "First time I met your friends and survived it.",
               "The first time I said it and meant it.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "friends",
+    emoji: "\u{1F91D}",
+    name: "Friends",
+    sub: "The ones you picked yourself",
+    title: "Kiska birthday hai?",
+    occasions: [
+      {
+        id: "him",
+        label: "Surprise him",
+        sub: "His birthday",
+        templateKey: "his_birthday_candlelit",
+        planId: "y99",
+        /* The same design the partner version uses, with the handful of lines
+           that assume a romance written again for a friend. */
+        configOverrides: {
+          "cover.lede": "You are the person who makes an ordinary week better just by being in it. So I built you a small, glowing corner of the internet.",
+          "reasons.title": "Things about you I think about a lot",
+          "reasons.intro": "Tap each one to light it up.",
+          "cake.wish": "Whatever you just wished for, I hope this is the year it happens. And if it needs a second pair of hands, you know where I am.",
+          "gift.letter": "Some people you are related to and some people you just pick, and picking you was easily one of my better decisions. Thank you for being exactly who you are. Here is to another year of it.",
+          "gift.signature": "Happy birthday, yaar. — {her}",
+        },
+        fields: [
+          ...NAMES,
+          {
+            id: "reasons",
+            kind: "long",
+            label: "Things you'd never say to his face",
+            placeholder: "One per line. He opens them one at a time.",
+            starters: [
+              "You show up. Every single time, without being asked.",
+              "You are the one person I can say anything to and it stays there.",
+              "Half my best stories have you in them.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "her",
+        label: "Surprise her",
+        sub: "Her birthday",
+        templateKey: "her_birthday_blush",
+        planId: "y99",
+        configOverrides: {
+          "landing.tagline": "I put a little something together for you. It only takes a few minutes to go through — I promise it's worth it. 💛",
+          "landing.fromText": "— {you}",
+          "navLabels": ["Start", "Our Story", "Make A Wish", "Your Gift"],
+          "timeline.title": "A Few Of My Favourite Memories With You",
+          "timeline.intro": "Every one of these made me smile all over again while I was putting this together.",
+        },
+        fields: [
+          ...NAMES,
+          {
+            id: "memories",
+            kind: "long",
+            label: "Moments for the timeline",
+            placeholder: "One per line — the ones she'd remember too.",
+            starters: [
+              "The day we became friends, which neither of us planned.",
+              "That trip where nothing went right and we laughed the whole way.",
+              "The night you picked up the phone when nobody else would have.",
             ],
           },
         ],

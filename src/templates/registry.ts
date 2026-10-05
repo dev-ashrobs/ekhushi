@@ -54,6 +54,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     listKey: "timeline",
     textKey: "text",
     photoKey: "coverPhoto",
+    voice: true,
   },
   his_birthday_candlelit: {
     dir: "his-birthday-candlelit",
@@ -78,6 +79,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     textKey: "what",
     photoKey: "coverPhoto",
     extra: (c) => (typeof c.start === "string" && c.start ? { startDate: c.start } : {}),
+    voice: true,
   },
   mum_garden: {
     dir: "for-mum-garden",
@@ -89,6 +91,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     listKey: "things.items",
     textKey: "text",
     photoKey: "coverPhoto",
+    voice: true,
   },
   dad_comic: {
     dir: "for-dad-superhero-comic",
@@ -102,6 +105,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     // person wrote is the reveal underneath it.
     textKey: "say",
     photoKey: "coverPhoto",
+    voice: true,
   },
   both_parents_crayon: {
     dir: "for-both-parents-crayon",
@@ -113,6 +117,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     listKey: "coupons.items",
     textKey: "text",
     photoKey: "coverPhoto",
+    voice: true,
   },
   parents_anniversary: {
     dir: "anniversary-parents-saat-phere",
@@ -125,6 +130,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     textKey: "kept",
     photoKey: "coverPhoto",
     extra: (c) => (typeof c.years === "string" && c.years ? { years: c.years } : {}),
+    voice: true,
   },
   brother_gully: {
     dir: "for-brother-gully-cricket",
@@ -136,6 +142,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     listKey: "highlights.items",
     textKey: "what",
     photoKey: "coverPhoto",
+    voice: true,
   },
   sister_mehendi: {
     dir: "for-sister-mehendi",
@@ -147,6 +154,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     listKey: "palm.items",
     textKey: "what",
     photoKey: "coverPhoto",
+    voice: true,
   },
   surprise_dabba: {
     dir: "surprise-dabba-shayari-chalo",
@@ -158,6 +166,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     listKey: "dabba.notes",
     textKey: "text",
     photoKey: "coverPhoto",
+    voice: true,
   },
 };
 

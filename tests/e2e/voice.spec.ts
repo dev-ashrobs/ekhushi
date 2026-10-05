@@ -181,3 +181,41 @@ test("the recipient can switch language and turn it off again", async ({ request
   await page.waitForTimeout(400);
   expect((await said(page)).length).toBe(2);
 });
+
+test("a friend's gift gets the voice assistant too, saying nothing romantic", async ({ request, page }) => {
+  await fakeSpeech(page, ["en-IN", "hi-IN"]);
+
+  for (const occasionId of ["him", "her"]) {
+    const d = await request.post("/api/drafts", {
+      data: {
+        relationshipId: "friends",
+        occasionId,
+        content: {
+          to: occasionId === "him" ? "Rohan" : "Diya",
+          from: "Arjun",
+          [occasionId === "him" ? "reasons" : "memories"]: "You show up, every single time.",
+          voice: "hi",
+        },
+      },
+    });
+    expect(d.status()).toBe(201);
+    const draftId = (await d.json()).id as string;
+    const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+    await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+    const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+    await page.goto(`/g/${slug}`);
+    const btn = page.locator(".ek-voice-btn");
+    await expect(btn, `friends/${occasionId} has no voice button`).toBeVisible();
+    await btn.click();
+
+    const spoken = await page.evaluate(
+      () => (window as unknown as { __spoken: { text: string }[] }).__spoken.map((s) => s.text),
+    );
+    expect(spoken.length, `friends/${occasionId} said nothing`).toBe(1);
+    // It greets them by name, and it borrows the partner design's words — so
+    // this is where a romantic line would reach a friend's phone.
+    expect(spoken[0]).toContain(occasionId === "him" ? "Rohan" : "Diya");
+    expect(spoken[0]).not.toMatch(/प्यार|मोहब्बत|my love/i);
+  }
+});
