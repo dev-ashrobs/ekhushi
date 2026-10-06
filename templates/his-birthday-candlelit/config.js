@@ -20,7 +20,7 @@ window.MICROSITE_CONFIG = {
     cover: {
       eyebrow: "Something I made for you",
       title: "Happy Birthday, {him}",
-      lede: "You are the person who makes ordinary Tuesdays feel like something. So I built you a small, glowing corner of the internet.",
+      lede: "A card did not feel like it covered it this year. So I built you a small, glowing corner of the internet instead, and put a few things in it.",
       signature: "— {her}",
       cta: "Start here →"
     },
