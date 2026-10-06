@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aaj kuch khaas nahi hai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- A city at dusk. One more window lights up each time something is read,
+     which is the one idea this design has: an ordinary evening, and somebody
+     on a roof noticing it. -->
+<div class="dusk" id="dusk" aria-hidden="true"></div>
+<div class="skyline" id="skyline" aria-hidden="true"></div>
+
+<div class="trail" id="trail"></div>
+
+<!-- ============ SCENE 1 — the morning ============ -->
+<section class="scene center" id="scene-chhat">
+  <p class="kicker" id="chhatKicker"></p>
+  <h1 id="chhatTitle"></h1>
+  <p class="lede" id="chhatLede"></p>
+  <p class="signed" id="chhatSigned"></p>
+
+  <div class="actions">
+    <a class="btn btn-amber" href="#roz" id="chhatCta"></a>
+  </div>
+  <!-- The voice control lands here, under the opening button, where it is
+       actually noticed. Empty and invisible when the gift was not bought
+       with a voice. See voice.js. -->
+  <div class="ek-voice-slot" id="voiceSlot"></div>
+</section>
+
+<!-- ============ SCENE 2 — the things she does every day ============ -->
+<section class="scene" id="scene-roz">
+  <div class="center">
+    <p class="kicker" id="rozKicker"></p>
+    <h2 id="rozTitle"></h2>
+    <p class="sub" id="rozIntro"></p>
+  </div>
+
+  <div class="things" id="things"></div>
+
+  <div class="center">
+    <p class="tally" id="tally" aria-live="polite"></p>
+    <div class="actions">
+      <a class="btn btn-quiet" href="#chhat">← Peeche</a>
+      <a class="btn btn-amber" href="#shukriya" id="rozCta"></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCENE 3 — the thank you ============ -->
+<section class="scene center" id="scene-shukriya">
+  <p class="kicker" id="shKicker"></p>
+  <h2 id="shTitle"></h2>
+
+  <div class="note" id="shNote">
+    <p id="shBody"></p>
+    <p class="note-sign" id="shSign"></p>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-quiet" href="#roz">← Peeche</a>
+    <a class="btn btn-amber" href="#aur" id="shCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCENE 4 — one more thing ============ -->
+<section class="scene center" id="scene-aur">
+  <p class="kicker" id="aurKicker"></p>
+  <h2 id="aurTitle"></h2>
+  <p class="lede" id="aurLede"></p>
+
+  <button class="btn btn-amber" id="aurBtn" type="button"></button>
+  <p class="last" id="aurLast" hidden></p>
+
+  <div class="actions">
+    <a class="btn btn-quiet" href="#shukriya">← Peeche</a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<script src="voice.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>
