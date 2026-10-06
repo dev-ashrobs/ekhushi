@@ -74,6 +74,8 @@ export type TemplateKey =
   | "parents_anniversary"
   | "brother_gully"
   | "sister_mehendi"
+  | "special_her_subah"
+  | "special_him_chhat"
   | "surprise_dabba";
 
 const NAMES: Field[] = [
@@ -166,6 +168,52 @@ export const FLOW: Relationship[] = [
               "The day we met, and how badly I played it.",
               "That trip where nothing went to plan and it was still the best week.",
               "The ordinary Tuesday I realised this was it.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "specialher",
+        label: "Special her",
+        sub: "No occasion — just because",
+        templateKey: "special_her_subah",
+        freePlanId: "free7",
+        planId: "y79",
+        fields: [
+          ...NAMES,
+          {
+            id: "things",
+            kind: "long",
+            label: "Small things she does every day",
+            placeholder: "One per line. She opens them one at a time.",
+            help: "The ordinary ones work best here — this gift is not for a big day.",
+            starters: [
+              "You ask how my day was, and then you actually listen.",
+              "You notice something is off before I say a word.",
+              "You let me be completely unimpressive and still want me around.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "specialhim",
+        label: "Special him",
+        sub: "No occasion — just because",
+        templateKey: "special_him_chhat",
+        freePlanId: "free7",
+        planId: "y79",
+        fields: [
+          ...NAMES,
+          {
+            id: "things",
+            kind: "long",
+            label: "Small things he does every day",
+            placeholder: "One per line. He opens them one at a time.",
+            help: "The ordinary ones work best here — this gift is not for a big day.",
+            starters: [
+              "You handle things without making them anyone else's problem.",
+              "You take me seriously when I am not sure I should be.",
+              "You are steady on the days when I am not.",
             ],
           },
         ],

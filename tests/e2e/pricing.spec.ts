@@ -125,3 +125,37 @@ test("a friend's gift is not signed the way a partner's is", async ({ request })
   expect(html).toContain("yaar");
   expect(html).not.toMatch(/my love/i);
 });
+
+test("the no-occasion partner gifts publish, at ₹79, with their own designs", async ({ request, page }) => {
+  await signIn(request);
+  for (const [occasionId, marker] of [
+    ["specialher", "Jo tum roz karti ho"],
+    ["specialhim", "Jo tum roz karte ho"],
+  ]) {
+    const d = await request.post("/api/drafts", {
+      data: {
+        relationshipId: "partner",
+        occasionId,
+        content: { to: "Meera", from: "Arjun", things: "You ask how my day was.\nYou notice before I say a word." },
+      },
+    });
+    expect(d.status(), `partner/${occasionId} draft`).toBe(201);
+    const draftId = (await d.json()).id as string;
+
+    const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+    expect(order.amountPaise, `partner/${occasionId}`).toBe(7900);
+    await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+    const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+    const html = await (await request.get(`/g/${slug}`)).text();
+    // Its own design, and the buyer's own lines inside it.
+    expect(html, `${occasionId} served the wrong design`).toContain(marker);
+    expect(html).toContain("You ask how my day was.");
+    // The two share a scene engine but must not share a look.
+    expect(html).toContain(occasionId === "specialher" ? "Fraunces" : "Lora");
+
+    await page.goto(`/g/${slug}`);
+    await expect(page.locator(".thing")).toHaveCount(2);
+    await expect(page.locator(".step")).toHaveCount(4);
+  }
+});

@@ -29,6 +29,10 @@ const EXPECTED: Record<string, { rupees: number; free?: boolean }> = {
   // would cost more than it does anywhere else.
   "friends/him": { rupees: 99 },
   "friends/her": { rupees: 99 },
+  // No occasion at all, for a partner: the same price as Aise hi, so the
+  // two no-occasion gifts do not undercut each other.
+  "partner/specialher": { rupees: 79 },
+  "partner/specialhim": { rupees: 79 },
   // Anniversaries
   "partner/anniv": { rupees: 129 },
   "parents/panniv": { rupees: 99 },
