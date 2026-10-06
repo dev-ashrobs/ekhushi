@@ -267,7 +267,7 @@ export const FLOW: Relationship[] = [
         /* The same design the partner version uses, with the handful of lines
            that assume a romance written again for a friend. */
         configOverrides: {
-          "cover.lede": "You are the person who makes an ordinary week better just by being in it. So I built you a small, glowing corner of the internet.",
+          "cover.lede": "A card did not feel like it covered it this year. So I built you a small, glowing corner of the internet instead, and put a few things in it.",
           "reasons.title": "Things about you I think about a lot",
           "reasons.intro": "Tap each one to light it up.",
           "cake.wish": "Whatever you just wished for, I hope this is the year it happens. And if it needs a second pair of hands, you know where I am.",
