@@ -8,7 +8,6 @@ import { formatFocus, parseFocus, photoFrame } from "@/lib/photo-frame";
 import { formatInr, GST_APPLICABLE, GST_PERCENT_LABEL, splitInclusiveGst } from "@/lib/money";
 import { cheapestPaidPaise, getPlan, isFree } from "@/lib/plans";
 import type { Account } from "@/lib/auth";
-import type { FreeOffer } from "@/lib/free-tier";
 import { LEGAL_NAV } from "@/lib/legal-nav";
 import { TEMPLATES } from "@/templates/registry";
 import { VOICE_CHOICES, voiceLang, type VoiceLang } from "@/lib/voice";
@@ -104,6 +103,7 @@ export default function Builder({
   account,
   signInAvailable,
   freeLeft,
+  freeDays,
 }: {
   paymentsReady: boolean;
   /** True only while settlement is faked. Never true on a live deployment. */
@@ -113,8 +113,10 @@ export default function Builder({
   account: Account | null;
   /** False when Google sign-in has not been configured on this deployment. */
   signInAvailable: boolean;
-  /** The free gifts this person has not used yet. Empty once both are spent. */
-  freeLeft: FreeOffer[];
+  /** Whether this person still has their one free site. */
+  freeLeft: boolean;
+  /** How many days a free site stays up, read from the plan. */
+  freeDays: number;
 }) {
   const [step, setStep] = useState<Step>(0);
   const [rel, setRel] = useState<Relationship | null>(null);
@@ -607,7 +609,7 @@ export default function Builder({
                     from what is actually still available to THIS person, so a
                     returning customer who has used both is not promised them
                     again and then refused at checkout. */}
-                {freeLeft.length > 0 ? (
+                {freeLeft ? (
                   <div className="freebar">
                     {/* Not a gift box: the "Aise hi" card below already uses
                         one, and two of the same glyph on one screen makes this
@@ -616,14 +618,9 @@ export default function Builder({
                       ✨
                     </span>
                     <span>
-                      <b>
-                        {freeLeft.length > 1
-                          ? `${numWord(freeLeft.length)} sites bilkul free`
-                          : "Ek site abhi bhi free"}
-                      </b>
+                      <b>Pehla site bilkul free</b>
                       <span className="freebar-sub">
-                        {freeLeft.map((f) => f.label).join(" aur ")} —{" "}
-                        {freeLeft.length > 1 ? "ek-ek baar" : "ek baar"}.
+                        Koi bhi design, {freeDays} din ke liye live. Ek baar.
                       </span>
                     </span>
                   </div>
@@ -1146,11 +1143,6 @@ export default function Builder({
 }
 
 /* ------------------------------------------------------------------ */
-
-/** "Do sites" reads better than "2 sites" in a sentence someone says aloud. */
-function numWord(n: number): string {
-  return ["", "Ek", "Do", "Teen"][n] ?? String(n);
-}
 
 /**
  * Whether the gift talks the recipient through it.

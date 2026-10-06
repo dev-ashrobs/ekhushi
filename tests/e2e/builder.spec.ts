@@ -29,8 +29,11 @@ test("a person can build and publish a gift from the first screen", async ({ pag
 
   await page.getByRole("button", { name: /Bana do/ }).click();
 
-  // checkout: one price, decided by the gift. Her birthday is ₹119.
-  await expect(page.locator(".onlyprice-amt")).toContainText("₹119");
+  /* Checkout offers the free week or the year. The price is still decided
+     by the gift and not chosen — her birthday is ₹119 whichever way — so
+     this takes the paid one and checks the bill agrees. */
+  await expect(page.locator(".plan")).toHaveCount(2);
+  await page.locator(".plan", { hasText: "Publish it" }).click();
   await expect(page.locator(".bill-total")).toContainText("₹119.00");
   const payBtn = page.getByRole("button", { name: /Pay ₹119\.00 securely/ });
   await expect(payBtn).toBeEnabled();
@@ -76,7 +79,7 @@ test("a gift with a free option offers exactly two choices, and only two", async
   await expect(page.getByRole("button", { name: /Free mein bana do/ })).toBeVisible();
 });
 
-test("a gift with no free option shows one price and no choice at all", async ({ page }) => {
+test("every gift now offers the free week beside its real price", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Parents/ }).click();
   await page.getByRole("button", { name: /Mumma's birthday/ }).click();
@@ -84,9 +87,10 @@ test("a gift with no free option shows one price and no choice at all", async ({
   await page.getByRole("button", { name: /Aage chalo/ }).click();
   await page.getByRole("button", { name: /Bana do/ }).click();
 
-  await expect(page.locator(".plan")).toHaveCount(0);
-  await expect(page.locator(".onlyprice-amt")).toContainText("₹119");
-  await expect(page.locator(".bill-total")).toContainText("₹119.00");
+  // Two choices now, on every gift: the free week, or the year it really
+  // costs. Mumma's birthday used to be the example of a gift with neither.
+  await expect(page.locator(".plan")).toHaveCount(2);
+  await expect(page.locator(".screen.on")).toContainText("₹119");
   // and nothing offers a lock any more
   await expect(page.locator("#f_lock")).toHaveCount(0);
 });

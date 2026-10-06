@@ -5,6 +5,9 @@ import { currentUser } from "@/lib/auth";
 import { googleConfigured } from "@/lib/google";
 import { formatInr } from "@/lib/money";
 import SignOut from "./signout";
+import ExtendButton from "./extend";
+import { pricingFor } from "@/lib/flow";
+import { FREE_PLAN_ID, getPlan } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -61,22 +64,35 @@ export default async function AccountPage() {
   /* Everything they have paid for, newest first. One query, joined — a list
      of gifts and a second lookup per gift for its order is how a page that
      is fine with three rows becomes slow with thirty. */
-  const rows = await db
+  const joined = await db
     .select({
       slug: schema.gifts.slug,
       status: schema.gifts.status,
       content: schema.gifts.content,
       publishedAt: schema.gifts.publishedAt,
       expiresAt: schema.gifts.expiresAt,
+      relationshipId: schema.gifts.relationshipId,
+      occasionId: schema.gifts.occasionId,
       ref: schema.orders.ref,
       invoiceNo: schema.orders.invoiceNo,
       amountPaise: schema.orders.amountPaise,
+      planId: schema.orders.planId,
       paidAt: schema.orders.paidAt,
     })
     .from(schema.gifts)
     .leftJoin(schema.orders, eq(schema.orders.giftId, schema.gifts.id))
     .where(eq(schema.gifts.ownerId, account.id))
     .orderBy(desc(schema.gifts.createdAt));
+
+  /* A gift bought a second time has two orders — the free publish and the
+     year that replaced it. The join returns both, so the paid one wins and
+     the row shows what they actually hold now rather than twice over. */
+  const byGift = new Map<string, (typeof joined)[number]>();
+  for (const r of joined) {
+    const seen = byGift.get(r.slug);
+    if (!seen || (r.amountPaise ?? 0) > (seen.amountPaise ?? 0)) byGift.set(r.slug, r);
+  }
+  const rows = [...byGift.values()];
 
   const live = rows.filter((r) => r.status === "live");
 
@@ -115,6 +131,17 @@ export default async function AccountPage() {
           const to = ((r.content ?? {}) as Record<string, unknown>).to;
           const isLive = r.status === "live";
           const confirming = r.status === "awaiting_payment";
+
+          /* The one place this product asks for money a second time: a free
+             week that can become a year at the same address. Offered only
+             while there is still a gift to sell — the privacy sweep clears
+             an expired one's words after thirty days, and after that there
+             is nothing to bring back. */
+          const onFree = r.planId === FREE_PLAN_ID;
+          const alive = r.status === "live" || r.status === "expired";
+          const hasContent = Boolean((r.content as Record<string, unknown> | null)?.to);
+          const yearPlan = getPlan(pricingFor(r.relationshipId, r.occasionId)?.planId ?? "");
+          const canExtend = onFree && alive && hasContent && Boolean(yearPlan);
           return (
             <div className="giftrow" key={r.slug}>
               <span className="to">For {typeof to === "string" && to ? to : "someone"}</span>
@@ -142,6 +169,20 @@ export default async function AccountPage() {
                   </>
                 ) : null}
               </span>
+              {canExtend ? (
+                <span className="keep">
+                  <span className="keepnote">
+                    {r.status === "expired"
+                      ? "The free week is over and the link has stopped working. Paying brings this same link back for a year."
+                      : "This is the free week. Pay and this same link stays up for a year — nothing to resend."}
+                  </span>
+                  <ExtendButton
+                    slug={r.slug}
+                    priceLabel={formatInr(yearPlan!.amountPaise)}
+                    expired={r.status === "expired"}
+                  />
+                </span>
+              ) : null}
             </div>
           );
         })

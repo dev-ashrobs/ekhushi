@@ -872,3 +872,14 @@
   .changelog { flex-basis: 100%; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
   .changelog b { color: var(--ink); }
 
+
+  /* Turning a free week into a year, on the account page. Set apart from the
+     gift's own details because it is the one row that asks for money. */
+  .keep {
+    flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3);
+    margin-top: var(--s3); padding-top: var(--s3); border-top: 1px dashed var(--edge);
+  }
+  .keepnote { flex: 1 1 14rem; min-width: 0; font-size: 0.86rem; line-height: 1.5; color: var(--muted); }
+  .keepbtn { flex: none; font-weight: 700; border-color: var(--rani); color: var(--rani); }
+  .keepbtn:hover:not(:disabled) { background: var(--rani); color: #fff; }
+  .keeperr { flex-basis: 100%; font-size: 0.86rem; color: var(--bad, #A3103A); }

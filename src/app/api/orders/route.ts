@@ -9,7 +9,7 @@ import { apiError, badRequest, forbidden, notFound, tooMany, unauthorized } from
 import { giftSlug, orderRef } from "@/lib/ids";
 import { assertSameOrigin, readJson } from "@/lib/guard";
 import { requestLogger } from "@/lib/log";
-import { findOccasion, pricingFor } from "@/lib/flow";
+import { pricingFor } from "@/lib/flow";
 import { formatInr, splitInclusiveGst } from "@/lib/money";
 import { photoIdFrom, photos } from "@/lib/photo-store";
 import { getPlan, isFree } from "@/lib/plans";
@@ -87,10 +87,11 @@ export async function POST(req: Request) {
       throw badRequest("Publishing isn't open yet — payment setup is still being completed.");
     }
 
-    /* "One free Aise hi and one free Surprise him" lives here. The cap counts
-       per occasion, not per plan: counting per plan would let a free Aise hi
-       spend the allowance for the free Surprise him, which is not the offer. */
-    if (plan.maxPerOccasion !== undefined) {
+    /* "Your first site is free" lives here. The cap is counted on the
+       account across every occasion, not per occasion: counted per occasion
+       it would be one free site for each of fourteen, which is a different
+       offer. Only a gift actually published on the free plan spends it. */
+    if (plan.maxPerAccount !== undefined) {
       const used = await db
         .select({ id: schema.orders.id })
         .from(schema.orders)
@@ -99,17 +100,15 @@ export async function POST(req: Request) {
           and(
             eq(schema.orders.planId, planId),
             eq(schema.gifts.ownerId, account.id),
-            eq(schema.gifts.occasionId, occasionId),
             eq(schema.orders.status, "paid"),
           ),
         );
-      if (used.length >= plan.maxPerOccasion) {
-        const occasion = findOccasion(relationshipId, occasionId);
+      if (used.length >= plan.maxPerAccount) {
         // Quote the PAID plan, not the free one we just refused — telling
         // someone their next gift costs ₹0.00 is worse than saying nothing.
         const [paidRow] = await db.select().from(schema.plans).where(eq(schema.plans.id, pricing.planId));
         throw badRequest(
-          `You have already made your free ${occasion?.label ?? "gift"}. This one is ${formatInr(paidRow?.amountPaise ?? 0)}.`,
+          `You have already used your free site. This one is ${formatInr(paidRow?.amountPaise ?? 0)} for a full year.`,
         );
       }
     }

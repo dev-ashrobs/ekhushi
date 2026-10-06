@@ -38,10 +38,16 @@ test("the price comes from the server, not the request", async ({ request }) => 
   expect(order.basePaise + order.gstPaise).toBe(11900);
 });
 
-test("a gift with no free option cannot be talked into being free", async ({ request }) => {
-  const draftId = await makeDraft(request);
-  const res = await request.post("/api/orders", { data: { draftId, useFree: true } });
+test("the free week can be taken once, and never twice", async ({ request }) => {
+  const first = await makeDraft(request);
+  expect((await request.post("/api/orders", { data: { draftId: first, useFree: true } })).status()).toBe(201);
+
+  // The allowance is one per account, so the next ask is refused and the
+  // refusal names what the gift actually costs.
+  const second = await makeDraft(request);
+  const res = await request.post("/api/orders", { data: { draftId: second, useFree: true } });
   expect(res.status()).toBe(400);
+  expect((await res.json()).error.message).toMatch(/already used your free site/i);
 });
 
 test("a webhook with a bad signature changes nothing", async ({ request }) => {

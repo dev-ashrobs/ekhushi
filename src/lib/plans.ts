@@ -35,13 +35,13 @@ export type Plan = {
   daysLive: number | null;
   live: string;
   /**
-   * How many gifts one person may publish on this plan **for one occasion**.
+   * How many gifts one person may ever publish on this plan.
    *
-   * Per occasion, not per account, because the free offer is "one Aise hi and
-   * one Surprise him" rather than "one free gift". Counting per plan would
-   * let the first of those spend the allowance for the second.
+   * Per account, across every occasion: the offer is "your first site is
+   * free", not one of each. Counted per occasion it would be fourteen free
+   * sites, which is a different offer and a much more expensive one.
    */
-  maxPerOccasion?: number;
+  maxPerAccount?: number;
   /**
    * RETIRED — no plan sets this. Password locking is built and tested
    * (src/lib/giftlock.ts) but is not part of what is sold. Setting it true on
@@ -60,12 +60,12 @@ const YEAR = 365;
 
 export const PLANS: readonly Plan[] = [
   {
-    id: "free4",
+    id: "free7",
     name: "Muft",
     amountPaise: 0,
-    daysLive: 4,
-    live: "Live for 4 days",
-    maxPerOccasion: 1,
+    daysLive: 7,
+    live: "Live for 7 days",
+    maxPerAccount: 1,
   },
   { id: "y79", name: "Ek saal", amountPaise: 7900, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y99", name: "Ek saal", amountPaise: 9900, daysLive: YEAR, live: "Live for 1 year" },
@@ -74,7 +74,7 @@ export const PLANS: readonly Plan[] = [
 ] as const;
 
 /** The free plan's id, named once so nothing has to guess it. */
-export const FREE_PLAN_ID = "free4";
+export const FREE_PLAN_ID = "free7";
 
 export function getPlan(id: string): Plan | undefined {
   return PLANS.find((p) => p.id === id);

@@ -1,6 +1,6 @@
 import { businessDetails as B } from "./env";
 import { allOccasions } from "./flow";
-import { getPlan } from "./plans";
+import { FREE_PLAN_ID, getPlan } from "./plans";
 import { formatInr, GST_APPLICABLE, GST_PERCENT_LABEL, splitInclusiveGst } from "./money";
 
 /**
@@ -39,11 +39,28 @@ const priceHead = GST_APPLICABLE
  * that share a price are listed together rather than repeated.
  */
 const priceRows = (() => {
-  const byPlan = new Map<string, string[]>();
+  /* Two relationships can name a gift the same thing — "Surprise her" is
+     both a partner's and a friend's — at different prices. Listed by label
+     alone the table shows the same words in two rows for two amounts, which
+     on a pricing page is not a cosmetic problem. Only the labels that
+     actually collide are qualified. */
+  const seen = new Map<string, Set<string>>();
   for (const { occasion } of allOccasions()) {
-    const list = byPlan.get(occasion.planId) ?? [];
-    if (!list.includes(occasion.label)) list.push(occasion.label);
-    byPlan.set(occasion.planId, list);
+    const at = seen.get(occasion.label) ?? new Set<string>();
+    at.add(occasion.planId);
+    seen.set(occasion.label, at);
+  }
+  const nameOf = ({ relationship, occasion }: ReturnType<typeof allOccasions>[number]) =>
+    (seen.get(occasion.label)?.size ?? 0) > 1
+      ? `${occasion.label} (${relationship.name.toLowerCase()})`
+      : occasion.label;
+
+  const byPlan = new Map<string, string[]>();
+  for (const entry of allOccasions()) {
+    const list = byPlan.get(entry.occasion.planId) ?? [];
+    const name = nameOf(entry);
+    if (!list.includes(name)) list.push(name);
+    byPlan.set(entry.occasion.planId, list);
   }
   return [...byPlan.entries()]
     .map(([planId, labels]) => ({ plan: getPlan(planId)!, labels }))
@@ -58,10 +75,10 @@ const priceRows = (() => {
     });
 })();
 
-/** The two gifts a person can make once each without paying. */
-const freeOccasions = allOccasions()
-  .filter(({ occasion }) => occasion.freePlanId)
-  .map(({ occasion }) => occasion.label);
+/** How long a free site stays up, read from the plan rather than written twice. */
+const freeDays = getPlan(FREE_PLAN_ID)?.daysLive ?? 7;
+/** True only while every gift really does have a free version to offer. */
+const everythingHasAFreeVersion = allOccasions().every(({ occasion }) => occasion.freePlanId);
 
 const gstIntro = GST_APPLICABLE
   ? `All prices are in Indian Rupees (INR) and include GST at ${GST_PERCENT_LABEL}. The amount shown is the amount charged. There is no setup fee, no delivery charge and no automatic renewal.`
@@ -148,9 +165,14 @@ export const LEGAL_DOCS: LegalDoc[] = [
         ],
       },
       {
-        heading: "Two you can try for free",
+        heading: "Your first site is free",
         blocks: [
-          p(`${freeOccasions.join(" and ")} can each be made once without paying. A free site is live for four days and then comes down. After that first one, those two are priced the same as everything else.`),
+          p(
+            `${everythingHasAFreeVersion ? "Any gift on this site" : "Some gifts"} can be made once without paying. A free site is live for ${freeDays} days and then comes down. The allowance is one per account, whichever gift you choose — everything after it is priced as above.`,
+          ),
+          p(
+            `A free site can be kept online for a full year at any point, at the price listed above for that gift, and it keeps the same web address — so a link you have already sent carries on working. This also works for ${freeDays} days after it has come down: we hold your content for 30 days after a site ends, and paying inside that window brings the same page back.`,
+          ),
         ],
       },
       {

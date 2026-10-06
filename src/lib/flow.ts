@@ -37,9 +37,9 @@ export type Occasion = {
    */
   planId: string;
   /**
-   * Set only where a first one is free. Two occasions carry this, and the
-   * allowance is one per occasion, so a free Aise hi does not spend the free
-   * Surprise him.
+   * The free version of this gift. Every occasion carries it — the offer is
+   * one free site per account, whichever design they pick, so the allowance
+   * is counted on the account rather than here.
    */
   freePlanId?: string;
   /**
@@ -132,7 +132,7 @@ export const FLOW: Relationship[] = [
         sub: "His birthday",
         templateKey: "his_birthday_candlelit",
         planId: "y99",
-        freePlanId: "free4",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           {
@@ -154,6 +154,7 @@ export const FLOW: Relationship[] = [
         sub: "Her birthday",
         templateKey: "her_birthday_blush",
         planId: "y119",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           {
@@ -175,6 +176,7 @@ export const FLOW: Relationship[] = [
         sub: "Monthly or yearly",
         templateKey: "couple_anniversary",
         planId: "y129",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           {
@@ -213,6 +215,7 @@ export const FLOW: Relationship[] = [
         sub: "His birthday",
         templateKey: "his_birthday_candlelit",
         planId: "y99",
+        freePlanId: "free7",
         /* The same design the partner version uses, with the handful of lines
            that assume a romance written again for a friend. */
         configOverrides: {
@@ -244,6 +247,7 @@ export const FLOW: Relationship[] = [
         sub: "Her birthday",
         templateKey: "her_birthday_blush",
         planId: "y99",
+        freePlanId: "free7",
         configOverrides: {
           "landing.tagline": "I put a little something together for you. It only takes a few minutes to go through — I promise it's worth it. 💛",
           "landing.fromText": "— {you}",
@@ -281,6 +285,7 @@ export const FLOW: Relationship[] = [
         sub: "A garden that grows as she reads",
         templateKey: "mum_garden",
         planId: "y119",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           {
@@ -302,6 +307,7 @@ export const FLOW: Relationship[] = [
         sub: "He's the hero of issue #1",
         templateKey: "dad_comic",
         planId: "y99",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           {
@@ -323,6 +329,7 @@ export const FLOW: Relationship[] = [
         sub: "Crayon on paper, from the kids",
         templateKey: "both_parents_crayon",
         planId: "y119",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           {
@@ -344,6 +351,7 @@ export const FLOW: Relationship[] = [
         sub: "The seven vows, and how they kept them",
         templateKey: "parents_anniversary",
         planId: "y99",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           { id: "years", kind: "text", label: "How many years", placeholder: "30" },
@@ -369,10 +377,10 @@ export const FLOW: Relationship[] = [
     sub: "Bhai ya behen, bade ya chhote",
     title: "Kaun hai — aur bade ya chhote?",
     occasions: [
-      { id: "ybro", label: "Chhota bhai", sub: "Gully cricket scorecard", templateKey: "brother_gully", planId: "y99", address: "by name", fields: siblingFields(true, "by name") },
-      { id: "ebro", label: "Bade bhaiya", sub: "Gully cricket scorecard", templateKey: "brother_gully", planId: "y99", address: "Bhaiya", fields: siblingFields(true, "Bhaiya") },
-      { id: "ysis", label: "Chhoti behen", sub: "A mehendi night", templateKey: "sister_mehendi", planId: "y119", address: "by name", fields: siblingFields(false, "by name") },
-      { id: "esis", label: "Badi didi", sub: "A mehendi night", templateKey: "sister_mehendi", planId: "y119", address: "Didi", fields: siblingFields(false, "Didi") },
+      { id: "ybro", label: "Chhota bhai", sub: "Gully cricket scorecard", templateKey: "brother_gully", freePlanId: "free7", planId: "y99", address: "by name", fields: siblingFields(true, "by name") },
+      { id: "ebro", label: "Bade bhaiya", sub: "Gully cricket scorecard", templateKey: "brother_gully", freePlanId: "free7", planId: "y99", address: "Bhaiya", fields: siblingFields(true, "Bhaiya") },
+      { id: "ysis", label: "Chhoti behen", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "y119", address: "by name", fields: siblingFields(false, "by name") },
+      { id: "esis", label: "Badi didi", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "y119", address: "Didi", fields: siblingFields(false, "Didi") },
     ],
   },
   {
@@ -388,7 +396,7 @@ export const FLOW: Relationship[] = [
         sub: "Dabba, shayari, chalo",
         templateKey: "surprise_dabba",
         planId: "y79",
-        freePlanId: "free4",
+        freePlanId: "free7",
         fields: [
           ...NAMES,
           {

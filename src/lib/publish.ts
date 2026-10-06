@@ -128,9 +128,13 @@ export async function settleOrder(args: {
       })
       .where(and(eq(schema.orders.id, order.id), eq(schema.orders.status, "created")));
 
+    /* A gift being bought a second time — a free week turned into a year —
+       keeps the day it first went out. Resetting it would tell the customer
+       their gift was published today, which is not what happened, and would
+       make the account page disagree with the link they already sent. */
     await tx
       .update(schema.gifts)
-      .set({ status: "live", publishedAt: now, expiresAt, updatedAt: now })
+      .set({ status: "live", publishedAt: gift.publishedAt ?? now, expiresAt, updatedAt: now })
       .where(eq(schema.gifts.id, gift.id));
 
     return { outcome: "settled" as const, slug: gift.slug, invoiceNo };

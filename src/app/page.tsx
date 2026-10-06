@@ -2,7 +2,7 @@ import Builder from "./builder";
 import { readAnonId } from "@/lib/anon";
 import { currentUser } from "@/lib/auth";
 import { businessDetails, mockSettleAllowed, paymentsReady } from "@/lib/env";
-import { freeOffersLeft } from "@/lib/free-tier";
+import { freeDays, freeGiftLeft } from "@/lib/free-tier";
 import { googleConfigured } from "@/lib/google";
 
 /**
@@ -32,7 +32,8 @@ export default async function Home() {
       supportEmail={businessDetails.email}
       account={account}
       signInAvailable={googleConfigured()}
-      freeLeft={await freeOffersLeft({ userId: account?.id, anonId: await readAnonId() })}
+      freeLeft={await freeGiftLeft({ userId: account?.id, anonId: await readAnonId() })}
+      freeDays={freeDays()}
     />
   );
 }

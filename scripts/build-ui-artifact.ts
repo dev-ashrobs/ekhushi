@@ -23,7 +23,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { FLOW, allOccasions, pricingFor } from "@/lib/flow";
-import { freeOffers } from "@/lib/free-tier";
 import { LEGAL_DOCS, type Block } from "@/lib/legal";
 import { LEGAL_NAV } from "@/lib/legal-nav";
 import { GST_APPLICABLE, GST_PERCENT_LABEL, financialYear, formatInr, splitInclusiveGst } from "@/lib/money";
@@ -155,7 +154,7 @@ const data = {
     })),
   })),
   // A demo visitor has no session and so has used nothing.
-  freeLeft: freeOffers(),
+  freeLeft: allOccasions().filter(({ occasion }) => occasion.freePlanId),
   nav: LEGAL_NAV,
   docs: docsHtml,
   // the account layer's furniture

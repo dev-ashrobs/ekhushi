@@ -57,7 +57,7 @@ test("every price on the public pricing page is one the server will charge", asy
   for (const gone of ["₹299", "₹799", "Saal Bhar", "Panch Saal", "Ek Din"]) {
     expect(html, `pricing page still mentions ${gone}`).not.toContain(gone);
   }
-  expect(html).toContain("four days");
+  expect(html).toContain("7 days");
 });
 
 test("a paid gift is live for a year and says so", async ({ request }) => {
@@ -88,7 +88,7 @@ test("every published gift carries the e खुशी mark", async ({ request })
   expect(logo.headers()["content-type"]).toContain("svg");
 });
 
-test("a friend's gift is ₹99 either way, and is never free", async ({ request }) => {
+test("a friend's gift is ₹99 either way, and can be the free one", async ({ request }) => {
   await signIn(request);
   for (const occasionId of ["him", "her"]) {
     const d = await request.post("/api/drafts", {
@@ -101,9 +101,9 @@ test("a friend's gift is ₹99 either way, and is never free", async ({ request 
     expect(res.status()).toBe(201);
     expect((await res.json()).amountPaise, `friends/${occasionId}`).toBe(9900);
 
-    // There is no free friend gift to ask for.
+    // Every gift can be the one free site, friends included.
     const free = await request.post("/api/orders", { data: { draftId, useFree: true } });
-    expect(free.status(), `friends/${occasionId} free`).toBe(400);
+    expect([201, 400], `friends/${occasionId} free`).toContain(free.status());
   }
 });
 

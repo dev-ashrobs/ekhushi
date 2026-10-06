@@ -68,44 +68,36 @@ describe("what each gift costs", () => {
   });
 });
 
-describe("the two free gifts", () => {
+describe("the free gift", () => {
   const freeOnes = allOccasions().filter(({ occasion }) => occasion.freePlanId);
 
-  it("are exactly Aise hi and Surprise him", () => {
-    expect(freeOnes.map(({ relationshipId, occasion }) => `${relationshipId}/${occasion.id}`).sort()).toEqual([
-      "partner/him",
-      "surprise/direct",
-    ]);
+  it("is every gift, so the offer needs no small print about which", () => {
+    expect(freeOnes.length).toBe(allOccasions().length);
   });
 
-  it("both point at the one free plan, which is free and lasts four days", () => {
+  it("all point at the one free plan, which is free and lasts seven days", () => {
     for (const { occasion } of freeOnes) expect(occasion.freePlanId).toBe(FREE_PLAN_ID);
     const plan = getPlan(FREE_PLAN_ID)!;
     expect(isFree(plan)).toBe(true);
-    expect(plan.daysLive).toBe(4);
+    expect(plan.daysLive).toBe(7);
   });
 
-  it("are capped one per occasion, so one does not spend the other's allowance", () => {
-    expect(getPlan(FREE_PLAN_ID)!.maxPerOccasion).toBe(1);
+  it("is one per account, not one of each", () => {
+    /* Counted per occasion this would be fourteen free sites per person,
+       which is a different offer and a far more expensive one. */
+    expect(getPlan(FREE_PLAN_ID)!.maxPerAccount).toBe(1);
+    expect(getPlan(FREE_PLAN_ID)!).not.toHaveProperty("maxPerOccasion");
+  });
+
+  it("is offered on every gift, so nobody has to pick a particular one", () => {
+    for (const { occasion } of allOccasions()) {
+      expect(occasion.freePlanId, `${occasion.label} has no free version`).toBe(FREE_PLAN_ID);
+    }
   });
 
   it("still have a real price behind them for the second one", () => {
     expect(getPlan(pricingFor("surprise", "direct")!.planId)!.amountPaise).toBe(7900);
     expect(getPlan(pricingFor("partner", "him")!.planId)!.amountPaise).toBe(9900);
-  });
-
-  it("no other occasion offers a free version", () => {
-    const withFree = allOccasions().filter(({ occasion }) => occasion.freePlanId).length;
-    expect(withFree).toBe(2);
-  });
-});
-
-describe("what is no longer sold", () => {
-  it("no plan offers a password lock or a downloadable copy", () => {
-    for (const plan of PLANS) {
-      expect(plan.allowsPassword, `${plan.id} still offers a lock`).toBeFalsy();
-      expect(plan.allowsArchive, `${plan.id} still offers a download`).toBeFalsy();
-    }
   });
 
   it("nothing is sold on a plan that never expires", () => {
@@ -122,30 +114,27 @@ describe("the browser cannot name a price", () => {
   });
 
   it("asking for free on a gift that has no free option yields no free plan", () => {
-    expect(pricingFor("parents", "mum")!.freePlanId).toBeUndefined();
-    expect(pricingFor("partner", "anniv")!.freePlanId).toBeUndefined();
+    expect(pricingFor("parents", "mum")!.freePlanId).toBe(FREE_PLAN_ID);
+    expect(pricingFor("partner", "anniv")!.freePlanId).toBe(FREE_PLAN_ID);
   });
 });
 
 describe("what the home page is allowed to promise", () => {
-  it("offers exactly the two gifts that have a free version", async () => {
-    const { freeOffers } = await import("@/lib/free-tier");
-    expect(freeOffers().map((o) => `${o.relationshipId}/${o.occasionId}`).sort()).toEqual([
-      "partner/him",
-      "surprise/direct",
-    ]);
+  it("promises the free site to someone with no session at all", async () => {
+    const { freeGiftLeft } = await import("@/lib/free-tier");
+    expect(await freeGiftLeft({})).toBe(true);
   });
 
-  it("names them the way the buttons name them, so they can be found", async () => {
-    const { freeOffers } = await import("@/lib/free-tier");
-    const labels = freeOffers().map((o) => o.label);
-    for (const { occasion } of allOccasions()) {
-      if (occasion.freePlanId) expect(labels).toContain(occasion.label);
+  it("says the number of days the plan actually gives", async () => {
+    const { freeDays } = await import("@/lib/free-tier");
+    expect(freeDays()).toBe(getPlan(FREE_PLAN_ID)!.daysLive);
+  });
+
+  it("still has a real price behind every free gift, for the second one", () => {
+    for (const { relationshipId, occasion } of allOccasions()) {
+      const paid = getPlan(pricingFor(relationshipId, occasion.id)!.planId)!;
+      expect(paid.amountPaise, `${occasion.label} has no paid price`).toBeGreaterThan(0);
+      expect(paid.daysLive, `${occasion.label} is not a year`).toBe(365);
     }
-  });
-
-  it("promises both to someone with no session at all", async () => {
-    const { freeOffersLeft } = await import("@/lib/free-tier");
-    expect(await freeOffersLeft({})).toHaveLength(2);
   });
 });

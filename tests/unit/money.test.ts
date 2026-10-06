@@ -78,7 +78,7 @@ describe("free plans", () => {
   it("a per-person cap only exists on free plans, where it is the point", async () => {
     const { PLANS, isFree } = await import("@/lib/plans");
     for (const p of PLANS) {
-      if (p.maxPerOccasion !== undefined) expect(isFree(p)).toBe(true);
+      if (p.maxPerAccount !== undefined) expect(isFree(p)).toBe(true);
     }
   });
 });
