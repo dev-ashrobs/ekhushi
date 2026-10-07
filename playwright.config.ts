@@ -52,7 +52,14 @@ export default defineConfig({
       // The suite shares one address, so the ordinary per-IP budgets would
       // starve later tests. Unlock is left at its real value: its bucket is
       // per gift, so flooding one gift cannot affect anything else.
-      RL_DRAFT_CREATE: "2000",
+      //
+      // Draft creation is the exception and runs at its REAL limit, because
+      // its tight bucket is keyed on the anonymous cookie and every test
+      // gets a fresh browser context — so tests no longer share it, and the
+      // limit customers actually meet is the one under test. Only the
+      // per-IP backstop, which the whole suite does share, is loosened.
+      RL_DRAFT_CREATE: process.env.RL_DRAFT_CREATE ?? "40",
+      RL_DRAFT_CREATE_IP: "20000",
       RL_DRAFT_SAVE: "5000",
       RL_ORDER_CREATE: "2000",
       RL_PHOTO_UPLOAD: "2000",

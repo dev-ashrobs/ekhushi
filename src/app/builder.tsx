@@ -147,6 +147,18 @@ export default function Builder({
 
   const agreeRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /* The draft id as a ref as well as state. The save path is a debounced
+     timeout and a callback that must not be rebuilt on every keystroke, so
+     it needs the current id without taking it as a dependency. The same
+     goes for the chosen design, and for ensureDraft itself — which is
+     declared further down and reached through a ref to keep the callback
+     order readable rather than hoisting it above everything it uses. */
+  const draftIdRef = useRef<string | null>(null);
+  /** The in-flight POST that is creating the draft, so only one ever runs. */
+  const makingDraft = useRef<Promise<string> | null>(null);
+  const relRef = useRef<Relationship | null>(null);
+  const occRef = useRef<Occasion | null>(null);
+  const ensureDraftRef = useRef<((r: Relationship, o: Occasion, d: Data) => Promise<string>) | null>(null);
 
   const palette = occ ? PALETTES[occ.templateKey] : null;
 
@@ -188,6 +200,7 @@ export default function Builder({
         setRel(r);
         setOcc(o);
         setData(saved.data ?? {});
+        draftIdRef.current = saved.draftId ?? null;
         setDraftId(saved.draftId ?? null);
         if (typeof saved.takeFree === "boolean") setTakeFree(saved.takeFree);
         // Returning from a policy page must land you where you left off, not
@@ -211,12 +224,19 @@ export default function Builder({
     }
   }, []);
 
-  /* -------- server autosave, debounced: roughly one write every 2s -------- */
-  const scheduleSave = useCallback((nextData: Data, id: string | null) => {
+  /* -------- server autosave, debounced: roughly one write every 2s --------
+     This is also where the draft first comes into existence. Nothing is
+     created while somebody is only looking at the designs; the first time
+     they type, this makes the row and then writes to it. */
+  const scheduleSave = useCallback((nextData: Data) => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    if (!id) return;
     saveTimer.current = setTimeout(async () => {
       try {
+        const r = relRef.current;
+        const o = occRef.current;
+        if (!r || !o) return;
+        const id = await ensureDraftRef.current?.(r, o, nextData);
+        if (!id) return;
         const res = await fetch(`/api/drafts/${id}`, {
           method: "PUT",
           headers: { "content-type": "application/json" },
@@ -224,7 +244,10 @@ export default function Builder({
         });
         if (res.ok) setSavedAt(Date.now());
       } catch {
-        /* offline: the local copy above is still the source of truth */
+        /* Offline, or the draft could not be created. The local copy above
+           is still intact and publish tries again — this is a background
+           save, and interrupting someone mid-sentence to say it failed
+           would be worse than letting them carry on writing. */
       }
     }, 2000);
   }, []);
@@ -262,19 +285,84 @@ export default function Builder({
         // The local copy is written by the effect below, which already depends
         // on `data` — doing it here too meant this closure needed step, plan
         // and formStep, and could write stale ones back over good values.
-        scheduleSave(next, draftId);
+        scheduleSave(next);
         return next;
       });
     },
-    [draftId, scheduleSave],
+    [scheduleSave],
   );
 
+  /* The save path runs on a timeout and cannot read state, so the current
+     design and the creator function are mirrored into refs. */
+  useEffect(() => {
+    relRef.current = rel;
+    occRef.current = occ;
+  }, [rel, occ]);
   useEffect(() => {
     if (!rel || !occ || step === 4) return;
     persistLocal({ relId: rel.id, occId: occ.id, data, draftId, step, formStep, takeFree });
   }, [step, formStep, takeFree, rel, occ, data, draftId, persistLocal]);
 
-  async function chooseOccasion(r: Relationship, o: Occasion) {
+  /**
+   * Makes sure there is a draft on the server, and returns its id.
+   *
+   * Called from the first save and again from publish, rather than the
+   * moment somebody taps a category. Two reasons, and both were real bugs:
+   *
+   * Browsing used to cost the same as buying. Every tap on a category made a
+   * row, so somebody looking through the designs spent the per-hour budget
+   * without writing a word, and then could not publish. Now nothing is
+   * created until they have actually typed something.
+   *
+   * And a failure used to be permanent. The old code set the id only `if
+   * (res.ok)` and swallowed everything else, so one refused request left the
+   * builder with no draft for the rest of the session — the person filled in
+   * the whole form and was told at the very end to "give it a second and try
+   * again", which could not help, because nothing ever tried again. This is
+   * the retry.
+   */
+  const ensureDraft = useCallback(
+    async (r: Relationship, o: Occasion, latest: Data): Promise<string> => {
+      if (draftIdRef.current) return draftIdRef.current;
+      if (makingDraft.current) return makingDraft.current;
+
+      const attempt = (async () => {
+        const res = await fetch("/api/drafts", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ relationshipId: r.id, occasionId: o.id, content: latest }),
+        });
+        if (!res.ok) {
+          const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+          throw new Error(body?.error?.message || "Could not save this draft.");
+        }
+        const json = (await res.json()) as { id: string };
+        draftIdRef.current = json.id;
+        setDraftId(json.id);
+        persistLocal({ relId: r.id, occId: o.id, data: latest, draftId: json.id, step: 2, formStep: 0, takeFree: true });
+        return json.id;
+      })();
+
+      /* One in flight at a time. Without this, a fast typist's first few
+         keystrokes each start their own POST and leave orphan rows behind,
+         and the budget goes four times as fast as it should. */
+      makingDraft.current = attempt;
+      try {
+        return await attempt;
+      } finally {
+        makingDraft.current = null;
+      }
+    },
+    [persistLocal],
+  );
+
+  /* Mirrored for the debounced save, which runs on a timeout and so cannot
+     close over a callback that is rebuilt as state changes. */
+  useEffect(() => {
+    ensureDraftRef.current = ensureDraft;
+  }, [ensureDraft]);
+
+  function chooseOccasion(r: Relationship, o: Occasion) {
     setRel(r);
     setOcc(o);
     setFormStep(0);
@@ -288,28 +376,6 @@ export default function Builder({
       formStep: 0,
       takeFree: true,
     });
-    try {
-      const res = await fetch("/api/drafts", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ relationshipId: r.id, occasionId: o.id, content: data }),
-      });
-      if (res.ok) {
-        const json = (await res.json()) as { id: string };
-        setDraftId(json.id);
-        persistLocal({
-          relId: r.id,
-          occId: o.id,
-          data,
-          draftId: json.id,
-          step: 2,
-          formStep: 0,
-          takeFree: true,
-        });
-      }
-    } catch {
-      /* the builder keeps working offline; the draft syncs on the next save */
-    }
   }
 
   /* -------- payment -------- */
@@ -324,19 +390,38 @@ export default function Builder({
       agreeRef.current?.focus();
       return;
     }
-    if (!draftId) {
-      setPayErr("This draft hasn't saved yet. Give it a second and try again.");
-      return;
-    }
     setPayErr("");
     setPending("");
     setBusy(true);
     try {
-      await flushSave(draftId, data);
+      /* Make the draft now if it does not exist yet — which is the normal
+         case, since nothing is created while somebody is still writing.
+
+         This replaces a refusal that could not be acted on: the old code
+         stopped here with "this draft hasn't saved yet, give it a second
+         and try again", and nothing ever tried again, so waiting did
+         nothing and the gift could never be published at all. If creating
+         it fails now, the reason comes from the server and is shown —
+         a per-hour limit says how long to wait, rather than "a second". */
+      let id: string;
+      try {
+        id = rel && occ ? await ensureDraft(rel, occ, data) : "";
+      } catch (e) {
+        setBusy(false);
+        setPayErr(e instanceof Error ? e.message : "Could not save this draft. Please try again.");
+        return;
+      }
+      if (!id) {
+        setBusy(false);
+        setPayErr("Pick who this is for before publishing.");
+        return;
+      }
+
+      await flushSave(id, data);
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ draftId, useFree }),
+        body: JSON.stringify({ draftId: id, useFree }),
       });
       const json = await res.json();
       if (res.status === 401) {
@@ -1204,6 +1289,7 @@ export default function Builder({
                   setRel(null);
                   setOcc(null);
                   setData({});
+                  draftIdRef.current = null;
                   setDraftId(null);
                   setPaid(null);
                   setPending("");

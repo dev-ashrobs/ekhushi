@@ -20,9 +20,6 @@ export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
 
-    const gate = await consume(`draft:${clientIp(req)}`, LIMITS.draftCreate.limit, LIMITS.draftCreate.windowSec);
-    if (!gate.ok) throw tooMany(gate.retryAfterSec);
-
     const parsed = Body.safeParse(await readJson(req));
     if (!parsed.success) throw badRequest(parsed.error.issues[0]?.message ?? "Invalid body");
 
@@ -31,6 +28,27 @@ export async function POST(req: Request) {
     if (!occasion) throw badRequest(`No occasion ${relationshipId}/${occasionId}`);
 
     const anon = await getOrSetAnonId();
+
+    /* Two buckets, and the shape matters more than the numbers.
+
+       Tight per browser, because that is the thing one person controls.
+       Loose per IP, because an IP here is not a person: most of this site's
+       customers are on Indian mobile networks, where carrier-grade NAT puts
+       thousands of them behind one address. A single tight IP bucket — which
+       is what this used to be, at twenty an hour — locks out an entire
+       network after a few customers, and does it at the worst possible
+       moment, when somebody has finished writing and is trying to publish.
+
+       The cookie is forgeable, so the IP bucket stays as the backstop
+       against somebody clearing it in a loop. It is just no longer the
+       thing an honest customer runs into first. */
+    for (const [key, rule] of [
+      [`draft:anon:${anon}`, LIMITS.draftCreate],
+      [`draft:ip:${clientIp(req)}`, LIMITS.draftCreateIp],
+    ] as const) {
+      const gate = await consume(key, rule.limit, rule.windowSec);
+      if (!gate.ok) throw tooMany(gate.retryAfterSec);
+    }
     const [row] = await db
       .insert(schema.drafts)
       .values({ anonId: anon, relationshipId, occasionId, templateKey: occasion.templateKey, content })

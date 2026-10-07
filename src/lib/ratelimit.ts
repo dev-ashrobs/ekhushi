@@ -72,7 +72,24 @@ function envLimit(name: string, fallback: number): number {
 }
 
 export const LIMITS = {
-  draftCreate: { limit: envLimit("RL_DRAFT_CREATE", 20), windowSec: 3600 },
+  /**
+   * Drafts, per browser. One person writing several gifts in an evening is
+   * ordinary; a hundred in an hour from one browser is not.
+   */
+  draftCreate: { limit: envLimit("RL_DRAFT_CREATE", 40), windowSec: 3600 },
+  /**
+   * Drafts, per IP address — a backstop against somebody clearing cookies in
+   * a loop, and deliberately generous.
+   *
+   * It has to be. This was once the only bucket, at twenty an hour, and a
+   * shared address is the common case rather than the exception here: most
+   * customers are on Indian mobile networks, where carrier-grade NAT puts
+   * thousands of people behind one public IP. Twenty an hour across a whole
+   * network is a handful of customers before the rest are locked out of
+   * buying anything, and the symptom they get is a refusal at the very end
+   * of checkout.
+   */
+  draftCreateIp: { limit: envLimit("RL_DRAFT_CREATE_IP", 400), windowSec: 3600 },
   draftSave: { limit: envLimit("RL_DRAFT_SAVE", 240), windowSec: 3600 },
   orderCreate: { limit: envLimit("RL_ORDER_CREATE", 10), windowSec: 3600 },
   unlock: { limit: envLimit("RL_UNLOCK", 10), windowSec: 900 },

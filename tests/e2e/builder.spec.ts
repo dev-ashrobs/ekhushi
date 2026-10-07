@@ -206,3 +206,83 @@ test("the Dussehra form never asks who it is for, and still lets you through", a
   await expect(page.locator(".party-name")).toHaveCount(0);
 });
 
+
+/* ---- the draft limit must never be able to end a purchase ---------------
+   What went wrong, in order: a draft was created the instant somebody
+   tapped a category, so browsing spent the same budget as buying; the
+   result was ignored unless it was a 201, so one refusal left the builder
+   with no draft for the rest of the session; and publishing then stopped
+   with "this draft hasn't saved yet, give it a second and try again" —
+   advice that could not work, because nothing ever tried again.
+
+   These run with RL_DRAFT_CREATE forced down to 2 so the limit is reachable
+   inside a test. ---------------------------------------------------- */
+
+test.describe("when the draft budget is tight", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("looking through the designs costs nothing", async ({ page }) => {
+    await signIn(page.request);
+    await page.goto("/");
+
+    /* Counted rather than inferred. Opening a design has to reach the
+       OCCASION, which is what used to create the row — a loop that stops
+       at the category passes against the broken code too, which is how the
+       first version of this test fooled me. */
+    let created = 0;
+    page.on("request", (r) => {
+      if (r.method() === "POST" && new URL(r.url()).pathname === "/api/drafts") created += 1;
+    });
+
+    await page.getByRole("button", { name: /Partner/ }).click();
+    await page.getByRole("button", { name: /Surprise her/ }).click();
+    await expect(page.locator("#f_to")).toBeVisible();
+    await page.getByRole("button", { name: "Go back" }).click();
+    await page.getByRole("button", { name: /Surprise him/ }).click();
+    await expect(page.locator("#f_to")).toBeVisible();
+
+    await page.waitForTimeout(2500); // longer than the autosave debounce
+    expect(created, "opening designs must not create drafts").toBe(0);
+
+    // And the first keystroke does create one, or nothing would ever save.
+    await page.locator("#f_to").fill("Meera");
+    await expect.poll(() => created, { timeout: 10_000 }).toBe(1);
+  });
+
+  test("a spent budget says how long to wait, and does not lie about it", async ({ page }) => {
+    await signIn(page.request);
+
+    /* Spend it deliberately, at whatever the real limit is rather than a
+       number copied into the test. Bounded so a raised limit makes this
+       fail loudly instead of looping. */
+    let refused = false;
+    for (let i = 0; i < 400 && !refused; i += 1) {
+      const r = await page.request.post("/api/drafts", {
+        data: { relationshipId: "partner", occasionId: "her", content: {} },
+      });
+      refused = r.status() === 429;
+    }
+    expect(refused, "could not reach the draft limit in 400 tries").toBe(true);
+
+    await page.goto("/");
+    await page.getByRole("button", { name: /Partner/ }).click();
+    await page.getByRole("button", { name: /Surprise her/ }).click();
+    await page.locator("#f_to").fill("Meera");
+    await page.locator("#f_from").fill("Arjun");
+    await page.getByRole("button", { name: /Naam likho|Aage chalo/ }).click();
+    await page.locator("#f_memories").fill("The day we met.");
+    await page.getByRole("button", { name: /Bana do/ }).click();
+    await page.locator(".plan", { hasText: "Try it free" }).click();
+    await page.locator("#agree").check();
+    await page.getByRole("button", { name: /Free mein bana do/ }).click();
+
+    /* It still cannot publish — the limit is real and is doing its job. What
+       must not happen is the old message, which told somebody to wait a
+       second when the actual wait was most of an hour. */
+    const err = page.locator("p.err");
+    await expect(err).toBeVisible();
+    const text = await err.innerText();
+    expect(text, "the old message promised a wait that was not true").not.toContain("Give it a second");
+    expect(text, "it should say how long").toMatch(/\d+\s*second/i);
+  });
+});
