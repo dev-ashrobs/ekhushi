@@ -34,6 +34,24 @@ const Body = z.object({
    * cannot buy a ₹129 anniversary site for ₹79.
    */
   useFree: z.boolean().optional(),
+  /**
+   * What the browser believes it is publishing.
+   *
+   * NOT used to decide anything — the design and the price still come from
+   * the draft row, so this cannot be used to buy the wrong thing cheaply.
+   * It is checked against the draft and the order is refused if they
+   * disagree.
+   *
+   * Worth the extra field because of how the failure looked without it. A
+   * stale draft id in the browser does not produce an error: it publishes
+   * the PREVIOUS design with the new gift's words in it, silently and
+   * successfully. Somebody wrote a Dussehra greeting and was handed a
+   * father's birthday page. An outright refusal is a bad minute; a gift
+   * that is the wrong thing is a refund and a lost customer.
+   */
+  expect: z
+    .object({ relationshipId: z.string().min(1), occasionId: z.string().min(1) })
+    .optional(),
 });
 
 export async function POST(req: Request) {
@@ -44,7 +62,7 @@ export async function POST(req: Request) {
 
     const parsed = Body.safeParse(await readJson(req));
     if (!parsed.success) throw badRequest(parsed.error.issues[0]?.message ?? "Invalid body");
-    const { draftId, useFree } = parsed.data;
+    const { draftId, useFree, expect: expected } = parsed.data;
 
     const anon = await readAnonId();
     if (!anon) throw forbidden("No draft session");
@@ -63,6 +81,21 @@ export async function POST(req: Request) {
     const [draft] = await db.select().from(schema.drafts).where(eq(schema.drafts.id, draftId));
     if (!draft) throw notFound("Draft not found");
     if (draft.anonId !== anon) throw forbidden("Not your draft");
+
+    /* The draft and the screen must be describing the same gift.
+       A browser holding a stale draft id would otherwise publish the design
+       that draft was started for, with this gift's words inside it — and
+       nothing anywhere would report a problem. */
+    if (
+      expected &&
+      (expected.relationshipId !== draft.relationshipId || expected.occasionId !== draft.occasionId)
+    ) {
+      log.error(
+        { draftId, draft: `${draft.relationshipId}/${draft.occasionId}`, expected: `${expected.relationshipId}/${expected.occasionId}` },
+        "draft does not match the design being published",
+      );
+      throw badRequest("Something went out of step. Please start this gift again — nothing has been charged.");
+    }
     if (!draft.templateKey) throw badRequest("Draft has no template");
 
     /* The price is decided by what the person is making, read from the draft

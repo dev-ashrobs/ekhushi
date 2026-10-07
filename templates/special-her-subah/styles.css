@@ -260,3 +260,27 @@ body.ek-has-voice { padding-bottom: 104px; }
 .ek-voice-lang[hidden] { display: none; }
 .ek-voice-btn:focus-visible, .ek-voice-lang:focus-visible { outline: 2px solid var(--ekv-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ek-voice-btn, .ek-voice-lang { transition: none; } }
+
+/* ---- what the voice button is for (added by e खुशी) -------------------
+   People were not realising a gift could read itself to them, so the
+   control says so in a line underneath. Only on the opening screen, and
+   only until it is switched on.
+
+   flex-basis forces its own row inside .ek-voice, which is a flex row, so
+   the buttons stay side by side above it. The [hidden] rule is not
+   optional: `display` on the element outranks the plain hidden attribute,
+   and without it the line shows through in the floating corner. ---- */
+.ek-voice { flex-wrap: wrap; }
+.ek-voice-hint {
+  flex-basis: 100%;
+  display: block;
+  text-align: center;
+  font: 500 12.5px/1.45 system-ui, -apple-system, sans-serif;
+  opacity: .72;
+  margin-top: 2px;
+  max-width: 28ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ek-voice-hint[hidden] { display: none; }
+.ek-voice.floating .ek-voice-hint { display: none; }

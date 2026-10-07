@@ -286,3 +286,55 @@ test.describe("when the draft budget is tight", () => {
     expect(text, "it should say how long").toMatch(/\d+\s*second/i);
   });
 });
+
+test("switching design mid-session publishes the design on screen, not the previous one", async ({ page }) => {
+  /* The worst bug this app has had. A draft row carries its own
+     relationshipId, occasionId and templateKey, and the server builds the
+     gift from THOSE rather than from whatever the browser is showing. The
+     builder cleared the old draft id out of localStorage when you picked a
+     new design but left it in memory, so the second gift was written into
+     the first gift's draft and published as the first gift's DESIGN with
+     the second gift's words inside it.
+
+     Reported from the live site: somebody wrote a Dussehra greeting and the
+     link opened a father's birthday page. */
+  await signIn(page.request);
+  await page.goto("/");
+
+  // First gift: Papa's birthday. Taken far enough to create the draft.
+  await page.getByRole("button", { name: /Parents/ }).click();
+  await page.getByRole("button", { name: /Papa/ }).click();
+  await page.locator("#f_to").fill("Papa");
+  await page.locator("#f_from").fill("Ayush");
+  await expect.poll(async () => (await page.request.get("/api/health")).status()).toBe(200);
+  await page.waitForTimeout(2500); // let the first draft be created
+
+  // Change your mind: back out and make the Dussehra greeting instead.
+  const back = page.getByRole("button", { name: "Go back" });
+  await back.click();
+  await back.click();
+  await page.locator(".festbar").click();
+  await page.locator("#f_from").fill("Ayush");
+  await page.getByRole("button", { name: /Naam likho|Aage chalo/ }).click();
+  await page.locator("#f_wishes").fill("Shubhkamnayein.");
+  await page.getByRole("button", { name: /Bana do/ }).click();
+
+  await page.locator(".plan", { hasText: "Try it free" }).click();
+  // The bill is the proof before publishing: ₹0 and twenty days is Dussehra.
+  await expect(page.locator(".bill")).toContainText("Dussehra");
+  await page.locator("#agree").check();
+
+  const publish = page.getByRole("button", { name: "Free mein bana do" });
+  await expect(async () => {
+    await publish.click();
+    await expect(page.locator("p.err")).toHaveCount(0, { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+
+  const link = await page.locator(".linkbox code").innerText({ timeout: 30_000 });
+  const html = await (await page.request.get(new URL(link).pathname)).text();
+
+  // The gift that came out is the one that was on screen.
+  expect(html, "published the wrong design").toContain("Happy Dussehra");
+  expect(html, "the previous design leaked into this gift").not.toContain("superhero");
+  expect(html).toContain("Shubhkamnayein");
+});

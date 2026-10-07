@@ -257,12 +257,36 @@
     swap.className = "ek-voice-lang";
     swap.hidden = true;
 
+    /* A line saying what the button is for.
+       The control on its own is a speaker icon and two words, and people
+       were not realising a gift could read itself to them. Shown under the
+       button on the opening screen, and only until they turn it on — after
+       that it is telling somebody something they have just done. */
+    var hint = document.createElement("span");
+    hint.className = "ek-voice-hint";
+
     wrap.appendChild(toggle);
     wrap.appendChild(swap);
+    wrap.appendChild(hint);
+
+    /* The default wording, in whichever script the chosen lines are in. A
+       design can override it per language with `hint` in its config.js; the
+       default lives here so one file serves all of them. */
+    function hintText() {
+      var l = state.lines || {};
+      if (l.hint) return l.hint;
+      if (l === C.voice.hi) return "इसे पढ़कर सुनाने के लिए दबाओ।";
+      if (l === C.voice.hinglish) return "Ise padhkar sunane ke liye dabao.";
+      return "Tap to have this read aloud to you.";
+    }
 
     function paint() {
       var l = state.lines || {};
       label.textContent = state.on ? l.stop || "Stop" : l.enable || "Voice assistant";
+      hint.textContent = hintText();
+      // Hidden once it is on, and whenever the control is floating in the
+      // corner — a line of text there would sit over the writing.
+      hint.hidden = state.on || wrap.classList.contains("floating");
       toggle.setAttribute("aria-pressed", state.on ? "true" : "false");
       toggle.classList.toggle("on", state.on);
       icon.textContent = state.on ? "🔈" : "🔊";
@@ -309,6 +333,9 @@
       if (parent && wrap.parentNode !== parent) parent.appendChild(wrap);
       wrap.classList.toggle("floating", floating);
       document.body.classList.toggle("ek-has-voice", floating);
+      // The hint belongs to the opening screen only; `floating` has just
+      // changed, so repaint rather than leaving it showing in the corner.
+      hint.hidden = state.on || floating;
     }
 
     function firstScene() {

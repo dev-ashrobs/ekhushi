@@ -363,6 +363,29 @@ export default function Builder({
   }, [ensureDraft]);
 
   function chooseOccasion(r: Relationship, o: Occasion) {
+    /* Forget the previous gift's draft. All three of these, not just the
+       stored one.
+
+       This is the bug that served somebody the wrong design. A draft row
+       carries its own relationshipId, occasionId and templateKey, and the
+       server builds the gift from THOSE — never from what the browser says
+       it is showing. So a stale id here does not produce a mismatch error,
+       it quietly publishes the previous design with the new words in it: a
+       customer wrote a Dussehra greeting, and the gift that came out was a
+       father's birthday page.
+
+       Clearing only the localStorage copy, which is what this used to do,
+       left the id sitting in state and in the ref the save path reads. */
+    draftIdRef.current = null;
+    makingDraft.current = null;
+    setDraftId(null);
+    if (saveTimer.current) {
+      // A save still queued against the old draft would write this gift's
+      // words into the previous one.
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+
     setRel(r);
     setOcc(o);
     setFormStep(0);
@@ -403,17 +426,17 @@ export default function Builder({
          nothing and the gift could never be published at all. If creating
          it fails now, the reason comes from the server and is shown —
          a per-hour limit says how long to wait, rather than "a second". */
+      if (!rel || !occ) {
+        setBusy(false);
+        setPayErr("Pick who this is for before publishing.");
+        return;
+      }
       let id: string;
       try {
-        id = rel && occ ? await ensureDraft(rel, occ, data) : "";
+        id = await ensureDraft(rel, occ, data);
       } catch (e) {
         setBusy(false);
         setPayErr(e instanceof Error ? e.message : "Could not save this draft. Please try again.");
-        return;
-      }
-      if (!id) {
-        setBusy(false);
-        setPayErr("Pick who this is for before publishing.");
         return;
       }
 
@@ -421,7 +444,11 @@ export default function Builder({
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ draftId: id, useFree }),
+        /* `expect` is checked against the draft server-side and the order
+           refused if they disagree — see the orders route. It decides
+           nothing; it only turns a stale draft id from a silently wrong
+           gift into an error. */
+        body: JSON.stringify({ draftId: id, useFree, expect: { relationshipId: rel.id, occasionId: occ.id } }),
       });
       const json = await res.json();
       if (res.status === 401) {
