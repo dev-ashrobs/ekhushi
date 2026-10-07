@@ -883,3 +883,24 @@
   .keepbtn { flex: none; font-weight: 700; border-color: var(--rani); color: var(--rani); }
   .keepbtn:hover:not(:disabled) { background: var(--rani); color: #fff; }
   .keeperr { flex-basis: 100%; font-size: 0.86rem; color: var(--bad, #A3103A); }
+
+  /* The festival strip, shown only while the festival is coming. Marigold
+     rather than the brand pink, so it reads as the one seasonal thing on
+     the page instead of another product row. */
+  .festbar {
+    width: 100%; display: flex; align-items: center; gap: var(--s3);
+    text-align: left; font: inherit; cursor: pointer;
+    background: linear-gradient(100deg, #FFF4DC, #FFE9C4);
+    border: 1.5px solid #E7B96A; border-radius: var(--r);
+    padding: var(--s3) var(--s4); margin-bottom: var(--s4);
+    color: var(--ink); min-height: 60px;
+    transition: border-color .2s ease, transform .15s ease;
+  }
+  .festbar:hover { border-color: #C2560E; transform: translateY(-1px); }
+  .festbar:focus-visible { outline: 2px solid #C2560E; outline-offset: 2px; }
+  .festbar-icon { font-size: 1.5rem; line-height: 1; flex: none; }
+  .festbar-text { flex: 1 1 auto; min-width: 0; }
+  .festbar-text b { display: block; color: #8A3C06; font-size: 0.98rem; }
+  .festbar-sub { display: block; font-size: 0.84rem; line-height: 1.45; color: #6E4A1E; }
+  .festbar-go { flex: none; font-size: 1.4rem; color: #C2560E; line-height: 1; }
+  @media (prefers-reduced-motion: reduce) { .festbar { transition: none; } }

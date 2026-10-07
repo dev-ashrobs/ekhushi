@@ -3,6 +3,7 @@ import { readAnonId } from "@/lib/anon";
 import { currentUser } from "@/lib/auth";
 import { businessDetails, mockSettleAllowed, paymentsReady } from "@/lib/env";
 import { freeDays, freeGiftLeft } from "@/lib/free-tier";
+import { festivalWindow } from "@/lib/festival";
 import { googleConfigured } from "@/lib/google";
 
 /**
@@ -32,8 +33,13 @@ export default async function Home() {
       supportEmail={businessDetails.email}
       account={account}
       signInAvailable={googleConfigured()}
-      freeLeft={await freeGiftLeft({ userId: account?.id, anonId: await readAnonId() })}
+      /* Staff never run out, so the offer never has to be withdrawn from
+         them. Said here rather than inside freeGiftLeft: that function
+         answers "has this person spent their allowance", which is still a
+         plain yes for staff — they are simply not held to it. */
+      freeLeft={account?.isStaff === true || (await freeGiftLeft({ userId: account?.id, anonId: await readAnonId() }))}
       freeDays={freeDays()}
+      dussehra={festivalWindow()}
     />
   );
 }

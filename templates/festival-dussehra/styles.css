@@ -1,0 +1,257 @@
+:root {
+    /* ---- Marigold, cream and the deep red of a festival morning.
+       Contrast measured against --cream. ---- */
+    --cream:      #FFF4DC;
+    --cream-deep: #FDE8B8;
+    --ink:        #3A2008;   /* 12.6:1 */
+    --ink-soft:   #6E4A1E;   /*  5.7:1 */
+    --marigold:   #C2560E;   /*  5.0:1 — the only strong colour */
+    --saffron:    #E88B1A;
+    --leaf:       #4F7A3A;   /*  4.6:1 */
+    --gold:       #8A6410;   /*  5.3:1 */
+    --edge:       #E7CFA0;
+    --card:       #FFFDF6;
+
+    --s1: 4px;  --s2: 8px;   --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px;  --s7: 48px; --s8: 64px;
+
+    --trail-h: 58px;
+    --col: 620px;
+    --r: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--cream); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Mukta', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    padding: calc(var(--trail-h) + var(--s7) + 34px) var(--s4) var(--s8);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(60% 46% at 50% 8%, rgba(232, 139, 26, .22), transparent 70%);
+  }
+
+  /* ---------------- the toran ----------------
+     A marigold-and-leaf garland strung across the top, drawn rather than
+     photographed. A toran is a shared cultural motif, not anybody's
+     artwork, so this is ours to draw. */
+  .torans {
+    position: fixed; top: var(--trail-h); left: 0; right: 0; height: 40px;
+    z-index: 2; pointer-events: none; overflow: hidden;
+    display: flex; justify-content: center; gap: 0;
+  }
+  .swag { position: relative; width: 74px; height: 40px; flex: none; }
+  .swag i {
+    position: absolute; top: 0; width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FFD166, var(--saffron) 70%);
+    box-shadow: 0 0 0 1px rgba(194, 86, 14, .25);
+  }
+  .swag b {
+    position: absolute; width: 9px; height: 15px;
+    background: var(--leaf); border-radius: 60% 60% 50% 50% / 70% 70% 40% 40%;
+    transform-origin: top center;
+  }
+
+  /* ---------------- the trail ---------------- */
+  .trail {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--trail-h);
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(4px, 2.4vw, 26px); padding: 0 var(--s3);
+    background: rgba(255, 244, 220, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--edge);
+    z-index: 100;
+  }
+  .step {
+    display: inline-flex; align-items: center; gap: 7px;
+    text-decoration: none; color: var(--ink-soft);
+    font-size: 0.78rem; font-weight: 700; letter-spacing: .02em;
+  }
+  .step:hover { color: var(--ink); }
+  .step-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--edge); display: block;
+    transition: background .25s ease, box-shadow .25s ease;
+  }
+  .step.done .step-dot { background: var(--leaf); }
+  .step.here { color: var(--marigold); }
+  .step.here .step-dot { background: var(--marigold); box-shadow: 0 0 0 4px rgba(194, 86, 14, .18); }
+  .step-word { display: none; }
+  @media (min-width: 600px) { .step-word { display: inline; } }
+
+  /* ---------------- scenes ---------------- */
+  .scene { display: none; position: relative; z-index: 1; max-width: var(--col); margin: 0 auto; }
+  .scene.on { display: block; animation: rise .5s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .center { text-align: center; }
+  .center p { margin-left: auto; margin-right: auto; }
+
+  .kicker {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold); margin: 0 0 var(--s3);
+  }
+  h1, h2 {
+    font-family: 'Yatra One', Georgia, serif; font-weight: 400;
+    line-height: 1.18; margin: 0 0 var(--s4); color: var(--marigold);
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2.2rem, 10vw, 3.3rem); }
+  h2 { font-size: clamp(1.6rem, 6.5vw, 2.2rem); }
+  .lede, .sub { font-size: 1.05rem; color: var(--ink-soft); max-width: 36ch; margin: 0 0 var(--s4); }
+  .signed { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin: var(--s5) 0 0; }
+
+  /* the drawn bow, or the sender's own picture in its place */
+  .bow { width: min(70%, 240px); height: auto; display: block; margin: 0 auto var(--s4); }
+  .bow .arrow { animation: nock 3.6s ease-in-out infinite; transform-origin: center; }
+  @keyframes nock { 0%, 72%, 100% { transform: translateX(0); } 84% { transform: translateX(8px); } }
+  .hero-img {
+    display: block; width: 100%; max-width: 420px; height: auto;
+    margin: 0 auto var(--s4); border-radius: var(--r);
+    border: 1px solid var(--edge); box-shadow: 0 10px 28px rgba(58, 32, 8, .12);
+  }
+  /* Both drawings carry display:block above, which outranks the plain
+     `hidden` attribute. Without this they show underneath the picture
+     instead of standing in for it. */
+  .bow[hidden], .mandir[hidden] { display: none; }
+
+  /* ---------------- the countdown ---------------- */
+  .count { display: flex; justify-content: center; gap: var(--s2); margin: var(--s5) 0 var(--s3); flex-wrap: wrap; }
+  .count-unit {
+    background: var(--card); border: 1px solid var(--edge); border-radius: 14px;
+    padding: var(--s3) var(--s2); min-width: 68px;
+  }
+  .count-unit b {
+    display: block; font-family: 'Mukta', system-ui, sans-serif;
+    font-size: 1.7rem; font-weight: 800; line-height: 1.1; color: var(--marigold);
+    font-variant-numeric: tabular-nums;
+  }
+  .count-unit span {
+    display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-soft); margin-top: 2px;
+  }
+  .count[hidden] { display: none; }
+  .count-done {
+    font-family: 'Yatra One', Georgia, serif; font-size: 1.5rem;
+    color: var(--marigold); margin: var(--s5) 0 var(--s3);
+  }
+  .count-done[hidden] { display: none; }
+  .count-for { font-size: 0.86rem; color: var(--ink-soft); margin: 0; }
+
+  /* ---------------- the wishes ---------------- */
+  .wishes { display: grid; gap: var(--s3); margin: var(--s6) 0 var(--s5); }
+  .wish {
+    background: var(--card); border: 1px solid var(--edge); border-left: 4px solid var(--saffron);
+    border-radius: 0 var(--r) var(--r) 0; padding: var(--s4) var(--s5);
+    font-size: 1.04rem; line-height: 1.6;
+  }
+  .from-label {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold); margin: var(--s6) 0 var(--s1);
+  }
+  .from-name {
+    font-family: 'Yatra One', Georgia, serif; font-size: 1.5rem;
+    color: var(--marigold); margin: 0;
+  }
+
+  /* ---------------- the temple and the story ---------------- */
+  .mandir { width: min(68%, 240px); height: auto; display: block; margin: var(--s4) auto var(--s5); }
+  .darshan-img {
+    display: block; width: 100%; max-width: 420px; height: auto;
+    margin: var(--s4) auto var(--s5); border-radius: var(--r);
+    border: 1px solid var(--edge); box-shadow: 0 10px 28px rgba(58, 32, 8, .12);
+  }
+  .katha {
+    background: var(--card); border: 1px solid var(--edge); border-radius: var(--r);
+    padding: var(--s6) var(--s5); margin: 0 auto; max-width: 34rem; text-align: left;
+  }
+  .katha p { margin: 0 0 var(--s4); font-size: 1.02rem; line-height: 1.75; }
+  .katha p:last-child { margin-bottom: 0; }
+  .darshan-note { font-size: 0.86rem; color: var(--ink-soft); margin: var(--s5) auto var(--s3); max-width: 32ch; }
+  .darshan { margin: 0 auto; }
+  .darshan[hidden] { display: none; }
+
+  /* ---------------- buttons ---------------- */
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s6); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 12px 26px; border-radius: 999px;
+    font: 700 16px/1.2 'Mukta', system-ui, sans-serif;
+    text-decoration: none; cursor: pointer; border: 1.5px solid transparent;
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .btn-marigold { background: var(--marigold); color: #FFF4DC; box-shadow: 0 8px 22px rgba(194, 86, 14, .28); }
+  .btn-marigold:hover { transform: translateY(-1px); box-shadow: 0 11px 26px rgba(194, 86, 14, .36); }
+  .btn-quiet { background: transparent; color: var(--ink-soft); border-color: var(--edge); }
+  .btn-quiet:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene.on, .bow .arrow { animation: none; }
+    .btn, .step-dot { transition: none; }
+  }
+
+/* ---- one optional photograph (added by e खुशी) ---------------------- */
+.ek-photo { margin: 0; overflow: hidden; background: rgba(127,127,127,.1); line-height: 0; }
+.ek-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ek-photo--cover {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 220px;
+  margin: 20px auto 4px;
+  border-radius: 50%;
+  border: 3px solid var(--saffron);
+  box-shadow: 0 10px 26px rgba(58, 32, 8, .14);
+}
+
+/* ---- the e khushi mark, on every gift (added by e khushi) ----------- */
+.ek-brand {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 34px 16px 28px; text-decoration: none;
+  opacity: .8; transition: opacity .2s ease;
+  position: relative; z-index: 1;
+}
+.ek-brand:hover, .ek-brand:focus-visible { opacity: 1; }
+.ek-brand img { width: 112px; height: auto; display: block; }
+.ek-brand-cta {
+  font: 600 10.5px/1.4 'Mukta', system-ui, sans-serif;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+}
+@media (prefers-reduced-motion: reduce) { .ek-brand { transition: none; } }
+
+/* ---- spoken guidance control (added by e खुशी) ---------------------- */
+.ek-voice { --ekv-bg: #FFFDF6; --ekv-fg: #3A2008; --ekv-edge: #E7CFA0; --ekv-accent: #C2560E; }
+.ek-voice-slot { margin-top: 16px; }
+.ek-voice { display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; z-index: 1; }
+.ek-voice.floating {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 90; justify-content: flex-start;
+}
+body.ek-has-voice { padding-bottom: 104px; }
+.ek-voice-btn,
+.ek-voice-lang {
+  font: 600 13px/1 'Mukta', system-ui, sans-serif;
+  color: var(--ekv-fg); background: var(--ekv-bg);
+  border: 1px solid var(--ekv-edge); border-radius: 999px; cursor: pointer;
+  min-height: 44px; padding: 0 15px;
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: border-color .2s ease, color .2s ease;
+}
+.ek-voice-btn:hover, .ek-voice-lang:hover { border-color: var(--ekv-accent); }
+.ek-voice-btn.on { border-color: var(--ekv-accent); color: var(--ekv-accent); }
+.ek-voice-icon { font-size: 15px; line-height: 1; }
+.ek-voice-lang { font-weight: 500; opacity: .8; padding: 0 12px; }
+.ek-voice-lang[hidden] { display: none; }
+.ek-voice-btn:focus-visible, .ek-voice-lang:focus-visible { outline: 2px solid var(--ekv-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ek-voice-btn, .ek-voice-lang { transition: none; } }

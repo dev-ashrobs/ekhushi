@@ -180,6 +180,18 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     photoKey: "coverPhoto",
     voice: true,
   },
+  festival_dussehra: {
+    dir: "festival-dussehra",
+    configGlobal: "DUSSEHRA_CONFIG",
+    pages: ["index.html"],
+    toName: "toName",
+    fromName: "fromName",
+    listField: "wishes",
+    listKey: "wishes.items",
+    textKey: "text",
+    photoKey: "coverPhoto",
+    voice: true,
+  },
   surprise_dabba: {
     dir: "surprise-dabba-shayari-chalo",
     configGlobal: "DABBA_CONFIG",

@@ -22,6 +22,13 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().default(""),
   /** Comma-separated. These accounts can see and correct invoice numbers. */
   ADMIN_EMAILS: z.string().default(""),
+  /**
+   * Comma-separated. Accounts that work on this site rather than buy from
+   * it: they publish free without limit and can download a copy of their own
+   * gifts. Deliberately weaker than ADMIN_EMAILS — no invoices, no other
+   * people's orders, no admin pages. Leave empty and nobody is staff.
+   */
+  STAFF_EMAILS: z.string().default(""),
   /** Test-only sign-in. Refused in production unless deliberately enabled. */
   ALLOW_DEV_LOGIN: z.string().optional(),
 

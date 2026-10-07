@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allOccasions, pricingFor } from "@/lib/flow";
-import { FREE_PLAN_ID, PLANS, cheapestPaidPaise, getPlan, isFree } from "@/lib/plans";
+import { FREE_PLAN_ID, FREE_PLAN_IDS, PLANS, cheapestPaidPaise, getPlan, isFree, isFreePlanId } from "@/lib/plans";
 import { formatInr } from "@/lib/money";
 
 /**
@@ -33,6 +33,8 @@ const EXPECTED: Record<string, { rupees: number; free?: boolean }> = {
   // two no-occasion gifts do not undercut each other.
   "partner/specialher": { rupees: 79 },
   "partner/specialhim": { rupees: 79 },
+  // The festival greeting, priced with the other no-occasion gift.
+  "festival/dussehra": { rupees: 79 },
   // Anniversaries
   "partner/anniv": { rupees: 129 },
   "parents/panniv": { rupees: 99 },
@@ -79,23 +81,58 @@ describe("the free gift", () => {
     expect(freeOnes.length).toBe(allOccasions().length);
   });
 
-  it("all point at the one free plan, which is free and lasts seven days", () => {
-    for (const { occasion } of freeOnes) expect(occasion.freePlanId).toBe(FREE_PLAN_ID);
-    const plan = getPlan(FREE_PLAN_ID)!;
-    expect(isFree(plan)).toBe(true);
-    expect(plan.daysLive).toBe(7);
+  it("always points at a plan that is actually free and actually expires", () => {
+    for (const { occasion } of freeOnes) {
+      const plan = getPlan(occasion.freePlanId!);
+      expect(plan, `${occasion.label} points at a plan that does not exist`).toBeDefined();
+      expect(isFree(plan!), `${occasion.label}'s free plan costs money`).toBe(true);
+      expect(plan!.daysLive, `${occasion.label}'s free plan never comes down`).toBeTruthy();
+    }
   });
 
-  it("is one per account, not one of each", () => {
-    /* Counted per occasion this would be fourteen free sites per person,
-       which is a different offer and a far more expensive one. */
-    expect(getPlan(FREE_PLAN_ID)!.maxPerAccount).toBe(1);
-    expect(getPlan(FREE_PLAN_ID)!).not.toHaveProperty("maxPerOccasion");
+  it("is seven days everywhere except Dussehra, which is twenty", () => {
+    /* The one deliberate exception. A greeting sent a fortnight before the
+       festival would otherwise come down before the day it is for. */
+    for (const { occasion } of freeOnes) {
+      const days = getPlan(occasion.freePlanId!)!.daysLive;
+      expect(days, `${occasion.label}`).toBe(occasion.id === "dussehra" ? 20 : 7);
+    }
+  });
+
+  it("the paid version is a year, Dussehra included", () => {
+    // Only the FREE Dussehra site is short. What somebody pays for is a year.
+    for (const { occasion } of allOccasions()) {
+      expect(getPlan(occasion.planId)!.daysLive, `${occasion.label}`).toBe(365);
+    }
+  });
+
+  it("is one per account, not one of each, on every free plan there is", () => {
+    /* Counted per occasion this would be fifteen free sites per person,
+       which is a different offer and a far more expensive one. And every
+       free plan has to carry the cap: one that did not would be a spare
+       allowance for anyone who found it. */
+    for (const id of FREE_PLAN_IDS) {
+      expect(getPlan(id)!.maxPerAccount, id).toBe(1);
+      expect(getPlan(id)!, id).not.toHaveProperty("maxPerOccasion");
+    }
+  });
+
+  it("FREE_PLAN_IDS really is every free plan", () => {
+    /* The allowance is counted across this list. If a free plan is ever
+       added and left out of it, that plan becomes a second free site for
+       everybody — so the list is derived, and this checks the derivation. */
+    expect([...FREE_PLAN_IDS].sort()).toEqual(
+      PLANS.filter(isFree).map((p) => p.id).sort(),
+    );
+    for (const id of FREE_PLAN_IDS) expect(isFreePlanId(id)).toBe(true);
+    expect(isFreePlanId("y79")).toBe(false);
+    expect(isFreePlanId("")).toBe(false);
   });
 
   it("is offered on every gift, so nobody has to pick a particular one", () => {
     for (const { occasion } of allOccasions()) {
-      expect(occasion.freePlanId, `${occasion.label} has no free version`).toBe(FREE_PLAN_ID);
+      expect(occasion.freePlanId, `${occasion.label} has no free version`).toBeTruthy();
+      expect(isFreePlanId(occasion.freePlanId!), `${occasion.label}`).toBe(true);
     }
   });
 
@@ -120,6 +157,7 @@ describe("the browser cannot name a price", () => {
   it("asking for free on a gift that has no free option yields no free plan", () => {
     expect(pricingFor("parents", "mum")!.freePlanId).toBe(FREE_PLAN_ID);
     expect(pricingFor("partner", "anniv")!.freePlanId).toBe(FREE_PLAN_ID);
+    expect(pricingFor("festival", "dussehra")!.freePlanId).toBe("free20");
   });
 });
 
@@ -131,7 +169,13 @@ describe("what the home page is allowed to promise", () => {
 
   it("says the number of days the plan actually gives", async () => {
     const { freeDays } = await import("@/lib/free-tier");
+    // Called with nothing, it answers for the ordinary plan, which is what
+    // the home page means before anybody has chosen a design.
     expect(freeDays()).toBe(getPlan(FREE_PLAN_ID)!.daysLive);
+    expect(freeDays("free20")).toBe(20);
+    // An id it does not know falls back to the ordinary plan rather than
+    // quoting a zero-day site at somebody.
+    expect(freeDays("nonsense")).toBe(getPlan(FREE_PLAN_ID)!.daysLive);
   });
 
   it("still has a real price behind every free gift, for the second one", () => {

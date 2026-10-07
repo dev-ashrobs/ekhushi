@@ -104,6 +104,7 @@ export default function Builder({
   signInAvailable,
   freeLeft,
   freeDays,
+  dussehra,
 }: {
   paymentsReady: boolean;
   /** True only while settlement is faked. Never true on a live deployment. */
@@ -117,6 +118,8 @@ export default function Builder({
   freeLeft: boolean;
   /** How many days a free site stays up, read from the plan. */
   freeDays: number;
+  /** Set only while the festival is still coming. Null hides the strip. */
+  dussehra: { daysLeft: number } | null;
 }) {
   const [step, setStep] = useState<Step>(0);
   const [rel, setRel] = useState<Relationship | null>(null);
@@ -160,6 +163,15 @@ export default function Builder({
      the price, which is then shown here. */
   const useFree = Boolean(freePlan) && takeFree;
   const plan = (useFree ? freePlan : paidPlan) ?? paidPlan;
+
+  /* How long Dussehra's free version lasts, read off the flow rather than
+     typed in here, so the strip cannot drift from what the order endpoint
+     will actually give. Computed up here with the other plan lookups. */
+  const dussehraFreeDays = useMemo(() => {
+    const p = pricingFor("festival", "dussehra");
+    const fp = p?.freePlanId ? getPlan(p.freePlanId) : undefined;
+    return fp?.daysLive ?? null;
+  }, []);
   const free = plan ? isFree(plan) : false;
   const canPublish = free || paymentsReady;
   const bill = useMemo(() => splitInclusiveGst(plan?.amountPaise ?? 0), [plan]);
@@ -619,15 +631,60 @@ export default function Builder({
                     </span>
                     <span>
                       <b>Pehla site bilkul free</b>
+                      {/* Dussehra's free version runs longer than the rest,
+                          so this says "kam se kam" rather than quoting seven
+                          as if it were the whole truth. The exact number for
+                          the chosen design is on the checkout screen, read
+                          off the plan itself. */}
                       <span className="freebar-sub">
-                        Koi bhi design, {freeDays} din ke liye live. Ek baar.
+                        Koi bhi design, kam se kam {freeDays} din live. Ek baar.
                       </span>
                     </span>
                   </div>
                 ) : null}
 
+                {/* The festival, while it is actually coming. It takes the
+                    place the free strip sits in rather than stacking another
+                    banner above the choices, and it is shown by a date so it
+                    cannot be left up stale after the day. */}
+                {dussehra ? (
+                  <button
+                    type="button"
+                    className="festbar"
+                    onClick={() => {
+                      const rel = FLOW.find((r) => r.id === "festival");
+                      if (!rel) return;
+                      setRel(rel);
+                      setOcc(rel.occasions[0] ?? null);
+                      setStep(2);
+                    }}
+                  >
+                    <span className="festbar-icon" aria-hidden="true">
+                      🏹
+                    </span>
+                    <span className="festbar-text">
+                      <b>Dussehra ki shubhkamnayein</b>
+                      <span className="festbar-sub">
+                        Send Dussehra greetings to your family and friends
+                        {dussehra.daysLeft > 0
+                          ? ` — ${dussehra.daysLeft} din baaki`
+                          : " — aaj hi hai"}
+                        {dussehraFreeDays ? ` · free mein ${dussehraFreeDays} din live` : ""}
+                      </span>
+                    </span>
+                    <span className="festbar-go" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                ) : null}
+
                 <div className="choices">
-                  {FLOW.map((r) => (
+                  {/* The festival is not a relationship, and listing it here
+                      as well as in the strip above shows it twice. It is
+                      reached through the strip, which appears only while the
+                      festival is coming — so the whole thing arrives and
+                      leaves together rather than leaving a dead row behind. */}
+                  {FLOW.filter((r) => r.id !== "festival").map((r) => (
                     <button
                       key={r.id}
                       type="button"

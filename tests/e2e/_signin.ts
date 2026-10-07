@@ -16,5 +16,11 @@ export function freshEmail(): string {
 export async function signIn(request: APIRequestContext, email = freshEmail()) {
   const res = await request.post("/api/dev/signin", { data: { email, name: "Test Person" } });
   expect(res.status(), "dev sign-in").toBe(200);
-  return (await res.json()) as { id: string; email: string; name: string; isAdmin: boolean };
+  return (await res.json()) as {
+    id: string;
+    email: string;
+    name: string;
+    isAdmin: boolean;
+    isStaff: boolean;
+  };
 }

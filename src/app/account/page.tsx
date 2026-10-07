@@ -7,7 +7,7 @@ import { formatInr } from "@/lib/money";
 import SignOut from "./signout";
 import ExtendButton from "./extend";
 import { pricingFor } from "@/lib/flow";
-import { FREE_PLAN_ID, getPlan } from "@/lib/plans";
+import { getPlan, isFreePlanId } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -137,7 +137,7 @@ export default async function AccountPage() {
              while there is still a gift to sell — the privacy sweep clears
              an expired one's words after thirty days, and after that there
              is nothing to bring back. */
-          const onFree = r.planId === FREE_PLAN_ID;
+          const onFree = isFreePlanId(r.planId ?? "");
           const alive = r.status === "live" || r.status === "expired";
           const hasContent = Boolean((r.content as Record<string, unknown> | null)?.to);
           const yearPlan = getPlan(pricingFor(r.relationshipId, r.occasionId)?.planId ?? "");
@@ -157,6 +157,15 @@ export default async function AccountPage() {
                       Open the gift ↗
                     </a>{" "}
                     ·{" "}
+                  </>
+                ) : null}
+                {/* Staff only, and only on their own gifts: a folder that
+                    opens from a hard disk with no server. Shown rather than
+                    left as a URL to type, because an undiscoverable feature
+                    is one nobody uses. */}
+                {isLive && account.isStaff ? (
+                  <>
+                    <a href={`/api/gift/${r.slug}/archive`}>Download a copy ↓</a> ·{" "}
                   </>
                 ) : null}
                 {r.publishedAt ? <>Published {when(r.publishedAt)} · </> : null}

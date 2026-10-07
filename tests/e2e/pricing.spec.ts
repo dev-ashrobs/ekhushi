@@ -159,3 +159,90 @@ test("the no-occasion partner gifts publish, at ₹79, with their own designs", 
     await expect(page.locator(".step")).toHaveCount(4);
   }
 });
+
+test("the Dussehra greeting publishes, counts down, and links out for darshan", async ({ request, page }) => {
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "festival",
+      occasionId: "dussehra",
+      content: {
+        to: "Sharma ji aur poora parivaar",
+        from: "Ayush",
+        wishes: "May the courage you need arrive first.\nMay your house stay this loud.",
+      },
+    },
+  });
+  expect(d.status()).toBe(201);
+  const draftId = (await d.json()).id as string;
+
+  const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+  expect(order.amountPaise).toBe(7900);
+  await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  await page.goto(`/g/${slug}`);
+  await expect(page.locator("#dTitle")).toContainText("Happy Dussehra");
+  /* The greeting picture is served from the shared /t/ copy, not inlined
+     per gift and not left as a relative path that 404s under /g/<slug>/. */
+  await expect(page.locator("#dHero")).toBeVisible();
+  await expect(page.locator("#dHero")).toHaveAttribute("src", "/t/festival-dussehra/dussehra-hero.jpg");
+  await expect(page.locator(".bow"), "the drawing shows only when the picture fails").toBeHidden();
+  // The countdown is running, not showing placeholder dashes.
+  await expect.poll(async () => (await page.locator("#cD").textContent())?.trim()).toMatch(/^\d+$/);
+  /* The slot is there for the voice control, under the opening button.
+     Whether a button appears depends on the gift being bought with a voice
+     AND the device having one — both covered in voice.spec.ts. */
+  const slot = page.locator("#voiceSlot");
+  await expect(slot).toHaveCount(1);
+  const cta = (await page.locator("#dCta").boundingBox())!;
+  const box = (await slot.boundingBox())!;
+  expect(box.y, "the voice slot is not below the opening button").toBeGreaterThan(cta.y);
+
+  await page.locator("#dCta").click();
+  await expect(page.locator(".wish")).toHaveCount(2);
+  await expect(page.locator("#wFromName")).toContainText("Ayush");
+
+  await page.locator("#wCta").click();
+  // Darshan is a link to whoever runs the stream, never a hosted picture.
+  await expect(page.locator("#kDarshan")).toHaveAttribute("href", /^https:\/\//);
+  await expect(page.locator("#kMandir")).toBeVisible();
+  await expect(page.locator("#kMandir")).toHaveAttribute("src", "/t/festival-dussehra/ram-mandir.jpg");
+  await expect(page.locator(".mandir")).toBeHidden();
+});
+
+/* The pictures are the one part of this design that can fail on somebody
+   else's phone — a flaky connection, a blocked CDN, a proxy that strips
+   images. When they do, the page must still read as a greeting rather than
+   collapsing to a title over empty space.
+
+   This is a real regression test, not a theoretical one: the first version
+   of this fell back by assigning `svg.hidden = false`, which silently does
+   nothing on an <svg> because SVGElement has no such property, and the
+   result was a page with no artwork on it at all. */
+test("when the festival pictures do not load, the drawings take their place", async ({ request, page }) => {
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "festival",
+      occasionId: "dussehra",
+      content: { to: "Nana nani", from: "Ayush", wishes: "May this year be kind." },
+    },
+  });
+  const draftId = (await d.json()).id as string;
+  const order = await (await request.post("/api/orders", { data: { draftId } })).json();
+  await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  await page.route("**/t/festival-dussehra/*.jpg", (route) => route.abort());
+
+  await page.goto(`/g/${slug}`);
+  await expect(page.locator(".bow")).toBeVisible();
+  await expect(page.locator("#dHero")).toHaveCount(0);
+  // and the greeting itself is still there, which is the point of the fallback
+  await expect(page.locator("#dTitle")).toContainText("Happy Dussehra");
+
+  await page.goto(`/g/${slug}#katha`);
+  await expect(page.locator(".mandir")).toBeVisible();
+  await expect(page.locator("#kMandir")).toHaveCount(0);
+});

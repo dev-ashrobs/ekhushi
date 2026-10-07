@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, schema } from "@/db";
@@ -6,13 +6,13 @@ import { readAnonId } from "@/lib/anon";
 import { currentUser } from "@/lib/auth";
 import { assertLivePaymentsConfigured, env, paymentsReady } from "@/lib/env";
 import { apiError, badRequest, forbidden, notFound, tooMany, unauthorized } from "@/lib/errors";
-import { giftSlug, orderRef } from "@/lib/ids";
+import { giftSlug, orderRef, withOrderRef } from "@/lib/ids";
 import { assertSameOrigin, readJson } from "@/lib/guard";
 import { requestLogger } from "@/lib/log";
 import { pricingFor } from "@/lib/flow";
 import { formatInr, splitInclusiveGst } from "@/lib/money";
 import { photoIdFrom, photos } from "@/lib/photo-store";
-import { getPlan, isFree } from "@/lib/plans";
+import { FREE_PLAN_IDS, getPlan, isFree } from "@/lib/plans";
 import { audit, purgeGift } from "@/lib/publish";
 import { clientIp, consume, LIMITS } from "@/lib/ratelimit";
 import { createRazorpayOrder } from "@/lib/razorpay";
@@ -90,15 +90,26 @@ export async function POST(req: Request) {
     /* "Your first site is free" lives here. The cap is counted on the
        account across every occasion, not per occasion: counted per occasion
        it would be one free site for each of fourteen, which is a different
-       offer. Only a gift actually published on the free plan spends it. */
-    if (plan.maxPerAccount !== undefined) {
+       offer. Only a gift actually published on the free plan spends it.
+
+       Staff are not counted. The people who build this site need to publish
+       demos, screenshots and test gifts on the real thing, and a one-site
+       allowance makes that impossible. These orders are still ₹0 rows with
+       no invoice number, so they cannot move the sales figures or leave a
+       hole in the invoice series — see the free branch below, which is the
+       same one an ordinary free gift takes. */
+    if (plan.maxPerAccount !== undefined && !account.isStaff) {
+      /* Counted across EVERY free plan, not just the one being asked for.
+         Dussehra's free version is a different plan (twenty days instead of
+         seven); matching on this plan's own id alone would let one person
+         take one of each and walk away with two free sites. */
       const used = await db
         .select({ id: schema.orders.id })
         .from(schema.orders)
         .innerJoin(schema.gifts, eq(schema.gifts.id, schema.orders.giftId))
         .where(
           and(
-            eq(schema.orders.planId, planId),
+            inArray(schema.orders.planId, [...FREE_PLAN_IDS]),
             eq(schema.gifts.ownerId, account.id),
             eq(schema.orders.status, "paid"),
           ),
@@ -158,30 +169,45 @@ export async function POST(req: Request) {
       }
     }
 
-    const ref = orderRef();
-
     /* ---------------- free: nothing to charge, publish now ---------------- */
     if (free) {
-      const [order] = await db
-        .insert(schema.orders)
-        .values({
-          ref,
-          giftId: gift!.id,
-          userId: account.id,
-          planId,
-          amountPaise: 0,
-          basePaise: 0,
-          gstPaise: 0,
-          status: "paid",
-          paidAt: now,
-          // No invoice number: a zero-rupee supply is not an invoiceable sale,
-          // and padding the series with them would break its continuity.
-        })
-        .returning();
+      /* withOrderRef, not a bare orderRef(): `orders.ref` is UNIQUE, so a
+         repeat is not a duplicate row but a failed checkout. Retried rather
+         than left to chance. */
+      const [order, ref] = await withOrderRef(async (candidate) => {
+        const [row] = await db
+          .insert(schema.orders)
+          .values({
+            ref: candidate,
+            giftId: gift!.id,
+            userId: account.id,
+            planId,
+            amountPaise: 0,
+            basePaise: 0,
+            gstPaise: 0,
+            status: "paid",
+            paidAt: now,
+            // No invoice number: a zero-rupee supply is not an invoiceable sale,
+            // and padding the series with them would break its continuity.
+          })
+          .returning();
+        return [row, candidate] as const;
+      });
 
       await purgeGift(gift!.slug);
-      await audit({ action: "gift.published", subject: gift!.slug, actor: "free-plan", detail: { planId } });
-      log.info({ orderId: order!.id, planId, slug: gift!.slug }, "free gift published");
+      /* Staff gifts are marked in the audit trail. They are the one kind of
+         free site that is not a customer trying the product, so anything
+         counting take-up later needs to be able to leave them out. */
+      await audit({
+        action: "gift.published",
+        subject: gift!.slug,
+        actor: account.isStaff ? "staff" : "free-plan",
+        detail: { planId, staff: account.isStaff },
+      });
+      log.info(
+        { orderId: order!.id, planId, slug: gift!.slug, staff: account.isStaff },
+        "free gift published",
+      );
 
       return NextResponse.json(
         {
@@ -201,27 +227,36 @@ export async function POST(req: Request) {
     }
 
     /* ---------------- paid: hand off to Razorpay ---------------- */
+    const receipt = orderRef();
     const rzp = await createRazorpayOrder({
       amountPaise: money.totalPaise,
-      receipt: ref,
+      receipt,
       notes: { giftId: gift!.id, planId },
     });
 
-    const [order] = await db
-      .insert(schema.orders)
-      .values({
-        ref,
-        giftId: gift!.id,
-        userId: account.id,
-        planId,
-        amountPaise: money.totalPaise,
-        basePaise: money.basePaise,
-        gstPaise: money.gstPaise,
-        razorpayOrderId: rzp.id,
-      })
-      .returning();
+    /* The receipt was issued before this row existed, so it goes in as the
+       first attempt and the stored ref matches it in every ordinary case.
+       Only on a collision does a different number get stored, and then the
+       razorpayOrderId is what ties the two systems together. Far better
+       than a 500 handed to somebody already at the payment sheet. */
+    const [order, ref] = await withOrderRef(async (candidate) => {
+      const [row] = await db
+        .insert(schema.orders)
+        .values({
+          ref: candidate,
+          giftId: gift!.id,
+          userId: account.id,
+          planId,
+          amountPaise: money.totalPaise,
+          basePaise: money.basePaise,
+          gstPaise: money.gstPaise,
+          razorpayOrderId: rzp.id,
+        })
+        .returning();
+      return [row, candidate] as const;
+    }, receipt);
 
-    log.info({ orderId: order!.id, ref, amountPaise: money.totalPaise, planId }, "order created");
+    log.info({ orderId: order!.id, ref, receipt, amountPaise: money.totalPaise, planId }, "order created");
 
     return NextResponse.json(
       {

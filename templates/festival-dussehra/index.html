@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Dussehra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="torans" id="torans" aria-hidden="true"></div>
+
+<div class="trail" id="trail"></div>
+
+<!-- ============ PAGE 1 — the greeting and the countdown ============ -->
+<section class="scene center" id="scene-dussehra">
+  <p class="kicker" id="dKicker"></p>
+
+  <!-- The greeting picture. A plain <img> on purpose: the server rewrites a
+       relative src to the shared /t/ copy, so it is cached once across every
+       gift rather than re-sent per visitor. The drawing below it is the
+       fallback and is unhidden if this file ever fails to load. -->
+  <img class="hero-img" id="dHero" src="dussehra-hero.jpg" alt="Happy Dussehra" width="700" height="438" loading="eager" decoding="async">
+
+  <!-- Ram's bow, drawn rather than photographed: the fallback, and what a
+       gift falls back to if the picture above does not arrive. -->
+  <svg class="bow" viewBox="86 4 126 142" role="img" aria-labelledby="bowTitle" hidden>
+    <title id="bowTitle">A drawn bow and arrow</title>
+    <defs>
+      <!-- userSpaceOnUse on purpose: the default bounding-box units give a
+           horizontal line zero height, and the gradient then never paints —
+           which leaves the arrow shaft invisible. -->
+      <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="20" y1="10" x2="200" y2="140">
+        <stop offset="0" stop-color="#F6C544"/><stop offset="1" stop-color="#C8821B"/>
+      </linearGradient>
+    </defs>
+    <!-- the limbs, bending away from the archer -->
+    <path d="M150 14 C104 48 104 102 150 136" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+    <!-- the string, drawn back to the nock -->
+    <path d="M150 14 L96 75 L150 136" fill="none" stroke="#B98A2E" stroke-width="2.4" stroke-linejoin="round"/>
+    <g class="arrow">
+      <line x1="92" y1="75" x2="206" y2="75" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M206 75 L186 65 L186 85 Z" fill="#C2560E"/>
+      <path d="M106 75 L94 66 M106 75 L94 84" stroke="#4F7A3A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    </g>
+  </svg>
+
+  <h1 id="dTitle"></h1>
+  <p class="lede" id="dLede"></p>
+
+  <!-- The countdown. Rebuilt every second from the date in config.js, and
+       it changes what it says once the day arrives rather than counting
+       into negative numbers. -->
+  <div class="count" id="count" aria-live="polite">
+    <div class="count-unit"><b id="cD">—</b><span id="cDL">din</span></div>
+    <div class="count-unit"><b id="cH">—</b><span id="cHL">ghante</span></div>
+    <div class="count-unit"><b id="cM">—</b><span id="cML">minute</span></div>
+    <div class="count-unit"><b id="cS">—</b><span id="cSL">second</span></div>
+  </div>
+  <p class="count-done" id="countDone" hidden></p>
+  <p class="count-for" id="countFor"></p>
+
+  <p class="signed" id="dSigned"></p>
+
+  <div class="actions">
+    <a class="btn btn-marigold" href="#wishes" id="dCta"></a>
+  </div>
+  <!-- The voice control lands here, under the opening button, where it is
+       actually noticed. Empty and invisible when the gift was not bought
+       with a voice. See voice.js. -->
+  <div class="ek-voice-slot" id="voiceSlot"></div>
+</section>
+
+<!-- ============ PAGE 2 — the wishes, and who they are from ============ -->
+<section class="scene" id="scene-wishes">
+  <div class="center">
+    <p class="kicker" id="wKicker"></p>
+    <h2 id="wTitle"></h2>
+    <p class="sub" id="wIntro"></p>
+  </div>
+
+  <div class="wishes" id="wishes"></div>
+
+  <div class="center">
+    <!-- The sender's own photograph sits here, under the wishes. -->
+    <p class="from-label" id="wFromLabel"></p>
+    <p class="from-name" id="wFromName"></p>
+
+    <div class="actions">
+      <a class="btn btn-quiet" href="#dussehra">← Peeche</a>
+      <a class="btn btn-marigold" href="#katha" id="wCta"></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 3 — darshan, and why the day is kept ============ -->
+<section class="scene center" id="scene-katha">
+  <p class="kicker" id="kKicker"></p>
+  <h2 id="kTitle"></h2>
+
+  <!-- The Ram Mandir. Lazy on purpose: it is two screens down, so it costs
+       nothing until somebody actually gets here. -->
+  <img class="darshan-img" id="kMandir" src="ram-mandir.jpg" alt="Ram Mandir, Ayodhya" width="650" height="400" loading="lazy" decoding="async">
+
+  <!-- A drawing of a temple, kept as the fallback for when the picture
+       above does not load. -->
+  <svg class="mandir" viewBox="0 0 240 190" role="img" aria-labelledby="mandirTitle" hidden>
+    <title id="mandirTitle">A temple at dusk, drawn in outline</title>
+    <g fill="none" stroke="#F6C544" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M120 10 L120 26"/>
+      <path d="M112 26 L128 26"/>
+      <path d="M120 26 C104 54 100 74 100 92 L140 92 C140 74 136 54 120 26 Z"/>
+      <path d="M78 54 C68 76 66 86 66 100 L94 100 C94 86 92 76 82 54 Z"/>
+      <path d="M162 54 C172 76 174 86 174 100 L146 100 C146 86 148 76 158 54 Z"/>
+      <path d="M58 100 L182 100 L182 112 L58 112 Z"/>
+      <path d="M64 112 L64 162 M176 112 L176 162"/>
+      <path d="M64 162 L176 162"/>
+      <path d="M104 162 L104 126 C104 116 136 116 136 126 L136 162"/>
+      <path d="M48 162 L192 162 L192 172 L48 172 Z"/>
+      <path d="M86 126 L86 150 M154 126 L154 150"/>
+    </g>
+    <circle cx="120" cy="140" r="4" fill="#F6C544"/>
+  </svg>
+
+  <div class="katha" id="katha">
+    <p id="kBody1"></p>
+    <p id="kBody2"></p>
+  </div>
+
+  <p class="darshan-note" id="kDarshanNote"></p>
+  <a class="btn btn-quiet darshan" id="kDarshan" href="#" target="_blank" rel="noopener noreferrer"></a>
+
+  <div class="actions">
+    <a class="btn btn-quiet" href="#wishes">← Peeche</a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<script src="voice.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>

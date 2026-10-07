@@ -67,14 +67,46 @@ export const PLANS: readonly Plan[] = [
     live: "Live for 7 days",
     maxPerAccount: 1,
   },
+  /* Dussehra's free week is a fortnight and a bit instead.
+     A greeting is opened on the day or not at all, and a week from the
+     moment it is made can easily end before the festival does. Twenty days
+     covers the run-up and the day itself whenever it is sent.
+
+     The PAID Dussehra greeting is still a year, like everything else. */
+  {
+    id: "free20",
+    name: "Muft",
+    amountPaise: 0,
+    daysLive: 20,
+    live: "Live for 20 days",
+    maxPerAccount: 1,
+  },
   { id: "y79", name: "Ek saal", amountPaise: 7900, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y99", name: "Ek saal", amountPaise: 9900, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y119", name: "Ek saal", amountPaise: 11900, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y129", name: "Ek saal", amountPaise: 12900, daysLive: YEAR, live: "Live for 1 year" },
 ] as const;
 
-/** The free plan's id, named once so nothing has to guess it. */
+/**
+ * The ordinary free plan — the one almost every design uses, and the one the
+ * home page means by "pehla site bilkul free".
+ */
 export const FREE_PLAN_ID = "free7";
+
+/**
+ * EVERY free plan, which is not the same thing.
+ *
+ * The allowance is one free site per account across the whole catalogue. The
+ * moment there was a second free plan, anything that counted
+ * `planId = FREE_PLAN_ID` started counting only half of what it was meant
+ * to — and a customer could take one free7 AND one free20 and have two.
+ * Anything asking "has this person used their free site" must use this list.
+ */
+export const FREE_PLAN_IDS: readonly string[] = PLANS.filter(isFree).map((p) => p.id);
+
+export function isFreePlanId(id: string): boolean {
+  return FREE_PLAN_IDS.includes(id);
+}
 
 export function getPlan(id: string): Plan | undefined {
   return PLANS.find((p) => p.id === id);

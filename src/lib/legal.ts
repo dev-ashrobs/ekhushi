@@ -75,10 +75,32 @@ const priceRows = (() => {
     });
 })();
 
-/** How long a free site stays up, read from the plan rather than written twice. */
+/** How long the ordinary free site stays up, read from the plan rather than written twice. */
 const freeDays = getPlan(FREE_PLAN_ID)?.daysLive ?? 7;
 /** True only while every gift really does have a free version to offer. */
 const everythingHasAFreeVersion = allOccasions().every(({ occasion }) => occasion.freePlanId);
+
+/**
+ * Designs whose free version does NOT last the usual number of days, named
+ * so the pricing page can say so rather than quoting one figure for all.
+ *
+ * Built from the flow, so adding another exception updates this page by
+ * itself. A pricing page that quotes a duration the server does not honour
+ * is the kind of thing a payment gateway's review reads as misleading, and
+ * it is the reason this is computed instead of typed.
+ */
+const freeExceptions = allOccasions()
+  .map(({ occasion }) => ({
+    label: occasion.label,
+    days: occasion.freePlanId ? (getPlan(occasion.freePlanId)?.daysLive ?? freeDays) : freeDays,
+  }))
+  .filter((o) => o.days !== freeDays);
+
+const freeDurationSentence = freeExceptions.length
+  ? `A free site is live for ${freeDays} days and then comes down — except ${freeExceptions
+      .map((o) => `${o.label}, which is live for ${o.days} days`)
+      .join(", and ")}.`
+  : `A free site is live for ${freeDays} days and then comes down.`;
 
 const gstIntro = GST_APPLICABLE
   ? `All prices are in Indian Rupees (INR) and include GST at ${GST_PERCENT_LABEL}. The amount shown is the amount charged. There is no setup fee, no delivery charge and no automatic renewal.`
@@ -168,10 +190,10 @@ export const LEGAL_DOCS: LegalDoc[] = [
         heading: "Your first site is free",
         blocks: [
           p(
-            `${everythingHasAFreeVersion ? "Any gift on this site" : "Some gifts"} can be made once without paying. A free site is live for ${freeDays} days and then comes down. The allowance is one per account, whichever gift you choose — everything after it is priced as above.`,
+            `${everythingHasAFreeVersion ? "Any gift on this site" : "Some gifts"} can be made once without paying. ${freeDurationSentence} The allowance is one per account, whichever gift you choose — everything after it is priced as above.`,
           ),
           p(
-            `A free site can be kept online for a full year at any point, at the price listed above for that gift, and it keeps the same web address — so a link you have already sent carries on working. This also works for ${freeDays} days after it has come down: we hold your content for 30 days after a site ends, and paying inside that window brings the same page back.`,
+            `A free site can be kept online for a full year at any point, at the price listed above for that gift, and it keeps the same web address — so a link you have already sent carries on working. This also works after it has come down: we hold your content for 30 days after a site ends, and paying inside that window brings the same page back.`,
           ),
         ],
       },

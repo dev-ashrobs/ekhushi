@@ -45,6 +45,25 @@ test("the pricing page never claims GST that is not being charged", async ({ pag
   if (notRegistered) expect(text).not.toContain("gstin");
 });
 
+test("the pricing page states every free duration it actually gives", async ({ page }) => {
+  /* Two free plans now: seven days for everything, twenty for Dussehra.
+     The page used to quote one figure. A duration printed here that the
+     server does not honour is a misleading advertisement, and the sentence
+     is built from the flow precisely so it cannot drift — this checks the
+     result rather than trusting that. */
+  await page.goto("/legal/pricing");
+  const text = await page.locator("body").innerText();
+
+  expect(text).toContain("live for 7 days");
+  expect(text).toContain("Dussehra greetings, which is live for 20 days");
+
+  /* The old copy said a free site could be upgraded "for 7 days after it has
+     come down", while the next clause said content is held for 30. One of
+     those was wrong and it was the seven. */
+  expect(text).not.toMatch(/for 7 days after it has come down/);
+  expect(text).toContain("we hold your content for 30 days");
+});
+
 test("the app's pages carry a strict, nonce-based CSP", async ({ request }) => {
   const res = await request.get("/legal/privacy");
   const csp = res.headers()["content-security-policy"] ?? "";

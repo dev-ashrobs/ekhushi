@@ -15,6 +15,7 @@ export const PALETTES: Record<TemplateKey, { pal: [string, string, string]; ink:
   parents_anniversary: { pal: ["#FDF6E9", "#9B1B30", "#D4A73C"], ink: "#2E2419", label: "Phere" },
   brother_gully: { pal: ["#0F2E22", "#F5A524", "#B5232B"], ink: "#F3EDDF", label: "Gully" },
   sister_mehendi: { pal: ["#2E1020", "#F2A93B", "#E86A8A"], ink: "#F5E6E9", label: "Mehendi" },
+  festival_dussehra:  { pal: ["#FFF4DC", "#C2560E", "#8A6410"], ink: "#3A2008", label: "Dussehra" },
   special_her_subah:  { pal: ["#FFF7EE", "#C2561F", "#9A6B14"], ink: "#33261F", label: "Subah" },
   special_him_chhat:  { pal: ["#101827", "#F2A74B", "#7FA7D4"], ink: "#E9E4DA", label: "Chhat" },
   both_parents_crayon: { pal: ["#FFF8EC", "#C2381F", "#F5B301"], ink: "#3A3226", label: "Crayon" },

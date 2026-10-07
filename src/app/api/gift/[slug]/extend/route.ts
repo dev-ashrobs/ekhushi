@@ -6,10 +6,10 @@ import { assertLivePaymentsConfigured, env } from "@/lib/env";
 import { apiError, badRequest, notFound, tooMany, unauthorized } from "@/lib/errors";
 import { pricingFor } from "@/lib/flow";
 import { assertSameOrigin } from "@/lib/guard";
-import { orderRef } from "@/lib/ids";
+import { orderRef, withOrderRef } from "@/lib/ids";
 import { requestLogger } from "@/lib/log";
 import { formatInr, splitInclusiveGst } from "@/lib/money";
-import { FREE_PLAN_ID, getPlan } from "@/lib/plans";
+import { getPlan, isFreePlanId } from "@/lib/plans";
 import { clientIp, consume, LIMITS } from "@/lib/ratelimit";
 import { createRazorpayOrder } from "@/lib/razorpay";
 
@@ -63,7 +63,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     const orders = await db.select().from(schema.orders).where(eq(schema.orders.giftId, gift.id));
     const paid = orders.filter((o) => o.status === "paid");
     if (!paid.length) throw badRequest("This gift has not been published yet.");
-    if (paid.some((o) => o.planId !== FREE_PLAN_ID)) {
+    // Any free plan counts as "still free", including Dussehra's twenty-day
+    // one. Comparing against the ordinary id alone would read a free Dussehra
+    // gift as already paid for and refuse to sell it the year.
+    if (paid.some((o) => !isFreePlanId(o.planId))) {
       throw badRequest("This gift is already online for a year.");
     }
 
@@ -95,26 +98,29 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     /* A second order against the same gift. The first one stays as it is —
        it is the record of a free publish, and the invoice series must not
        lose or reuse a number because somebody upgraded later. */
-    const [order] = await db
-      .insert(schema.orders)
-      .values({
-        ref,
-        giftId: gift.id,
-        userId: account.id,
-        planId: pricing.planId,
-        amountPaise: money.totalPaise,
-        basePaise: money.basePaise,
-        gstPaise: money.gstPaise,
-        razorpayOrderId: rzp.id,
-      })
-      .returning();
+    const [order, storedRef] = await withOrderRef(async (candidate) => {
+      const [row] = await db
+        .insert(schema.orders)
+        .values({
+          ref: candidate,
+          giftId: gift.id,
+          userId: account.id,
+          planId: pricing.planId,
+          amountPaise: money.totalPaise,
+          basePaise: money.basePaise,
+          gstPaise: money.gstPaise,
+          razorpayOrderId: rzp.id,
+        })
+        .returning();
+      return [row, candidate] as const;
+    }, ref);
 
-    log.info({ orderId: order!.id, slug, amountPaise: money.totalPaise }, "extend order created");
+    log.info({ orderId: order!.id, slug, ref: storedRef, amountPaise: money.totalPaise }, "extend order created");
 
     return NextResponse.json(
       {
         orderId: order!.id,
-        ref,
+        ref: storedRef,
         razorpayOrderId: rzp.id,
         amountPaise: money.totalPaise,
         basePaise: money.basePaise,

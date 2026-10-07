@@ -76,7 +76,7 @@ test("every gift can be the free one, including the most expensive", async ({ re
   expect((await res.json()).amountPaise).toBe(0);
 });
 
-test("a free site is live for four days, a paid one for a year", async ({ request }) => {
+test("a free site is live for a week, a paid one for a year", async ({ request }) => {
   const free = await draft(request, AISE_HI, { to: "Short", from: "Me", notes: "x" });
   const f = await (await request.post("/api/orders", { data: { draftId: free, useFree: true } })).json();
   const paidDraft = await draft(request, MUMMA, { to: "Long", from: "Me", things: "y" });
@@ -132,7 +132,15 @@ test("the home page stops promising the free site once it has been used", async 
   await page.goto("/");
   const strip = page.locator(".freebar");
   await expect(strip).toContainText("Pehla site bilkul free");
-  await expect(strip).toContainText("7 din");
+  /* "kam se kam 7 din", not a flat seven: Dussehra's free version runs
+     twenty, and this strip is shown before anybody has chosen a design.
+     Quoting one number as if it covered all of them is the sort of thing a
+     payment gateway's review reads as misleading. */
+  await expect(strip).toContainText("kam se kam 7 din");
+
+  // The festival strip, while Dussehra is coming, says the longer figure.
+  const fest = page.locator(".festbar");
+  if (await fest.count()) await expect(fest).toContainText("free mein 20 din live");
 
   const d = await page.request.post("/api/drafts", {
     data: { relationshipId: "surprise", occasionId: "direct", content: { to: "Neha", from: "Me", notes: "one" } },
@@ -178,6 +186,70 @@ test("one free site per account, whichever gift — and the second one is charge
   // And it can still be bought, at the real price, for a year.
   const paid = await (await request.post("/api/orders", { data: { draftId: secondDraft } })).json();
   expect(paid.amountPaise).toBe(9900);
+});
+
+/* Dussehra's free version is a different plan — twenty days rather than
+   seven — and that is exactly the shape of mistake that turns "one free
+   site" into two. Both directions are checked: spend it on Dussehra and
+   there is nothing left for an ordinary gift, and the other way round. */
+const DUSSEHRA = { relationshipId: "festival", occasionId: "dussehra" };
+
+test("the free Dussehra greeting stays up for twenty days, not seven", async ({ request }) => {
+  const id = await draft(request, DUSSEHRA, { to: "Nana nani", from: "Ayush", wishes: "Shubhkamnayein." });
+  const order = await (await request.post("/api/orders", { data: { draftId: id, useFree: true } })).json();
+  expect(order.amountPaise).toBe(0);
+
+  const live = await (await request.get(`/api/orders/${order.orderId}`)).json();
+  const days = Math.round((Date.parse(live.expiresAt) - Date.now()) / 86_400_000);
+  expect(days).toBe(20);
+});
+
+test("the paid Dussehra greeting is still a year, like everything else", async ({ request }) => {
+  const id = await draft(request, DUSSEHRA, { to: "Bua ji", from: "Ayush", wishes: "Shubhkamnayein." });
+  const order = await (await request.post("/api/orders", { data: { draftId: id } })).json();
+  expect(order.amountPaise).toBe(7900);
+  await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
+
+  const live = await (await request.get(`/api/orders/${order.orderId}`)).json();
+  const days = Math.round((Date.parse(live.expiresAt) - Date.now()) / 86_400_000);
+  expect(days).toBe(365);
+});
+
+test("a second free plan does not mean a second free site", async ({ request }) => {
+  // Spend the allowance on Dussehra, which sits on the twenty-day plan...
+  const dus = await draft(request, DUSSEHRA, { to: "Poora parivaar", from: "Ayush", wishes: "Shubhkamnayein." });
+  expect((await request.post("/api/orders", { data: { draftId: dus, useFree: true } })).status()).toBe(201);
+
+  // ...and the ordinary seven-day one is gone too.
+  const other = await draft(request, MUMMA, { to: "Mumma", from: "Ayush", things: "Ek line." });
+  const refused = await request.post("/api/orders", { data: { draftId: other, useFree: true } });
+  expect(refused.status(), "two free plans must not mean two free sites").toBe(400);
+  expect((await refused.json()).error.message).toMatch(/already used your free site/i);
+});
+
+test("and the same in the other direction", async ({ request }) => {
+  const other = await draft(request, MUMMA, { to: "Mumma", from: "Ayush", things: "Ek line." });
+  expect((await request.post("/api/orders", { data: { draftId: other, useFree: true } })).status()).toBe(201);
+
+  const dus = await draft(request, DUSSEHRA, { to: "Poora parivaar", from: "Ayush", wishes: "Shubhkamnayein." });
+  const refused = await request.post("/api/orders", { data: { draftId: dus, useFree: true } });
+  expect(refused.status(), "the Dussehra free plan must not be a spare allowance").toBe(400);
+
+  // Still buyable at its real price.
+  const paid = await (await request.post("/api/orders", { data: { draftId: dus } })).json();
+  expect(paid.amountPaise).toBe(7900);
+});
+
+test("a free Dussehra site can still be bought a year, and keeps its link", async ({ request }) => {
+  const id = await draft(request, DUSSEHRA, { to: "Mama ji", from: "Ayush", wishes: "Shubhkamnayein." });
+  const free = await (await request.post("/api/orders", { data: { draftId: id, useFree: true } })).json();
+  const slug = (await (await request.get(`/api/orders/${free.orderId}`)).json()).slug as string;
+
+  /* The extend route used to compare against the ordinary free plan id, so a
+     Dussehra gift read as "already paid for" and could not be upgraded. */
+  const ext = await request.post(`/api/gift/${slug}/extend`);
+  expect(ext.status(), "a free Dussehra gift must still be upgradeable").toBe(201);
+  expect((await ext.json()).amountPaise).toBe(7900);
 });
 
 test("a free site can be bought a year at the very same link", async ({ request }) => {

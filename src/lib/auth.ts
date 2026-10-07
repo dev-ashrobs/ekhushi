@@ -16,6 +16,20 @@ export type Account = {
   /** Two letters for the button in the corner. */
   initials: string;
   isAdmin: boolean;
+  /**
+   * Someone who works on this site rather than buys from it.
+   *
+   * Staff publish without spending the free allowance and can download a
+   * copy of their own gifts. They cannot see anybody else's order, change an
+   * invoice number, or reach the admin pages — that is `isAdmin`, and it is
+   * a separate list on purpose, so the account used for making demos all day
+   * is not also the account that can rewrite the books.
+   *
+   * The two lists are independent in both directions: an admin is not staff
+   * and staff is not an admin. Unlimited free sites are worth real money, so
+   * exactly one thing grants them — an address in STAFF_EMAILS.
+   */
+  isStaff: boolean;
 };
 
 /**
@@ -62,6 +76,12 @@ export function toAccount(id: string, name: string | null, email: string | null)
     email: address,
     initials: initialsOf(display),
     isAdmin: isAdminEmail(address),
+    /* STAFF_EMAILS and nothing else.
+       An admin used to inherit this, which was convenient and wrong: the
+       two lists then could not be told apart, and "unlimited free sites"
+       quietly belonged to every address in either one. An admin who also
+       wants to publish free without limit is listed in both. */
+    isStaff: isStaffEmail(address),
   };
 }
 
@@ -114,8 +134,29 @@ function initialsOf(source: string): string {
  * deployment. It also means there is no "make me an admin" code path to find.
  */
 export function isAdminEmail(email: string): boolean {
+  return listed(env.ADMIN_EMAILS, email);
+}
+
+/**
+ * Staff are named the same way, in STAFF_EMAILS.
+ *
+ * Both lists are matched against the address Google returned, and Google is
+ * only believed when it says the address is confirmed (src/lib/google.ts
+ * refuses the sign-in otherwise). So an address here cannot be claimed by
+ * anyone who does not hold the mailbox.
+ *
+ * The exception is /api/dev/signin, which takes any address at its word.
+ * That route already refuses to exist unless ALLOW_DEV_LOGIN is set, and
+ * that flag must never be set on the live site — with these lists it is now
+ * also the difference between a stranger and a staff account.
+ */
+export function isStaffEmail(email: string): boolean {
+  return listed(env.STAFF_EMAILS, email);
+}
+
+function listed(raw: string, email: string): boolean {
   if (!email) return false;
-  const allowed = env.ADMIN_EMAILS.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const allowed = raw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   return allowed.includes(email.toLowerCase());
 }
 

@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { log } from "./log";
-import { FREE_PLAN_ID, getPlan } from "./plans";
+import { FREE_PLAN_ID, FREE_PLAN_IDS, getPlan } from "./plans";
 
 /**
  * Whether this person still has their free site.
@@ -17,9 +17,16 @@ import { FREE_PLAN_ID, getPlan } from "./plans";
  * the customer finds out at the end.
  */
 
-/** How long a free site stays up, read from the plan so it is said once. */
-export function freeDays(): number {
-  return getPlan(FREE_PLAN_ID)?.daysLive ?? 7;
+/**
+ * How long a free site stays up.
+ *
+ * Takes a plan id because this is no longer one number: Dussehra's free
+ * version runs twenty days and every other design runs seven. Called with
+ * nothing it answers for the ordinary plan, which is what the home page
+ * means before anyone has chosen a design.
+ */
+export function freeDays(planId: string = FREE_PLAN_ID): number {
+  return getPlan(planId)?.daysLive ?? getPlan(FREE_PLAN_ID)?.daysLive ?? 7;
 }
 
 /**
@@ -45,7 +52,11 @@ export async function freeGiftLeft(who: {
       .select({ id: schema.orders.id })
       .from(schema.orders)
       .innerJoin(schema.gifts, eq(schema.gifts.id, schema.orders.giftId))
-      .where(and(key, eq(schema.orders.planId, FREE_PLAN_ID), eq(schema.orders.status, "paid")));
+      /* Every free plan, not just the ordinary one. The allowance is one
+         site per account across the catalogue, and Dussehra's free version
+         sits on a plan of its own — counting a single id here would promise
+         a free site to somebody who had already spent theirs on Dussehra. */
+      .where(and(key, inArray(schema.orders.planId, [...FREE_PLAN_IDS]), eq(schema.orders.status, "paid")));
     return used.length === 0;
   } catch (e) {
     // The home page must render. Claiming nothing is free is the safe way to

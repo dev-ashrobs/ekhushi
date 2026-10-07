@@ -74,6 +74,7 @@ export type TemplateKey =
   | "parents_anniversary"
   | "brother_gully"
   | "sister_mehendi"
+  | "festival_dussehra"
   | "special_her_subah"
   | "special_him_chhat"
   | "surprise_dabba";
@@ -429,6 +430,50 @@ export const FLOW: Relationship[] = [
       { id: "ebro", label: "Bade bhaiya", sub: "Gully cricket scorecard", templateKey: "brother_gully", freePlanId: "free7", planId: "y99", address: "Bhaiya", fields: siblingFields(true, "Bhaiya") },
       { id: "ysis", label: "Chhoti behen", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "y119", address: "by name", fields: siblingFields(false, "by name") },
       { id: "esis", label: "Badi didi", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "y119", address: "Didi", fields: siblingFields(false, "Didi") },
+    ],
+  },
+  {
+    id: "festival",
+    emoji: "\u{1F3F9}",
+    name: "Dussehra",
+    sub: "Shubhkamnayein — ghar aur doston ke liye",
+    title: "Kiske liye bhej rahe ho?",
+    occasions: [
+      {
+        id: "dussehra",
+        label: "Dussehra greetings",
+        sub: "Send it to the whole family",
+        templateKey: "festival_dussehra",
+        /* The only design on a different free plan: twenty days rather than
+           seven, because a greeting sent a fortnight early would otherwise
+           come down before the festival it is for. Paid is a year, same as
+           everything else. */
+        freePlanId: "free20",
+        planId: "y79",
+        fields: [
+          {
+            id: "to",
+            kind: "text",
+            label: "Who is it for?",
+            required: true,
+            placeholder: "Sharma ji aur poora parivaar",
+            help: "A family, a group, one person — whatever you would type at the top of the message.",
+          },
+          { id: "from", kind: "text", label: "And you are?", placeholder: "Your name" },
+          {
+            id: "wishes",
+            kind: "long",
+            label: "Your wishes",
+            placeholder: "One per line.",
+            help: "Four or five short lines read best. They appear one under the other.",
+            starters: [
+              "May the courage you need always arrive before the trouble does.",
+              "May every Ravana in your year go up exactly as cleanly.",
+              "May your house stay as full and as loud as it is today.",
+            ],
+          },
+        ],
+      },
     ],
   },
   {

@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db, schema } from "@/db";
 import { buildGiftArchive } from "@/lib/archive";
+import { currentUser } from "@/lib/auth";
 import { unlockCookieName, unlockTokenValid } from "@/lib/giftlock";
 import { requestLogger } from "@/lib/log";
 import { getPlan } from "@/lib/plans";
@@ -55,7 +56,20 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     .where(and(eq(schema.orders.giftId, gift.id), eq(schema.orders.status, "paid")));
 
   const plan = order ? getPlan(order.planId) : undefined;
-  if (!plan?.allowsArchive) {
+
+  /* Two ways to be allowed a copy.
+     The plan including one is the product. No plan sets that today.
+
+     The other is a staff account asking for a gift it owns. Deliberately
+     narrow: `ownerId` is the account that published it, so this is "a copy
+     of my own work" and not a master key to the catalogue. A staff account
+     is not shown, and cannot fetch, anybody else's gift — which matters,
+     because these zips contain whatever the customer wrote inside. */
+  const account = await currentUser();
+  const ownsIt = account !== null && gift.ownerId !== null && gift.ownerId === account.id;
+  const staffCopy = account?.isStaff === true && ownsIt;
+
+  if (!plan?.allowsArchive && !staffCopy) {
     return new NextResponse("A downloadable copy isn't included on this plan.", { status: 403 });
   }
 
@@ -65,7 +79,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     content: (gift.content ?? {}) as Record<string, unknown>,
   });
 
-  log.info({ slug, bytes: bytes.length }, "archive downloaded");
+  log.info({ slug, bytes: bytes.length, staffCopy }, "archive downloaded");
 
   return new NextResponse(new Uint8Array(bytes), {
     headers: {

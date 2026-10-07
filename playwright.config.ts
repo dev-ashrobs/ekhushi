@@ -44,7 +44,10 @@ export default defineConfig({
       ALLOW_MOCK_SETTLE: "1",
       // the suite signs in without Google; refused in production without this
       ALLOW_DEV_LOGIN: "1",
-      ADMIN_EMAILS: "boss@example.in",
+      ADMIN_EMAILS: "boss@example.in,fresh-admin@example.in",
+      // Deliberately NOT the admin address: the suite checks that staff get
+      // the weaker permission and nothing more.
+      STAFF_EMAILS: "staff@example.in",
       APP_SECRET: "e2e-app-secret-long-enough",
       // The suite shares one address, so the ordinary per-IP budgets would
       // starve later tests. Unlock is left at its real value: its bucket is
