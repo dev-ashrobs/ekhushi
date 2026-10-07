@@ -28,6 +28,17 @@ export type Occasion = {
   templateKey: TemplateKey;
   address?: string;
   /**
+   * What the link is called when the design is not addressed to anybody.
+   *
+   * Only used by a design with no `toName` — the Dussehra greeting, which is
+   * forwarded to a group rather than written to a person, so there is no
+   * recipient to title it after. It is the greeting itself ("Happy
+   * Dussehra"), not `label`: that one is written for somebody browsing the
+   * catalogue, and "Dussehra greetings" is an odd thing to see arrive in a
+   * family group chat. Falls back to `label` if left out.
+   */
+  shareTitle?: string;
+  /**
    * What this gift costs, as a plan id from src/lib/plans.ts.
    *
    * The price belongs to the occasion rather than to a tier the customer
@@ -437,12 +448,15 @@ export const FLOW: Relationship[] = [
     emoji: "\u{1F3F9}",
     name: "Dussehra",
     sub: "Shubhkamnayein — ghar aur doston ke liye",
-    title: "Kiske liye bhej rahe ho?",
+    /* Not "kiske liye", the way every other category asks. One link goes to
+       everybody, so the question is what is being sent, not who to. */
+    title: "Kya bhej rahe ho?",
     occasions: [
       {
         id: "dussehra",
         label: "Dussehra greetings",
-        sub: "Send it to the whole family",
+        sub: "Ek link, poore group ke liye",
+        shareTitle: "Happy Dussehra",
         templateKey: "festival_dussehra",
         /* The only design on a different free plan: twenty days rather than
            seven, because a greeting sent a fortnight early would otherwise
@@ -450,16 +464,18 @@ export const FLOW: Relationship[] = [
            everything else. */
         freePlanId: "free20",
         planId: "y79",
+        /* No "who is it for". Every other design here is a letter to one
+           named person; this one is a greeting you forward to a family
+           group, and there is no "Dear ___" at the top of it. Asking for a
+           name would be collecting something the page never shows. */
         fields: [
           {
-            id: "to",
+            id: "from",
             kind: "text",
-            label: "Who is it for?",
-            required: true,
-            placeholder: "Sharma ji aur poora parivaar",
-            help: "A family, a group, one person — whatever you would type at the top of the message.",
+            label: "Who is it from?",
+            placeholder: "Your name",
+            help: "The only name on it. Everyone you send it to sees the same page.",
           },
-          { id: "from", kind: "text", label: "And you are?", placeholder: "Your name" },
           {
             id: "wishes",
             kind: "long",

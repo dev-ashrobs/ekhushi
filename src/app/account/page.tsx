@@ -7,6 +7,7 @@ import { formatInr } from "@/lib/money";
 import SignOut from "./signout";
 import ExtendButton from "./extend";
 import { pricingFor } from "@/lib/flow";
+import { giftTitle } from "@/lib/gift-title";
 import { getPlan, isFreePlanId } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,7 @@ export default async function AccountPage() {
       content: schema.gifts.content,
       publishedAt: schema.gifts.publishedAt,
       expiresAt: schema.gifts.expiresAt,
+      templateKey: schema.gifts.templateKey,
       relationshipId: schema.gifts.relationshipId,
       occasionId: schema.gifts.occasionId,
       ref: schema.orders.ref,
@@ -128,9 +130,14 @@ export default async function AccountPage() {
         </div>
       ) : (
         rows.map((r) => {
-          const to = ((r.content ?? {}) as Record<string, unknown>).to;
+          const content = (r.content ?? {}) as Record<string, unknown>;
           const isLive = r.status === "live";
           const confirming = r.status === "awaiting_payment";
+          /* "For Meera" on a letter, "Happy Dussehra — Ayush ki or se" on a
+             greeting that was never addressed to anybody. Same function the
+             gift page and the downloadable copy use, so one gift is called
+             one thing wherever it appears. */
+          const title = giftTitle(r.templateKey, r.relationshipId, r.occasionId, content);
 
           /* The one place this product asks for money a second time: a free
              week that can become a year at the same address. Offered only
@@ -139,12 +146,16 @@ export default async function AccountPage() {
              is nothing to bring back. */
           const onFree = isFreePlanId(r.planId ?? "");
           const alive = r.status === "live" || r.status === "expired";
-          const hasContent = Boolean((r.content as Record<string, unknown> | null)?.to);
+          /* "Has the privacy sweep already blanked this?" — not "does it
+             have a recipient". A Dussehra greeting never had one, so asking
+             for `to` read every one of them as already cleared and quietly
+             hid the upgrade button on the only gift that most needs it. */
+          const hasContent = Object.keys(content).length > 0;
           const yearPlan = getPlan(pricingFor(r.relationshipId, r.occasionId)?.planId ?? "");
           const canExtend = onFree && alive && hasContent && Boolean(yearPlan);
           return (
             <div className="giftrow" key={r.slug}>
-              <span className="to">For {typeof to === "string" && to ? to : "someone"}</span>
+              <span className="to">{title}</span>
               <span className={`pill ${isLive ? "live" : "gone"}`}>{statusLabel(r.status)}</span>
               <span className="amt">{r.amountPaise ? formatInr(r.amountPaise) : "Free"}</span>
               <span className="meta">

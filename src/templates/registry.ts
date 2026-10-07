@@ -20,7 +20,18 @@ export type TemplateSpec = {
   configGlobal: string;
   /** First entry is the entry point. */
   pages: string[];
-  toName: string;
+  /**
+   * The config field that holds the person this gift is addressed to, or
+   * absent when the design is not addressed to anybody.
+   *
+   * Twelve of the thirteen designs are a letter: written to one named person
+   * and meaningless without them, which is why the order endpoint refuses to
+   * publish one with the name left blank. The Dussehra greeting is the other
+   * kind — a broadcast, forwarded to a family group the way a message is,
+   * with no "Dear ___" at the top. Leaving this out is how a design says so,
+   * and everything that labels a gift by its recipient checks for it.
+   */
+  toName?: string;
   fromName: string;
   /** Which builder field supplies the repeated list. */
   listField: string;
@@ -184,7 +195,7 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     dir: "festival-dussehra",
     configGlobal: "DUSSEHRA_CONFIG",
     pages: ["index.html"],
-    toName: "toName",
+    // No toName: a Dussehra greeting goes to a group, not to a person.
     fromName: "fromName",
     listField: "wishes",
     listKey: "wishes.items",

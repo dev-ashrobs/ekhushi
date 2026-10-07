@@ -16,9 +16,11 @@
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var seen = { dussehra: true };
 
+  /* No {to} here, unlike the other designs: this greeting is not addressed
+     to anybody. The catch-all on the end means a {to} left in a config by
+     mistake comes out as nothing rather than as the literal braces. */
   function fill(s) {
     return String(s || "")
-      .replace(/\{to\}/g, CONFIG.toName || "")
       .replace(/\{from\}/g, CONFIG.fromName || "")
       .replace(/\{\w+\}/g, "");
   }

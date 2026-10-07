@@ -495,8 +495,16 @@ export default function Builder({
      back on checkout with everything they wrote still there. */
   const signInHref = signInAvailable ? "/api/auth/google/start?next=%2F" : "/account";
 
-  const nameOk = Boolean((data.to ?? "").trim());
   const fields: Field[] = occ?.fields ?? [];
+  /* Is this design written to one named person?
+     Twelve are; the Dussehra greeting is forwarded to a group and asks for
+     no recipient at all. Read off the form rather than hard-coded, so the
+     next broadcast design needs nothing here. */
+  const addressed = fields.some((f) => f.id === "to");
+  /* Gates the Next button on the first step. Without the `!addressed` this
+     waits for a name the Dussehra form never asks for, and the button stays
+     dead with nothing on screen explaining why. */
+  const nameOk = !addressed || Boolean((data.to ?? "").trim());
   const basics = fields.filter((f) => f.id === "to" || f.id === "from");
   const rest = fields.filter((f) => f.id !== "to" && f.id !== "from");
   const showing = formStep === 0 ? basics : rest;
@@ -651,12 +659,18 @@ export default function Builder({
                   <button
                     type="button"
                     className="festbar"
+                    /* chooseOccasion, not setRel/setOcc/setStep by hand.
+                       Those three only move the screen; chooseOccasion is
+                       also what creates the draft on the server. Setting
+                       the state directly put somebody on the form with no
+                       draft behind it, and publishing then failed on "this
+                       draft hasn't saved yet" with nothing they could do
+                       about it — on the one entry point this festival has. */
                     onClick={() => {
                       const rel = FLOW.find((r) => r.id === "festival");
-                      if (!rel) return;
-                      setRel(rel);
-                      setOcc(rel.occasions[0] ?? null);
-                      setStep(2);
+                      const occasion = rel?.occasions[0];
+                      if (!rel || !occasion) return;
+                      void chooseOccasion(rel, occasion);
                     }}
                   >
                     <span className="festbar-icon" aria-hidden="true">
@@ -770,14 +784,19 @@ export default function Builder({
                 </span>
                 <h2 className="q" id="h-form">
                   {formStep === 0
-                    ? "Naam bata do"
+                    ? addressed
+                      ? "Naam bata do"
+                      : "Apna naam bata do"
                     : data.to
                       ? `Ab ${data.to} ke baare mein`
                       : "Ab the personal part"}
                 </h2>
                 <p className="hint">
                   {formStep === 0
-                    ? "Bas do naam. That's all for now."
+                    ? addressed
+                      ? "Bas do naam. That's all for now."
+                      : // One name, because this one goes to a whole group.
+                        "Bas tumhara naam. That's all for now."
                     : "Sab optional hai. Tap a line to use it, then change it however you want."}
                 </p>
 
@@ -1046,10 +1065,13 @@ export default function Builder({
                   <p className="step-label" style={{ color: "var(--mint-br)" }}>
                     Ho gaya!
                   </p>
+                  {/* "It's ready for Meera" on a letter. A greeting with no
+                      recipient would leave that heading dangling over an
+                      empty line, so it says what is ready instead. */}
                   <h2 className="q" id="h-done">
-                    It&apos;s ready for
+                    {addressed ? "It's ready for" : "It's ready to send"}
                   </h2>
-                  <p className="party-name">{data.to}</p>
+                  {addressed ? <p className="party-name">{data.to}</p> : null}
                   {/* Where the link lives afterwards, said at the one moment
                       it is needed. Without this line the only copy is the one
                       in their clipboard, and closing the tab feels like losing
@@ -1295,8 +1317,11 @@ function Preview({ data, templateKey }: { data: Data; templateKey: keyof typeof 
         <div className="preview-eyebrow" style={{ color: pal.pal[2] }}>
           {pal.label}
         </div>
+        {/* "Meera ke liye" on a letter. A broadcast has nobody to name, and
+            "Unke liye" over a greeting meant for a whole group reads as a
+            blank somebody forgot to fill in — so it shows the greeting. */}
         <div className="preview-title" style={{ color: pal.pal[1] }}>
-          {to ? `${to} ke liye` : "Unke liye"}
+          {TEMPLATES[templateKey].toName ? (to ? `${to} ke liye` : "Unke liye") : "Sabke liye"}
         </div>
         <div className="preview-sub" style={{ color: pal.ink }}>
           {from ? `— ${from}` : "building as you type…"}

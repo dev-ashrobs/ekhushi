@@ -73,10 +73,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     if (gift.status !== "live" && gift.status !== "expired") {
       throw badRequest("This gift is not published yet.");
     }
-    // The privacy sweep blanks an expired gift's content after thirty days.
-    // Past that there is no gift left to bring back.
+    /* The privacy sweep blanks an expired gift's content after thirty days.
+       Past that there is no gift left to bring back.
+
+       "Is the content gone", not "is there a recipient". The Dussehra
+       greeting is a broadcast and never had a recipient, so asking for `to`
+       read every one of them as already blanked and refused to sell the
+       year on the one design whose customers most want it. */
     const content = (gift.content ?? {}) as Record<string, unknown>;
-    if (!content.to) {
+    if (Object.keys(content).length === 0) {
       throw badRequest("This gift has been deleted and cannot be brought back.");
     }
 

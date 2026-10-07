@@ -14,6 +14,7 @@ import { formatInr, splitInclusiveGst } from "@/lib/money";
 import { photoIdFrom, photos } from "@/lib/photo-store";
 import { FREE_PLAN_IDS, getPlan, isFree } from "@/lib/plans";
 import { audit, purgeGift } from "@/lib/publish";
+import { templateSpec } from "@/templates/registry";
 import { clientIp, consume, LIMITS } from "@/lib/ratelimit";
 import { createRazorpayOrder } from "@/lib/razorpay";
 
@@ -125,7 +126,14 @@ export async function POST(req: Request) {
     }
 
     const content = (draft.content ?? {}) as Record<string, unknown>;
-    if (typeof content.to !== "string" || !content.to.trim()) {
+
+    /* Most designs are a letter to one named person and are meaningless
+       without the name, so this refuses to publish one with it left blank.
+       A design with no `toName` is not addressed to anybody — the Dussehra
+       greeting is forwarded to a group — and demanding a recipient for one
+       of those would be asking for something the page never shows. */
+    const addressed = Boolean(templateSpec(draft.templateKey)?.toName);
+    if (addressed && (typeof content.to !== "string" || !content.to.trim())) {
       throw badRequest("The gift needs a recipient name before it can be published");
     }
 

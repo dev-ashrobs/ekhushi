@@ -195,7 +195,7 @@ test("one free site per account, whichever gift — and the second one is charge
 const DUSSEHRA = { relationshipId: "festival", occasionId: "dussehra" };
 
 test("the free Dussehra greeting stays up for twenty days, not seven", async ({ request }) => {
-  const id = await draft(request, DUSSEHRA, { to: "Nana nani", from: "Ayush", wishes: "Shubhkamnayein." });
+  const id = await draft(request, DUSSEHRA, { from: "Ayush", wishes: "Shubhkamnayein." });
   const order = await (await request.post("/api/orders", { data: { draftId: id, useFree: true } })).json();
   expect(order.amountPaise).toBe(0);
 
@@ -205,7 +205,7 @@ test("the free Dussehra greeting stays up for twenty days, not seven", async ({ 
 });
 
 test("the paid Dussehra greeting is still a year, like everything else", async ({ request }) => {
-  const id = await draft(request, DUSSEHRA, { to: "Bua ji", from: "Ayush", wishes: "Shubhkamnayein." });
+  const id = await draft(request, DUSSEHRA, { from: "Ayush", wishes: "Shubhkamnayein." });
   const order = await (await request.post("/api/orders", { data: { draftId: id } })).json();
   expect(order.amountPaise).toBe(7900);
   await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
@@ -217,7 +217,7 @@ test("the paid Dussehra greeting is still a year, like everything else", async (
 
 test("a second free plan does not mean a second free site", async ({ request }) => {
   // Spend the allowance on Dussehra, which sits on the twenty-day plan...
-  const dus = await draft(request, DUSSEHRA, { to: "Poora parivaar", from: "Ayush", wishes: "Shubhkamnayein." });
+  const dus = await draft(request, DUSSEHRA, { from: "Ayush", wishes: "Shubhkamnayein." });
   expect((await request.post("/api/orders", { data: { draftId: dus, useFree: true } })).status()).toBe(201);
 
   // ...and the ordinary seven-day one is gone too.
@@ -231,7 +231,7 @@ test("and the same in the other direction", async ({ request }) => {
   const other = await draft(request, MUMMA, { to: "Mumma", from: "Ayush", things: "Ek line." });
   expect((await request.post("/api/orders", { data: { draftId: other, useFree: true } })).status()).toBe(201);
 
-  const dus = await draft(request, DUSSEHRA, { to: "Poora parivaar", from: "Ayush", wishes: "Shubhkamnayein." });
+  const dus = await draft(request, DUSSEHRA, { from: "Ayush", wishes: "Shubhkamnayein." });
   const refused = await request.post("/api/orders", { data: { draftId: dus, useFree: true } });
   expect(refused.status(), "the Dussehra free plan must not be a spare allowance").toBe(400);
 
@@ -241,7 +241,7 @@ test("and the same in the other direction", async ({ request }) => {
 });
 
 test("a free Dussehra site can still be bought a year, and keeps its link", async ({ request }) => {
-  const id = await draft(request, DUSSEHRA, { to: "Mama ji", from: "Ayush", wishes: "Shubhkamnayein." });
+  const id = await draft(request, DUSSEHRA, { from: "Ayush", wishes: "Shubhkamnayein." });
   const free = await (await request.post("/api/orders", { data: { draftId: id, useFree: true } })).json();
   const slug = (await (await request.get(`/api/orders/${free.orderId}`)).json()).slug as string;
 

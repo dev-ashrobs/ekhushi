@@ -31,8 +31,27 @@ describe("FLOW, registry and palettes agree", () => {
       const spec = TEMPLATES[o.templateKey]!;
       const ids = o.fields.map((f) => f.id);
       expect(ids, `${o.rel}/${o.id} must collect '${spec.listField}'`).toContain(spec.listField);
-      expect(ids).toContain("to");
       expect(ids).toContain("from");
+
+      /* Two kinds of design, and the form has to match which one it is.
+         A letter to one named person must ask for the name. A broadcast —
+         the Dussehra greeting, forwarded to a family group — must NOT:
+         collecting a recipient the page never prints is asking somebody for
+         a name and then doing nothing with it. */
+      if (spec.toName) {
+        expect(ids, `${o.rel}/${o.id} is addressed, so it must ask who to`).toContain("to");
+      } else {
+        expect(ids, `${o.rel}/${o.id} has no recipient, so it must not ask for one`).not.toContain("to");
+      }
+    }
+  });
+
+  it("a design with no recipient says what the link should be called", () => {
+    /* Without this the share title falls back to the catalogue label, and a
+       family group gets a link announcing itself as "Dussehra greetings". */
+    for (const o of ALL_OCCASIONS) {
+      if (TEMPLATES[o.templateKey]!.toName) continue;
+      expect(o.shareTitle, `${o.rel}/${o.id} needs a shareTitle`).toBeTruthy();
     }
   });
 });
@@ -50,7 +69,15 @@ describe("every template renders a real page", () => {
       [spec.listField]: "First line here.\nSecond line here.\nThird line here.",
     });
 
-    expect(config[spec.toName]).toBe("Meera");
+    if (spec.toName) {
+      expect(config[spec.toName]).toBe("Meera");
+    } else {
+      /* A design with no recipient must not quietly park the name somewhere.
+         Dussehra is a broadcast — there is no "Dear ___" in it — so a `to`
+         arriving in the content is dropped, not written into some other
+         field where it would surface in the copy. */
+      expect(Object.values(config)).not.toContain("Meera");
+    }
     expect(config[spec.fromName]).toBe("Arjun");
 
     const { html, scriptHashes } = await renderGiftPage({
@@ -67,7 +94,10 @@ describe("every template renders a real page", () => {
     // the gift's own config replaced the demo one, and nothing still loads it
     expect(html).toContain(`window.${spec.configGlobal} =`);
     expect(html).not.toMatch(/src="config\.js"/);
-    expect(html).toContain("Meera");
+    /* The buyer's own words reached the page. For a letter that is the
+       recipient's name; for a broadcast there is none, so the sender's name
+       is the thing that must have survived the round trip. */
+    expect(html).toContain(spec.toName ? "Meera" : "Arjun");
 
     // assets point at the shared, cacheable copy
     expect(html).toContain(`/t/${spec.dir}/styles.css`);

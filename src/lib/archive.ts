@@ -3,6 +3,7 @@ import path from "node:path";
 import { templateSpec } from "@/templates/registry";
 import { findOccasion } from "@/lib/flow";
 import { buildConfig, renderGiftPage } from "@/templates/render";
+import { giftTitle } from "./gift-title";
 import { photoIdFrom, photos } from "./photo-store";
 import { makeZip, type ZipEntry } from "./zip";
 
@@ -42,7 +43,12 @@ export async function buildGiftArchive(gift: {
     overrides: findOccasion(gift.relationshipId ?? "", gift.occasionId ?? "")?.configOverrides,
     photoSrc: photo ? PHOTO_FILE : null,
   });
-  const to = typeof gift.content.to === "string" ? gift.content.to.trim() : "someone";
+  /* A greeting with no recipient is titled by what it is and who sent it,
+     the same way the hosted page is. The old fallback here was the literal
+     word "someone", which on a Dussehra gift produced a README beginning
+     "A copy of the gift made for someone." */
+  const title = giftTitle(gift.templateKey, gift.relationshipId ?? null, gift.occasionId ?? null, gift.content);
+  const to = typeof gift.content.to === "string" ? gift.content.to.trim() : "";
   const entries: ZipEntry[] = [];
   if (photo) entries.push({ name: PHOTO_FILE, data: photo.data });
 
@@ -53,7 +59,7 @@ export async function buildGiftArchive(gift: {
       page,
       slug: gift.slug,
       config,
-      title: `For ${to}`,
+      title,
       assetBase: "",
       linkBase: "",
     });
@@ -70,7 +76,7 @@ export async function buildGiftArchive(gift: {
   entries.push({
     name: "READ ME FIRST.txt",
     data:
-      `A copy of the gift made for ${to}.\r\n\r\n` +
+      (to ? `A copy of the gift made for ${to}.\r\n\r\n` : `A copy of your ${title}.\r\n\r\n`) +
       `Open index.html in any web browser. It needs no internet connection and\r\n` +
       `no account — it will keep working on this computer for as long as the\r\n` +
       `files exist, whatever happens to the website it came from.\r\n\r\n` +
@@ -86,7 +92,7 @@ export async function buildGiftArchive(gift: {
       `Made with e खुशी.\r\n`,
   });
 
-  const safe = to.replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/\s+/g, "-") || "gift";
+  const safe = (to || title).replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/\s+/g, "-") || "gift";
   return {
     filename: `ekhushi-${safe}-${gift.slug.slice(0, 8)}.zip`,
     bytes: makeZip(entries),

@@ -110,7 +110,11 @@ export async function buildConfig(
 
   const to = typeof content.to === "string" ? content.to.trim() : "";
   const from = typeof content.from === "string" ? content.from.trim() : "";
-  if (to) cfg[spec.toName] = to;
+  /* A design with no `toName` is not addressed to anybody — the Dussehra
+     greeting goes to a group the way a forwarded message does. A recipient
+     name arriving for one of those is dropped rather than written into some
+     other field: there is nowhere in the design for it to appear. */
+  if (to && spec.toName) cfg[spec.toName] = to;
   if (from) cfg[spec.fromName] = from;
 
   const written = lines(content[spec.listField]);

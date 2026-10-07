@@ -158,3 +158,51 @@ test("the glimpse shows what they have actually written", async ({ page }) => {
   await expect(glimpse).toContainText("+ 1 more");
   await expect(glimpse).not.toContainText("One line too many.");
 });
+
+test("the Dussehra form never asks who it is for, and still lets you through", async ({ page }) => {
+  /* Driven through the real screens rather than the API, because the bug
+     this guards against only exists in the browser: the Next button was
+     gated on a recipient name, and the Dussehra form does not ask for one.
+     The button sat dead with nothing on screen explaining why, and no
+     amount of API-level testing would have shown it. */
+  await signIn(page.request);
+  await page.goto("/");
+
+  await page.locator(".festbar").click();
+
+  // No recipient box at all — not optional, absent.
+  await expect(page.locator("#f_to")).toHaveCount(0);
+  await expect(page.locator("#f_from")).toBeVisible();
+
+  const cta = page.getByRole("button", { name: /Naam likho|Aage chalo/ });
+  await page.locator("#f_from").fill("Ayush");
+  await expect(cta, "the Next button must not wait for a name this form never asks for").toBeEnabled();
+
+  // The live glimpse says who it is for, and for this one that is everybody.
+  await expect(page.locator(".preview-title")).toContainText("Sabke liye");
+  await expect(page.locator(".preview-title")).not.toContainText("Unke liye");
+
+  await cta.click();
+  await page.locator("#f_wishes").fill("Shubhkamnayein.\nSaal achha jaaye.");
+  await page.getByRole("button", { name: /Bana do/ }).click();
+
+  await page.locator(".plan", { hasText: "Try it free" }).click();
+  // The free plan for this design is the long one, and the bill says so.
+  await expect(page.locator(".bill")).toContainText("live for 20 days");
+  await page.locator("#agree").check();
+
+  /* The draft saves on a debounce, and publishing before it lands is
+     refused with "this draft hasn't saved yet". Retried rather than slept
+     through, so this does not become a test that fails on a slow machine. */
+  const publish = page.getByRole("button", { name: "Free mein bana do" });
+  await expect(async () => {
+    await publish.click();
+    await expect(page.locator("p.err")).toHaveCount(0, { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+
+  /* The finished screen says what is ready rather than who for, with no
+     empty line under the heading where a name used to go. */
+  await expect(page.locator("#h-done")).toContainText("It's ready to send", { timeout: 30_000 });
+  await expect(page.locator(".party-name")).toHaveCount(0);
+});
+

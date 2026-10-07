@@ -167,7 +167,6 @@ test("the Dussehra greeting publishes, counts down, and links out for darshan", 
       relationshipId: "festival",
       occasionId: "dussehra",
       content: {
-        to: "Sharma ji aur poora parivaar",
         from: "Ayush",
         wishes: "May the courage you need arrive first.\nMay your house stay this loud.",
       },
@@ -226,7 +225,7 @@ test("when the festival pictures do not load, the drawings take their place", as
     data: {
       relationshipId: "festival",
       occasionId: "dussehra",
-      content: { to: "Nana nani", from: "Ayush", wishes: "May this year be kind." },
+      content: { from: "Ayush", wishes: "May this year be kind." },
     },
   });
   const draftId = (await d.json()).id as string;
@@ -245,4 +244,104 @@ test("when the festival pictures do not load, the drawings take their place", as
   await page.goto(`/g/${slug}#katha`);
   await expect(page.locator(".mandir")).toBeVisible();
   await expect(page.locator("#kMandir")).toHaveCount(0);
+});
+
+/* ---- the Dussehra greeting is a broadcast, not a letter ------------------
+   Every other design is written to one named person. This one is forwarded
+   to a family group, so there is no recipient anywhere: not in the form, not
+   on the page, and not in the name the link goes out under. ------------- */
+
+test("a Dussehra greeting publishes with no recipient at all", async ({ request }) => {
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "festival",
+      occasionId: "dussehra",
+      // No `to`. Every other design is refused without one.
+      content: { from: "Ayush", wishes: "Shubhkamnayein." },
+    },
+  });
+  expect(d.status()).toBe(201);
+  const draftId = (await d.json()).id as string;
+
+  const res = await request.post("/api/orders", { data: { draftId, useFree: true } });
+  expect(res.status(), "a greeting with no recipient must still publish").toBe(201);
+  expect((await res.json()).slug).toBeTruthy();
+});
+
+test("every other design still refuses to publish without a recipient", async ({ request }) => {
+  /* The other half of the rule. Making the recipient optional per design
+     must not have made it optional everywhere — a birthday page addressed
+     to nobody is not a gift. */
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: { relationshipId: "parents", occasionId: "mum", content: { from: "Ayush", things: "Ek line." } },
+  });
+  const draftId = (await d.json()).id as string;
+
+  const res = await request.post("/api/orders", { data: { draftId, useFree: true } });
+  expect(res.status()).toBe(400);
+  expect((await res.json()).error.message).toMatch(/recipient name/i);
+});
+
+test("the link goes out as the greeting and the sender, never 'For someone'", async ({ request }) => {
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "festival",
+      occasionId: "dussehra",
+      content: { from: "Ayush", wishes: "Shubhkamnayein." },
+    },
+  });
+  const order = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+
+  /* This is the line WhatsApp shows before anybody taps, so it is worth an
+     assertion of its own. The old code titled every gift "For <to>", which
+     on this design produced the literal words "For someone". */
+  const html = await (await request.get(`/g/${order.slug}`)).text();
+  const title = /<title>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "";
+  expect(title).toBe("Happy Dussehra — Ayush ki or se");
+  expect(title).not.toContain("someone");
+});
+
+test("a sender who leaves their own name blank gets no dangling 'ki or se'", async ({ request }) => {
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: { relationshipId: "festival", occasionId: "dussehra", content: { wishes: "Shubhkamnayein." } },
+  });
+  const order = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+
+  const html = await (await request.get(`/g/${order.slug}`)).text();
+  const title = /<title>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "";
+  expect(title).toBe("Happy Dussehra");
+});
+
+test("the account page names it by the greeting, and still offers the year", async ({ page }) => {
+  await signIn(page.request);
+  const d = await page.request.post("/api/drafts", {
+    data: {
+      relationshipId: "festival",
+      occasionId: "dussehra",
+      content: { from: "Ayush", wishes: "Shubhkamnayein." },
+    },
+  });
+  const res = await page.request.post("/api/orders", {
+    data: { draftId: (await d.json()).id, useFree: true },
+  });
+  expect(res.status()).toBe(201);
+
+  await page.goto("/account");
+  await expect(page.getByText("Happy Dussehra — Ayush ki or se")).toBeVisible();
+  await expect(page.getByText("For someone")).toHaveCount(0);
+
+  /* The upgrade button decided whether a gift still had content by looking
+     for a recipient name. A Dussehra greeting never has one, so every single
+     one of them read as already blanked by the privacy sweep and quietly
+     lost its "keep it for a year" button — on the one design where the
+     customer is most likely to want it. */
+  await expect(page.getByRole("button", { name: /year/i }).first()).toBeVisible();
 });

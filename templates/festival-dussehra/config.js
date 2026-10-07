@@ -28,7 +28,9 @@ window.DUSSEHRA_CONFIG = {
     heroImage: "",
     darshanImage: "",
 
-    toName: "Sharma ji aur poora parivaar",
+    /* No recipient name, unlike every other design in this catalogue. This
+       one is a greeting forwarded to a family group — one link, the same
+       page for everybody — so the only name on it is the sender's. */
     fromName: "Ayush",
 
     cover: {

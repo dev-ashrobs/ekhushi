@@ -2,6 +2,7 @@ import { and, eq, gt, or, isNull } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { db, schema } from "@/db";
 import { giftTag } from "./publish";
+import { giftTitle } from "./gift-title";
 import { photoIdFrom, photoUrl } from "./photo-store";
 import { unlockCookieName, unlockTokenValid } from "./giftlock";
 import { escapeHtml } from "@/templates/render";
@@ -161,14 +162,12 @@ export async function giftPageResponse(req: Request, slug: string, page?: string
     overrides: findOccasion(gift.relationshipId, gift.occasionId)?.configOverrides,
     photoSrc: photoId ? photoUrl(photoId) : null,
   });
-  const to = typeof content.to === "string" ? content.to : "someone";
-
   const rendered = await renderGiftPage({
     templateKey: gift.templateKey,
     page: wanted,
     slug,
     config,
-    title: `For ${to}`,
+    title: giftTitle(gift.templateKey, gift.relationshipId, gift.occasionId, content),
     reportHref: "/legal/contact",
   });
 
