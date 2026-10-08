@@ -74,18 +74,11 @@ gift: {
     giftMessage: "Add your final surprise, gift details, or a heartfelt message here."
 }
 
-// Colors, animations and music settings — see styles.css for how each color is used
+// Colors and animations — see styles.css for how each color is used
 colors: { backgroundStart, backgroundEnd, buttonBackground, buttonHover, textColor, accentGold }
 animations: { floatDuration, floatDistance, bounceSpeed, heartExplosionSize }
-music: { enabled: true, autoplay: true, musicUrl: "...", volume: 0.5 }
 ```
 
-### 3. Adding Your Own Background Music 🎵
-
-1. **Get a Cloudinary Account (Free):** Go to [Cloudinary.com](https://cloudinary.com) and sign up.
-2. **Upload Your Music:** In your Cloudinary dashboard, click "Upload" → choose your MP3 file (keep it under 10MB).
-3. **Get Your Music URL:** Find the file in your Media Library, click "..." → "Copy URL" → "Copy Original URL with options". It should look like `https://res.cloudinary.com/your-cloud-name/video/upload/v1234567890/your-file-name.mp3`.
-4. **Add to Your Website:** Open `config.js`, find the `music` section, and paste your URL into `musicUrl`. It plays on all 4 pages.
 
 ### 4. Make It Live! (Get your online website URL)
 
@@ -106,7 +99,7 @@ music: { enabled: true, autoplay: true, musicUrl: "...", volume: 0.5 }
 - Each page's `<body data-page="1|2|3|4">` attribute tells `common.js` which nav step to highlight.
 - The nav bar (`#siteNav`, built by `buildNavBar()` in `common.js`) is always clickable — she can revisit any page at any time.
 - Each page also has its own "continue" button/link that moves forward in sequence (landing → timeline → wish → gift).
-- Shared behavior (floating emojis, music player, config validation, nav bar, reduced-motion handling) lives in `common.js` and runs on every page. Page-specific behavior lives in `landing.js`, `timeline.js`, `wish.js`, and `gift.js`.
+- Shared behavior (floating emojis, config validation, nav bar, reduced-motion handling) lives in `common.js` and runs on every page. Page-specific behavior lives in `landing.js`, `timeline.js`, `wish.js`, and `gift.js`.
 
 Want a 5th page, or to reorder the journey? Add an entry to the `SITE_PAGES` array at the top of `common.js`, create the matching `.html`/`.js` files following the same pattern, and update `navLabels` in `config.js`.
 

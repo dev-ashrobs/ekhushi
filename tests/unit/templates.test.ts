@@ -1,9 +1,13 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FLOW, type TemplateKey } from "@/lib/flow";
 import { PALETTES } from "@/lib/palettes";
 import { TEMPLATES, TEMPLATE_KEYS } from "@/templates/registry";
 import { buildConfig, renderGiftPage, safeJson, templateDefaults } from "@/templates/render";
 import { findOccasion } from "@/lib/flow";
+
+const ROOT = process.cwd();
 
 const ALL_OCCASIONS = FLOW.flatMap((r) => r.occasions.map((o) => ({ rel: r.id, ...o })));
 
@@ -268,5 +272,36 @@ describe("a friend's gift borrows the design, not the romance", () => {
     const plain = await buildConfig("mum_garden", { to: "Mumma" });
     const same = await buildConfig("mum_garden", { to: "Mumma" }, { overrides: undefined });
     expect(same).toEqual(plain);
+  });
+});
+
+describe("what the server appends to a gift page must not break its layout", () => {
+  /* Two things are appended to <body> when a gift is served: the "Report
+     this page" line, and the voice control when the gift has one. If a
+     design's body is a flex or grid container, each of those becomes a
+     COLUMN beside the content instead of a block under it — the card is
+     squeezed and the report link ends up in a band up the side.
+
+     That shipped once, on the four-page design, and the only visible
+     symptom was "the page looks a bit cramped". Checked here across every
+     design, cheaply, rather than waiting to notice it again. */
+  const sheets = fs
+    .readdirSync(path.join(ROOT, "templates"))
+    .filter((d) => fs.statSync(path.join(ROOT, "templates", d)).isDirectory())
+    .map((d) => ({ dir: d, css: fs.readFileSync(path.join(ROOT, "templates", d, "styles.css"), "utf8") }));
+
+  it("covers every design", () => {
+    expect(sheets.length).toBe(TEMPLATE_KEYS.length);
+  });
+
+  it.each(sheets.map((s) => s.dir))("%s does not lay its body out as flex or grid", (dir) => {
+    const css = sheets.find((s) => s.dir === dir)!.css;
+    /* Every top-level `body { … }` block — not `body.something`, which is a
+       state class and cannot be the page's base layout. */
+    for (const m of css.matchAll(/(^|\})\s*body\s*\{([^}]*)\}/g)) {
+      const decls = m[2]!.replace(/\/\*[\s\S]*?\*\//g, "");
+      const display = /display\s*:\s*([a-z-]+)/i.exec(decls)?.[1]?.toLowerCase();
+      expect(display === "flex" || display === "grid", `${dir}: body is display:${display}`).toBe(false);
+    }
   });
 });

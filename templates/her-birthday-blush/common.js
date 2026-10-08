@@ -1,6 +1,6 @@
 // ============================================
 // Shared logic for all 4 pages: floating emojis,
-// music player, config validation, and the nav bar.
+// config validation and the nav bar.
 // Loaded on every page after config.js and theme.js.
 // ============================================
 
@@ -100,46 +100,6 @@ window.setRandomPosition = setRandomPosition;
 window.createFloatingElements = createFloatingElements;
 window.PREFERS_REDUCED_MOTION = PREFERS_REDUCED_MOTION;
 
-// Music Player Setup (present on every page)
-function setupMusicPlayer() {
-    const musicControls = document.getElementById('musicControls');
-    const musicToggle = document.getElementById('musicToggle');
-    const bgMusic = document.getElementById('bgMusic');
-    const musicSource = document.getElementById('musicSource');
-
-    if (!musicControls || !musicToggle || !bgMusic || !musicSource) return;
-
-    if (!config.music.enabled) {
-        musicControls.style.display = 'none';
-        return;
-    }
-
-    musicSource.src = config.music.musicUrl;
-    bgMusic.volume = config.music.volume || 0.5;
-    bgMusic.load();
-
-    if (config.music.autoplay) {
-        const playPromise = bgMusic.play();
-        if (playPromise !== undefined) {
-            playPromise.catch(() => {
-                console.log("Autoplay prevented by browser");
-                musicToggle.textContent = config.music.startText;
-            });
-        }
-    }
-
-    musicToggle.addEventListener('click', () => {
-        if (bgMusic.paused) {
-            bgMusic.play();
-            musicToggle.textContent = config.music.stopText;
-        } else {
-            bgMusic.pause();
-            musicToggle.textContent = config.music.startText;
-        }
-    });
-}
-window.setupMusicPlayer = setupMusicPlayer;
-
 // Build and inject the shared nav bar that links all 4 pages together.
 // Reads the current page from <body data-page="1|2|3|4">.
 // Every step stays reachable at any time (free navigation), while each
@@ -195,7 +155,6 @@ window.buildNavBar = buildNavBar;
 function initSharedPage() {
     validateConfig();
     createFloatingElements();
-    setupMusicPlayer();
     buildNavBar();
 }
 window.initSharedPage = initSharedPage;

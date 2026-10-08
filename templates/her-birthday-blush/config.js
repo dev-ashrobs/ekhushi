@@ -142,17 +142,21 @@ const CONFIG = {
         floatDistance: "50px",
         bounceSpeed: "0.6s",
         heartExplosionSize: 1.4
-    },
-
-    // Music Settings (plays on every page)
-    music: {
-        enabled: true,
-        autoplay: true,
-        musicUrl: "https://res.cloudinary.com/dncywqfpb/video/upload/v1738399057/music_qrhjvy.mp3",
-        startText: "🎵 Play Music",
-        stopText: "🔇 Stop Music",
-        volume: 0.5
     }
+
+    /* There was a `music` block here, and a "Play Music" button on all four
+       pages, left over from the original author of this design.
+
+       Removed, for three reasons. It is not a feature e खुशी sells, and this
+       was the only design of thirteen that had it. It pointed at an MP3 on a
+       stranger's Cloudinary account, so it was serving paying customers a
+       file that could vanish or change without warning, on somebody else's
+       bandwidth, under a licence nobody here can produce. And it was set to
+       autoplay, so a gift tried to start playing music the moment it opened.
+
+       If background music is ever wanted, it is worth building properly:
+       licensed audio, hosted here, offered at checkout like the voice is,
+       and off unless the buyer asks for it. */
 };
 
 // Don't modify anything below this line unless you know what you're doing

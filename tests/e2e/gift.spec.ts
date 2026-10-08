@@ -153,3 +153,84 @@ test("every gift page offers a way to report it", async ({ request }) => {
   expect(html).toContain("Report this page");
   expect(html).toContain("/legal/contact");
 });
+
+test("the four-page design is not squeezed by what the server appends to it", async ({ page, request }) => {
+  /* This design centres its card by making <body> a flex container. A gift
+     page gets things APPENDED to the body when it is served — the "Report
+     this page" line, and the voice control on gifts bought with one — and a
+     flex body turns each of those into a second COLUMN beside the card.
+
+     Live, that showed as a card squeezed to about three-quarters width with
+     every heading wrapping early, and the report link in a band up the
+     right-hand side. `.container` already centres itself with margin:auto
+     and a max-width, so the flex was never needed.
+
+     All four pages, because each is its own document. */
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "partner",
+      occasionId: "her",
+      content: { to: "Preeti", from: "Sumit", memories: "The day we met.\nThe trip we took." },
+    },
+  });
+  const order = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const sub of ["", "/timeline.html", "/wish.html", "/gift.html"]) {
+    await page.goto(`/g/${slug}${sub}`);
+    const m = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      const c = document.querySelector("main.container") as HTMLElement | null;
+      const r = c?.getBoundingClientRect();
+      const report = [...document.querySelectorAll("div")].find(
+        (el) => el.textContent?.trim() === "Report this page",
+      );
+      const rr = report?.getBoundingClientRect();
+      return {
+        vw,
+        width: r ? Math.round(r.width) : 0,
+        reportTop: rr ? Math.round(rr.top + window.scrollY) : null,
+        cardBottom: r ? Math.round(r.bottom + window.scrollY) : 0,
+        bodyDisplay: getComputedStyle(document.body).display,
+      };
+    });
+    expect(m.bodyDisplay, `${sub || "/"} body is a flex container`).not.toBe("flex");
+    expect(m.width, `${sub || "/"} the card is sharing its row`).toBeGreaterThan(m.vw - 40);
+    expect(m.reportTop, `${sub || "/"} the report link is beside the card`).toBeGreaterThan(m.cardBottom - 5);
+    // No horizontal scroll on a phone.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(m.vw);
+  }
+});
+
+test("no gift page offers music we do not sell", async ({ page, request }) => {
+  /* One design shipped with a "Play Music" button and an <audio> pointing at
+     an MP3 on a stranger's Cloudinary account, set to autoplay — left over
+     from whoever first wrote that template. Background music is not a thing
+     this site sells, the file's licence could not be produced, and the gift
+     tried to start playing it the moment it opened. */
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "partner",
+      occasionId: "her",
+      content: { to: "Preeti", from: "Sumit", memories: "One line." },
+    },
+  });
+  const order = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  for (const sub of ["", "/timeline.html", "/wish.html", "/gift.html"]) {
+    const html = await (await request.get(`/g/${slug}${sub}`)).text();
+    expect(html, `${sub || "/"} has an audio element`).not.toMatch(/<audio\b/i);
+    expect(html, `${sub || "/"} offers music`).not.toContain("Play Music");
+    expect(html, `${sub || "/"} hotlinks a third-party media host`).not.toContain("res.cloudinary.com");
+  }
+  await page.goto(`/g/${slug}`);
+  await expect(page.locator("#musicControls")).toHaveCount(0);
+});

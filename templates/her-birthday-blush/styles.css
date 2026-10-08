@@ -40,9 +40,16 @@
 body {
     margin: 0;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    /* NOT a flex container, on purpose.
+       Anything appended to <body> becomes a flex item, and a gift page gets
+       two things appended to it when it is served: the "Report this page"
+       line and, on some gifts, the voice control. As a flex row those became
+       a SECOND COLUMN beside the card — the card was squeezed to about
+       three-quarters width, every heading wrapped early, and the report link
+       sat in a band up the right-hand side.
+       `.container` already centres itself with `margin: auto` and a
+       max-width, so the flex here was never doing anything the layout
+       needed. */
     background: linear-gradient(135deg, var(--background-color-1), var(--background-color-2));
     font-family: 'Poppins', Arial, sans-serif;
     color: var(--ink);
@@ -283,35 +290,6 @@ p {
     .site-nav-label {
         display: inline;
     }
-}
-
-/* ============================================
-   Music control
-   ============================================ */
-.music-controls {
-    position: fixed;
-    top: 78px;
-    right: 16px;
-    z-index: 999;
-}
-
-.music-btn {
-    background: var(--surface);
-    color: var(--text-color);
-    border: 2px solid rgba(122, 46, 69, 0.15);
-    padding: 8px 16px;
-    border-radius: 999px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 10px rgba(122, 46, 69, 0.1);
-}
-
-.music-btn:hover {
-    transform: scale(1.04);
-    border-color: var(--button-color);
-    color: var(--button-color);
 }
 
 /* ============================================
