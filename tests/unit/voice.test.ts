@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildConfig } from "@/templates/render";
 import { TEMPLATES } from "@/templates/registry";
-import { voiceLang } from "@/lib/voice";
+import { DEFAULT_VOICE_LANG, VOICE_CHOICES, voiceLang } from "@/lib/voice";
 
 const DESIGNS = Object.entries(TEMPLATES);
 const SCRIPTS = ["en", "hi", "hinglish"] as const;
@@ -13,21 +13,30 @@ const shared = readFileSync(
 );
 
 describe("who gets a voice", () => {
-  it("only ever speaks Hindi, English or nothing", () => {
+  it("speaks Hindi or English, and never nothing", () => {
     expect(voiceLang("hi")).toBe("hi");
     expect(voiceLang("en")).toBe("en");
-    for (const bad of ["", "HI", "hinglish", "fr", " hi", null, undefined, 1, {}, ["hi"]]) {
-      expect(voiceLang(bad)).toBe("");
+    /* Silence is no longer one of the options. Anything unrecognised — an
+       old draft from when "off" existed, a hand-edited one, a stale stored
+       value — falls back to the default language rather than to a gift that
+       does not speak. */
+    for (const odd of ["", "HI", "off", "hinglish", "fr", " hi", null, undefined, 1, {}, ["hi"]]) {
+      expect(voiceLang(odd), String(odd)).toBe(DEFAULT_VOICE_LANG);
     }
   });
 
+  it("offers two choices and no way to decline", () => {
+    expect(VOICE_CHOICES.map((c) => c.id).sort()).toEqual(["en", "hi"]);
+    expect(VOICE_CHOICES.some((c) => !c.id), "an empty choice is an off switch").toBe(false);
+  });
+
   for (const [key] of DESIGNS) {
-    it(`${key} carries the buyer's choice, and stays silent without one`, async () => {
+    it(`${key} carries the buyer's choice, and speaks regardless`, async () => {
       expect((await buildConfig(key, { to: "Someone", voice: "hi" })).voiceLang).toBe("hi");
       expect((await buildConfig(key, { to: "Someone", voice: "en" })).voiceLang).toBe("en");
-      expect((await buildConfig(key, { to: "Someone" })).voiceLang).toBe("");
-      // A hand-edited draft asking for some other language gets silence.
-      expect((await buildConfig(key, { to: "Someone", voice: "de-DE" })).voiceLang).toBe("");
+      // No choice stored, or an unusable one: it still speaks.
+      expect((await buildConfig(key, { to: "Someone" })).voiceLang).toBe(DEFAULT_VOICE_LANG);
+      expect((await buildConfig(key, { to: "Someone", voice: "de-DE" })).voiceLang).toBe(DEFAULT_VOICE_LANG);
     });
   }
 
@@ -127,12 +136,38 @@ describe("the lines themselves", () => {
 });
 
 describe("the voice script itself", () => {
-  it("never speaks without being asked", () => {
-    // No autoplay, no timer that starts talking: the only route to speech is
-    // a click handler. If this ever changes, it ships a gift that shouts.
-    expect(shared).toContain('toggle.addEventListener("click"');
+  it("speaks as soon as the gift opens, and can always be stopped", () => {
+    /* The contract was the other way round until October 2026: nothing was
+       spoken until the reader found a button. It is now deliberately
+       autoplay — a gift reads itself out the moment the link is opened —
+       so the things that matter are that it starts by itself and that
+       stopping it is always one tap away. */
+    expect(shared, "no autostart").toContain("autostart()");
     expect(/speak\s*\(/.test(shared)).toBe(true);
-    expect(shared).not.toMatch(/autoplay/i);
+    expect(shared, "no way to mute it").toContain('toggle.addEventListener("click"');
+  });
+
+  it("falls back to the first touch when the browser refuses to autoplay", () => {
+    /* Browsers refuse speech before the page has been touched, and they
+       refuse it SILENTLY — speak() accepts the utterance and never starts
+       it. Without this fallback the gift is simply mute on every iPhone. */
+    expect(shared, "nothing watches whether speech actually began").toContain("onstart");
+    expect(shared).toContain("pointerdown");
+    expect(shared).toContain("touchstart");
+  });
+
+  it("remembers a mute across the four-page design", () => {
+    /* Four separate documents. Muting the first and tapping through would
+       otherwise be spoken at three more times. */
+    expect(shared).toContain("ek-voice-muted");
+    expect(shared).toContain("rememberMute");
+  });
+
+  it("the control is a speaker, not a sentence", () => {
+    // An icon needs no translating; the accessible name carries the words.
+    expect(shared).toContain('icon.textContent = state.on ? "🔊" : "🔇"');
+    expect(shared, "the icon-only button has no accessible name").toContain('toggle.setAttribute("aria-label"');
+    expect(shared, "a visible text label is back").not.toContain("ek-voice-label");
   });
 
   it("leaves the gift alone when it was not bought with a voice", () => {

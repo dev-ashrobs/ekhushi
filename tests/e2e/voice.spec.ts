@@ -33,8 +33,15 @@ async function publish(request: APIRequestContext, voice?: string) {
  * them, which is the only way to check that the right words come out at the
  * right moment.
  */
-async function fakeSpeech(page: Page, langs: string[]) {
-  await page.addInitScript((installed: string[]) => {
+/**
+ * @param blocked stands in for a browser that refuses to autoplay speech —
+ * iOS Safari and most mobile Chrome. The refusal is silent: `speak()` takes
+ * the utterance and simply never starts it, so `onstart` not firing is the
+ * only signal there is.
+ */
+async function fakeSpeech(page: Page, langs: string[], blocked = false) {
+  await page.addInitScript(
+    ({ installed, blocked }: { installed: string[]; blocked: boolean }) => {
     const voices = installed.map((lang, i) => ({
       lang,
       name: `Test ${lang}`,
@@ -51,6 +58,7 @@ async function fakeSpeech(page: Page, langs: string[]) {
       rate = 1;
       voice: { lang: string; name: string } | null = null;
       onerror: (() => void) | null = null;
+      onstart: (() => void) | null = null;
       constructor(t: string) {
         this.text = t;
       }
@@ -61,22 +69,34 @@ async function fakeSpeech(page: Page, langs: string[]) {
       configurable: true,
       value: {
         getVoices: () => voices,
-        speak: (u: U) => spoken.push({ text: u.text, lang: u.lang, voice: u.voice?.name ?? "" }),
+        speak: (u: U) => {
+          spoken.push({ text: u.text, lang: u.lang, voice: u.voice?.name ?? "" });
+          // A real engine reports that it began; voice.js uses this to tell
+          // "speaking" apart from "silently refused by autoplay policy".
+          if (!blocked) setTimeout(() => u.onstart?.(), 0);
+        },
         cancel: () => {},
+        speaking: false,
+        pending: false,
         addEventListener: () => {},
       },
     });
-  }, langs);
+    },
+    { installed: langs, blocked },
+  );
 }
 
 const said = (page: Page) =>
   page.evaluate(() => (window as unknown as { __spoken: { text: string }[] }).__spoken.map((s) => s.text));
 
-test("a gift bought without a voice has no voice control at all", async ({ request, page }) => {
+test("every gift speaks, even one whose buyer never touched the setting", async ({ request, page }) => {
+  /* There is no "off" any more. A draft with no voice chosen — an older one,
+     or somebody who skipped the question — still produces a speaking gift,
+     in the default language. */
   await fakeSpeech(page, ["en-IN", "hi-IN"]);
   await page.goto(`/g/${await publish(request)}`);
-  await expect(page.locator(".ek-voice")).toHaveCount(0);
-  expect(await said(page)).toEqual([]);
+  await expect(page.locator(".ek-voice-btn")).toBeVisible();
+  await expect.poll(async () => (await said(page)).length).toBeGreaterThan(0);
 });
 
 test("a device with no installed voices is offered nothing rather than a dead button", async ({ request, page }) => {
@@ -86,32 +106,60 @@ test("a device with no installed voices is offered nothing rather than a dead bu
   await expect(page.locator(".ek-voice")).toHaveCount(0);
 });
 
-test("nothing is spoken until the person asks for it", async ({ request, page }) => {
+test("it starts talking the moment the gift opens", async ({ request, page }) => {
   await fakeSpeech(page, ["en-IN"]);
   await page.goto(`/g/${await publish(request, "en")}`);
 
   const btn = page.locator(".ek-voice-btn");
   await expect(btn).toBeVisible();
-  await expect(btn).toHaveAttribute("aria-pressed", "false");
-  // No offer to switch the language of something that is not speaking.
-  await expect(page.locator(".ek-voice-lang")).toBeHidden();
-  // The page has been open and idle. A gift that starts talking by itself is
-  // the failure this whole design is arranged around.
-  await page.waitForTimeout(1200);
-  expect(await said(page)).toEqual([]);
+  await expect(btn).toHaveAttribute("aria-pressed", "true");
+
+  // Nobody touched anything, and it is already reading the first screen.
+  await expect.poll(async () => (await said(page)).length).toBe(1);
+  const lines = await said(page);
+  expect(lines[0]).toContain("Aarav"); // it uses their actual name
+});
+
+test("a browser that refuses to autoplay still speaks, from the first touch", async ({ request, page }) => {
+  /* iOS Safari and most mobile Chrome. The refusal is silent — speak() is
+     accepted and never starts — so without the fallback the gift is simply
+     mute on most phones, and nothing anywhere reports it. */
+  await fakeSpeech(page, ["en-IN"], true);
+  await page.goto(`/g/${await publish(request, "en")}`);
+  await expect(page.locator(".ek-voice-btn")).toBeVisible();
+
+  // Give the autostart attempt and its 350ms arming window time to pass.
+  await page.waitForTimeout(900);
+
+  await page.mouse.click(5, 5); // the first touch anywhere
+  await expect
+    .poll(async () => (await said(page)).length, { timeout: 5_000 })
+    .toBeGreaterThan(0);
+});
+
+test("the speaker mutes it, and the mute is remembered on the next page", async ({ request, page }) => {
+  await fakeSpeech(page, ["en-IN"]);
+  const slug = await publish(request, "en");
+  await page.goto(`/g/${slug}`);
+
+  const btn = page.locator(".ek-voice-btn");
+  await expect.poll(async () => (await said(page)).length).toBe(1);
 
   await btn.click();
-  await expect(btn).toHaveAttribute("aria-pressed", "true");
-  const lines = await said(page);
-  expect(lines.length).toBe(1);
-  expect(lines[0]).toContain("Aarav"); // it uses their actual name
-  expect(lines[0]).toMatch(/tap/i);
+  await expect(btn).toHaveAttribute("aria-pressed", "false");
+
+  // Reopening must not start it up again — that is the whole point of a mute.
+  await page.reload();
+  await expect(page.locator(".ek-voice-btn")).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(900);
+  expect(await said(page), "it spoke again after being muted").toEqual([]);
 });
 
 test("it says the right thing for the scene they are on", async ({ request, page }) => {
   await fakeSpeech(page, ["en-IN"]);
   await page.goto(`/g/${await publish(request, "en")}`);
-  await page.locator(".ek-voice-btn").click();
+  // Already talking — the opening line lands without anybody doing anything.
+  await expect.poll(async () => (await said(page)).length).toBe(1);
 
   await page.locator("#coverCta").click();
   await expect.poll(async () => (await said(page)).length).toBe(2);
@@ -133,7 +181,7 @@ test("it says the right thing for the scene they are on", async ({ request, page
 test("Hindi is spoken in Devanagari by a Hindi voice when the phone has one", async ({ request, page }) => {
   await fakeSpeech(page, ["en-IN", "hi-IN"]);
   await page.goto(`/g/${await publish(request, "hi")}`);
-  await page.locator(".ek-voice-btn").click();
+  await expect.poll(async () => (await said(page)).length).toBe(1);
 
   const spoken = await page.evaluate(
     () => (window as unknown as { __spoken: { text: string; voice: string }[] }).__spoken,
@@ -145,7 +193,7 @@ test("Hindi is spoken in Devanagari by a Hindi voice when the phone has one", as
 test("Hindi on a phone with no Hindi voice falls back to Latin script, not silence", async ({ request, page }) => {
   await fakeSpeech(page, ["en-US"]); // the ordinary desktop
   await page.goto(`/g/${await publish(request, "hi")}`);
-  await page.locator(".ek-voice-btn").click();
+  await expect.poll(async () => (await said(page)).length).toBe(1);
 
   const spoken = await page.evaluate(
     () => (window as unknown as { __spoken: { text: string; voice: string }[] }).__spoken,
@@ -162,9 +210,10 @@ test("the recipient can switch language and turn it off again", async ({ request
   await fakeSpeech(page, ["en-IN", "hi-IN"]);
   await page.goto(`/g/${await publish(request, "en")}`);
 
-  await page.locator(".ek-voice-btn").click();
+  // On from the start, so the language chip is there straight away.
   const swap = page.locator(".ek-voice-lang");
   await expect(swap).toBeVisible();
+  await expect.poll(async () => (await said(page)).length).toBe(1);
   await swap.click();
 
   await expect.poll(async () => (await said(page)).length).toBe(2);

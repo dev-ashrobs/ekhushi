@@ -26,24 +26,24 @@ window.DAD_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         cover: "Happy birthday, Super {dad}. Tap the button to see your powers.",
         powers: "Your superpowers. Tap each one to find out what it does.",
         card: "The official hero card. These stats were checked.",
         real: "And the last page, which is the real reason for all this."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         cover: "जन्मदिन मुबारक हो, सुपर {dad}। अपनी शक्तियाँ देखने के लिए बटन दबाइए।",
         powers: "आपकी सुपर शक्तियाँ। हर एक को छूकर देखिए वो क्या करती है।",
         card: "आधिकारिक हीरो कार्ड। ये आँकड़े जाँचे हुए हैं।",
         real: "और आख़िरी पन्ना, जो इस सब की असली वजह है।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         cover: "Janamdin mubarak ho, Super {dad}. Apni shaktiyan dekhne ke liye button dabaiye.",
         powers: "Aapki super shaktiyan. Har ek ko chookar dekhiye wo kya karti hai.",
         card: "Adhikarik hero card. Ye aankde jaanche hue hain.",

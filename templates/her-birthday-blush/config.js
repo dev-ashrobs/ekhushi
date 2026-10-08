@@ -26,24 +26,24 @@ const CONFIG = {
 
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         start: "Happy birthday, {her}. This was made just for you. Tap the button to begin.",
         story: "Some favourite memories. Scroll through them slowly.",
         wish: "Now the candles. Tap each one to blow it out, then close your eyes and make a wish.",
         gift: "One last thing, waiting for you."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         start: "जन्मदिन मुबारक हो, {her}। यह ख़ास तुम्हारे लिए बनाया गया है। शुरू करने के लिए बटन दबाओ।",
         story: "कुछ पसंदीदा यादें। आराम से स्क्रॉल करके देखो।",
         wish: "अब मोमबत्तियाँ। हर एक को छूकर बुझाओ, फिर आँखें बंद करके विश माँगो।",
         gift: "एक आख़िरी चीज़, तुम्हारा इंतज़ार कर रही है।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         start: "Janamdin mubarak ho, {her}. Yeh khaas tumhare liye banaya gaya hai. Shuru karne ke liye button dabao.",
         story: "Kuch pasandida yaadein. Aaram se scroll karke dekho.",
         wish: "Ab mombattiyan. Har ek ko chookar bujhao, phir aankhein band karke wish maango.",

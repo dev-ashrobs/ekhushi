@@ -87,24 +87,24 @@ window.CHHAT_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         chhat: "Hello {him}. Nothing is being celebrated today. Somebody just wanted to say something. Tap the button to start.",
         roz: "Small things you do every day. Tap each one — another window lights up across the way.",
         shukriya: "This part is the reason the whole thing was made. Read it slowly.",
         aur: "One last line. Tap the button when you are ready for it."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         chhat: "सुनो {him}। आज कोई ख़ास दिन नहीं है। बस किसी को कुछ कहना था। शुरू करने के लिए बटन दबाओ।",
         roz: "छोटी-छोटी बातें, जो तुम रोज़ करते हो। हर एक को छूओ — सामने एक और खिड़की जल जाएगी।",
         shukriya: "यही वो हिस्सा है जिसके लिए सब बनाया गया। आराम से पढ़ना।",
         aur: "एक आख़िरी लाइन। तैयार हो तो बटन दबाओ।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         chhat: "Suno {him}. Aaj koi khaas din nahi hai. Bas kisi ko kuch kehna tha. Shuru karne ke liye button dabao.",
         roz: "Chhoti chhoti baatein, jo tum roz karte ho. Har ek ko chuo — saamne ek aur khidki jal jayegi.",
         shukriya: "Yahi wo hissa hai jiske liye sab banaya gaya. Aaram se padhna.",

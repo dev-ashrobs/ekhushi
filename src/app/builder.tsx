@@ -1395,13 +1395,12 @@ export default function Builder({
 /* ------------------------------------------------------------------ */
 
 /**
- * Whether the gift talks the recipient through it.
+ * Which language the gift speaks in.
  *
- * Off by default, deliberately. Somebody who skips past this sends exactly
- * the gift they have always sent; only somebody who chooses it gets a voice,
- * which is the right way round for a thing that makes noise on a stranger's
- * phone. Nothing is spoken until they tap the button on the gift either, so
- * this is two opt-ins deep.
+ * Not whether — every gift speaks now, and the person who opens it hears
+ * the first line without having to find anything. So this is a choice of
+ * two, with no way to skip it: a blank here would be a gift that talks in
+ * whichever language the default happens to be, chosen by nobody.
  */
 function VoiceField({
   value,
@@ -1413,15 +1412,14 @@ function VoiceField({
   onChange: (v: VoiceLang) => void;
 }) {
   const who = toName || "they";
+  const Who = who === "they" ? "They" : who;
   return (
     <div className="field">
-      <label id="voice-label">
-        Voice assistant<span className="opt"> · optional</span>
-      </label>
+      <label id="voice-label">Awaaz kis bhasha mein?</label>
       <div className="chips" role="group" aria-labelledby="voice-label">
         {VOICE_CHOICES.map((c) => (
           <button
-            key={c.id || "off"}
+            key={c.id}
             type="button"
             className="chip"
             aria-pressed={value === c.id}
@@ -1432,9 +1430,10 @@ function VoiceField({
         ))}
       </div>
       <p className="helper">
-        {value
-          ? `${who === "they" ? "They" : who} will see a small button on the gift. Tapping it reads out what to do next — tap the cards, blow the candles, open the parcel. ${who === "they" ? "They" : who} can turn it off or switch language any time.`
-          : "A gentle voice on the gift that explains what to tap — the cards, the candles, the parcel. Useful when the person opening it has never seen one of these before."}
+        The gift reads itself out — what to tap, the cards, the candles, the
+        parcel. It starts on its own when {who === "they" ? "they" : who} open{who === "they" ? "" : "s"} the
+        link. {Who} can mute it with the speaker button, or switch language, at
+        any time.
       </p>
     </div>
   );

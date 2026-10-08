@@ -27,24 +27,24 @@ window.BRO_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         toss: "Happy birthday, {bro}. This is the scorecard. Tap the button for the highlights.",
         highlights: "Match highlights. Tap each one — the commentary is not neutral.",
         record: "The head to head record, kept mostly honestly.",
         award: "And the award at the end. Clap if you like."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         toss: "जन्मदिन मुबारक, {bro} भाई। यह रहा स्कोरकार्ड। हाइलाइट्स के लिए बटन दबाओ।",
         highlights: "मैच के हाइलाइट्स। हर एक को छूओ — कॉमेंट्री निष्पक्ष बिल्कुल नहीं है।",
         record: "आमने-सामने का रिकॉर्ड, लगभग ईमानदारी से रखा हुआ।",
         award: "और आख़िर में अवॉर्ड। ताली बजाने का मन हो तो बजा देना।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         toss: "Janamdin mubarak, {bro} bhai. Yeh raha scorecard. Highlights ke liye button dabao.",
         highlights: "Match ke highlights. Har ek ko chuo — commentary nishpaksh bilkul nahi hai.",
         record: "Aamne saamne ka record, lagbhag imaandaari se rakha hua.",

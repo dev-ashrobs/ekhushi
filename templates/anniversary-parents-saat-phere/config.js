@@ -28,24 +28,24 @@ window.ANNIV_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         card: "An invitation, again. Tap the button to see the seven vows.",
         phere: "Seven steps, seven promises. Tap each one to see what it looked like at home.",
         works: "The small things nobody warns you about. Tap each pair.",
         eighth: "There are only seven vows. This one was added."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         card: "एक बार फिर, न्योता। सात वचन देखने के लिए बटन दबाइए।",
         phere: "सात फेरे, सात वादे। हर एक को छूकर देखिए कि घर में वो कैसा दिखता था।",
         works: "वो छोटी बातें जिनके बारे में कोई नहीं बताता। हर जोड़ी को छूइए।",
         eighth: "वचन सात ही होते हैं। यह आठवाँ जोड़ा गया है।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         card: "Ek baar phir, nyota. Saat vachan dekhne ke liye button dabaiye.",
         phere: "Saat phere, saat vaade. Har ek ko chookar dekhiye ki ghar mein wo kaisa dikhta tha.",
         works: "Wo chhoti baatein jinke baare mein koi nahi batata. Har jodi ko chuiye.",

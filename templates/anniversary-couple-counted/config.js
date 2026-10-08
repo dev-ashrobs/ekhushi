@@ -31,24 +31,24 @@ window.COUPLE_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         count: "Happy anniversary, {partner}. Someone counted every day of it. Tap the button to see the months.",
         months: "One square for every month together. The lit ones have something inside — tap those.",
         firsts: "The firsts. Dates they thought they would forget, and never did.",
         next: "One last thing, about the year coming."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         count: "सालगिरह मुबारक हो, {partner}। हर एक दिन गिना गया है। महीने देखने के लिए बटन दबाओ।",
         months: "हर महीने के लिए एक खाना। जो जगमगा रहे हैं उनमें कुछ छिपा है — उन्हें छूओ।",
         firsts: "पहली बार वाली तारीख़ें। जो याद नहीं रहतीं, पर कभी भूली भी नहीं।",
         next: "एक आख़िरी बात, आने वाले साल के बारे में।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         count: "Saalgirah mubarak ho, {partner}. Har ek din gina gaya hai. Mahine dekhne ke liye button dabao.",
         months: "Har mahine ke liye ek khana. Jo jagmaga rahe hain unmein kuch chhipa hai — unhe chuo.",
         firsts: "Pehli baar waali tarikhein. Jo yaad nahi rehtin, par kabhi bhooli bhi nahi.",

@@ -27,24 +27,24 @@ window.SIS_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         cone: "Happy birthday, {sis}. This year somebody did your mehendi. Tap the button to see the design.",
         palm: "Every line means something. Open each one and watch that part stain in.",
         colour: "The darker the mehendi, the more you are loved. Scrape a bit off and see.",
         name: "There is always a name hidden in the design. Look properly."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         cone: "जन्मदिन मुबारक हो, {sis} दीदी। इस बार तुम्हारी मेहंदी किसी और ने लगाई है। डिज़ाइन देखने के लिए बटन दबाओ।",
         palm: "हर लकीर का कोई मतलब है। एक-एक को खोलो और उस हिस्से को रचते देखो।",
         colour: "मेहंदी जितनी गहरी, प्यार उतना ज़्यादा। थोड़ी छुड़ाकर देखो।",
         name: "डिज़ाइन में एक नाम हमेशा छिपा होता है। ध्यान से देखो।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         cone: "Janamdin mubarak ho, {sis} didi. Is baar tumhari mehendi kisi aur ne lagayi hai. Design dekhne ke liye button dabao.",
         palm: "Har lakeer ka koi matlab hai. Ek ek ko kholo aur us hisse ko rachte dekho.",
         colour: "Mehendi jitni gehri, pyaar utna zyada. Thodi chhudakar dekho.",

@@ -87,24 +87,24 @@ window.SUBAH_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         subah: "Hello {her}. Nothing is being celebrated today. Somebody just wanted to say something. Tap the button to start.",
         roz: "Small things you do every day. Tap each one — the sky gets a little brighter each time.",
         shukriya: "This part is the reason the whole thing was made. Read it slowly.",
         aur: "One last line. Tap the button when you are ready for it."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         subah: "सुनो {her}। आज कोई ख़ास दिन नहीं है। बस किसी को कुछ कहना था। शुरू करने के लिए बटन दबाओ।",
         roz: "छोटी-छोटी बातें, जो तुम रोज़ करती हो। हर एक को छूओ — आसमान थोड़ा और उजला होता जाएगा।",
         shukriya: "यही वो हिस्सा है जिसके लिए सब बनाया गया। आराम से पढ़ना।",
         aur: "एक आख़िरी लाइन। तैयार हो तो बटन दबाओ।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         subah: "Suno {her}. Aaj koi khaas din nahi hai. Bas kisi ko kuch kehna tha. Shuru karne ke liye button dabao.",
         roz: "Chhoti chhoti baatein, jo tum roz karti ho. Har ek ko chuo — aasman thoda aur ujla hota jayega.",
         shukriya: "Yahi wo hissa hai jiske liye sab banaya gaya. Aaram se padhna.",

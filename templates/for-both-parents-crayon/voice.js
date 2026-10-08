@@ -112,8 +112,9 @@
     return null;
   }
 
-  /** Remembered only so a four-page design does not ask twice. */
+  /** Remembered so a four-page design does not ask, or restart, twice. */
   var STORE = "ek-voice-lang";
+  var MUTE_STORE = "ek-voice-muted";
   function remembered() {
     try {
       var v = window.sessionStorage.getItem(STORE);
@@ -129,12 +130,31 @@
       /* private windows and blocked site data; the language simply resets */
     }
   }
+  /* Muting has to survive the next page. The four-page design is four real
+     documents, so somebody who silences the first one and taps through
+     would be spoken to again on each of the other three. */
+  function mutedBefore() {
+    try {
+      return window.sessionStorage.getItem(MUTE_STORE) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function rememberMute(muted) {
+    try {
+      window.sessionStorage.setItem(MUTE_STORE, muted ? "1" : "0");
+    } catch (e) {
+      /* same as above: the mute simply does not carry over */
+    }
+  }
 
   whenVoices(function (voices) {
     // Nothing installed to speak with. Say nothing, show nothing.
     if (!voices.length) return;
 
-    var state = { on: false, lang: remembered(), voice: null, lines: null, bcp: "en-IN" };
+    /* On unless this reader has already muted it. Every gift speaks now, and
+       the first line plays without anybody having to find a button. */
+    var state = { on: !mutedBefore(), lang: remembered(), voice: null, lines: null, bcp: "en-IN" };
     var unlocked = false;
     var said = {};
 
@@ -167,11 +187,20 @@
     apply(state.lang);
     if (!state.lines) return;
 
+    /* Did the browser actually let us speak?
+       `speak()` never throws when autoplay is refused — it accepts the
+       utterance and silently never starts it. The only reliable signal is
+       whether `onstart` fires, so that is what arms the fallback below. */
+    var spoke = false;
+
     function utter(text) {
       try {
         var u = new window.SpeechSynthesisUtterance(text);
         if (state.voice) u.voice = state.voice;
         u.lang = state.bcp;
+        u.onstart = function () {
+          spoke = true;
+        };
         // A shade under normal. Every one of these is heard exactly once, by
         // somebody who is also looking at something.
         u.rate = 0.95;
@@ -189,6 +218,9 @@
      * iOS will not unlock the speech engine otherwise. Every later one cancels
      * what is playing first, with a beat in between, because cancel() followed
      * immediately by speak() drops the new utterance on Chrome.
+     *
+     * Since a gift now tries to speak the moment it opens, the first call
+     * usually happens with no tap behind it at all. See `autostart()`.
      */
     function say(key) {
       if (!state.on || !state.lines) return;
@@ -246,22 +278,22 @@
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = "🔊";
 
-    var label = document.createElement("span");
-    label.className = "ek-voice-label";
-
+    /* The control is a speaker and nothing else. It used to read "Voice
+       assistant", which was a label for a thing nobody had asked for; now
+       every gift talks from the moment it opens, so the only question the
+       control answers is "how do I stop this", and a speaker answers it in
+       every language without being translated.
+       The accessible name is still a sentence — see paint(). */
     toggle.appendChild(icon);
-    toggle.appendChild(label);
 
     var swap = document.createElement("button");
     swap.type = "button";
     swap.className = "ek-voice-lang";
     swap.hidden = true;
 
-    /* A line saying what the button is for.
-       The control on its own is a speaker icon and two words, and people
-       were not realising a gift could read itself to them. Shown under the
-       button on the opening screen, and only until they turn it on — after
-       that it is telling somebody something they have just done. */
+    /* A line saying what the speaker does, on the opening screen only.
+       An icon alone is ambiguous the first time — this says which way it is
+       currently set and what tapping it will do. */
     var hint = document.createElement("span");
     hint.className = "ek-voice-hint";
 
@@ -272,24 +304,38 @@
     /* The default wording, in whichever script the chosen lines are in. A
        design can override it per language with `hint` in its config.js; the
        default lives here so one file serves all of them. */
+    /* Wording per script, defaulting here so one file serves all thirteen
+       designs. A design may override either line in its own config.js. */
     function hintText() {
       var l = state.lines || {};
-      if (l.hint) return l.hint;
-      if (l === C.voice.hi) return "इसे पढ़कर सुनाने के लिए दबाओ।";
-      if (l === C.voice.hinglish) return "Ise padhkar sunane ke liye dabao.";
-      return "Tap to have this read aloud to you.";
+      var hi = l === C.voice.hi;
+      var hing = l === C.voice.hinglish;
+      if (state.on) {
+        if (l.hintOn) return l.hintOn;
+        if (hi) return "आवाज़ चालू है — बंद करने के लिए स्पीकर दबाओ।";
+        if (hing) return "Awaaz chalu hai — band karne ke liye speaker dabao.";
+        return "Reading aloud — tap the speaker to mute.";
+      }
+      if (l.hintOff) return l.hintOff;
+      if (hi) return "आवाज़ बंद है — सुनने के लिए स्पीकर दबाओ।";
+      if (hing) return "Awaaz band hai — sunne ke liye speaker dabao.";
+      return "Muted — tap the speaker to listen.";
     }
 
     function paint() {
       var l = state.lines || {};
-      label.textContent = state.on ? l.stop || "Stop" : l.enable || "Voice assistant";
       hint.textContent = hintText();
-      // Hidden once it is on, and whenever the control is floating in the
-      // corner — a line of text there would sit over the writing.
-      hint.hidden = state.on || wrap.classList.contains("floating");
+      // Hidden only where it would sit over the writing — the floating
+      // corner. It stays on the opening screen whichever way the speaker is
+      // set, because the state itself is what it is explaining.
+      hint.hidden = wrap.classList.contains("floating");
       toggle.setAttribute("aria-pressed", state.on ? "true" : "false");
       toggle.classList.toggle("on", state.on);
-      icon.textContent = state.on ? "🔈" : "🔊";
+      icon.textContent = state.on ? "🔊" : "🔇";
+      /* The icon is the whole button, so the accessible name has to carry
+         what a sighted reader gets from its shape and its state. */
+      toggle.setAttribute("aria-label", state.on ? l.stop || "Mute the voice" : l.enable || "Listen to this page");
+      toggle.title = state.on ? l.stop || "Mute" : l.enable || "Listen";
       swap.hidden = !state.on;
       swap.textContent = state.lang === "hi" ? "English" : "हिंदी";
       swap.setAttribute(
@@ -300,6 +346,7 @@
 
     toggle.addEventListener("click", function () {
       state.on = !state.on;
+      rememberMute(!state.on);
       paint();
       if (state.on) say(scene());
       else hush();
@@ -333,9 +380,12 @@
       if (parent && wrap.parentNode !== parent) parent.appendChild(wrap);
       wrap.classList.toggle("floating", floating);
       document.body.classList.toggle("ek-has-voice", floating);
-      // The hint belongs to the opening screen only; `floating` has just
-      // changed, so repaint rather than leaving it showing in the corner.
-      hint.hidden = state.on || floating;
+      /* The hint belongs to the opening screen only; `floating` has just
+         changed, so set it here rather than leaving it showing in the
+         corner. NOT `state.on || floating` — that was from when the hint
+         only invited somebody to switch the voice ON, and with the voice
+         now on by default it hid the line every time. */
+      hint.hidden = floating;
     }
 
     function firstScene() {
@@ -345,6 +395,54 @@
     }
 
     place();
+
+    /* ---------------- starting on its own ----------------
+       The gift speaks its first line as soon as it opens, without anybody
+       having to find a button.
+
+       Browsers do not simply allow that. Speech is autoplay, and on iOS
+       Safari and most mobile Chrome it is refused until the page has been
+       touched — refused silently, too: `speak()` accepts the utterance and
+       then never starts it. So this tries, and if nothing has begun shortly
+       after, it waits for the first touch, tap, scroll or key the reader
+       makes and starts there instead. In practice that is the moment they
+       press the opening button, which is a fraction of a second later.
+
+       The listeners are passive, fire once, and remove each other, so the
+       page is not left with handlers on it after the voice is going. */
+    function autostart() {
+      if (!state.on) return;
+      say(scene());
+
+      var armed = false;
+      var EVENTS = ["pointerdown", "touchstart", "keydown", "scroll"];
+      function kick() {
+        if (!armed) return;
+        armed = false;
+        for (var i = 0; i < EVENTS.length; i++) {
+          document.removeEventListener(EVENTS[i], kick, true);
+        }
+        /* Still wanted, and still silent? They may have muted it in the
+           meantime, and a slow engine may have started without having told
+           us yet — speaking over itself is worse than starting late. */
+        var busy = false;
+        try {
+          busy = synth.speaking || synth.pending;
+        } catch (e) {
+          /* ignore */
+        }
+        if (state.on && !spoke && !busy) say(scene());
+      }
+
+      window.setTimeout(function () {
+        if (spoke || !state.on) return; // it is already talking
+        armed = true;
+        for (var i = 0; i < EVENTS.length; i++) {
+          document.addEventListener(EVENTS[i], kick, { capture: true, passive: true });
+        }
+      }, 350);
+    }
+    autostart();
 
     /* ---------------- what gets spoken, and when ---------------- */
 

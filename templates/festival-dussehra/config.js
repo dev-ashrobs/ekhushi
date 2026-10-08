@@ -93,22 +93,22 @@ window.DUSSEHRA_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         dussehra: "Happy Dussehra. Somebody has sent you a greeting. The clock shows how long is left until the day. Tap the button to read it.",
         wishes: "The wishes they sent, and underneath them, who sent them.",
         katha: "And why the day is kept at all. There is a link at the end for darshan."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         dussehra: "दशहरे की शुभकामनाएँ। किसी ने आपके लिए संदेश भेजा है। घड़ी बता रही है कि दिन आने में कितना बाकी है। पढ़ने के लिए बटन दबाइए।",
         wishes: "भेजी गई शुभकामनाएँ, और नीचे यह कि किसने भेजी हैं।",
         katha: "और यह कि दशहरा मनाया क्यों जाता है। आख़िर में दर्शन का लिंक है।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         dussehra: "Dussehre ki shubhkamnayein. Kisi ne aapke liye sandesh bheja hai. Ghadi bata rahi hai ki din aane mein kitna baaki hai. Padhne ke liye button dabaiye.",
         wishes: "Bheji gayi shubhkamnayein, aur neeche yeh ki kisne bheji hain.",
         katha: "Aur yeh ki Dussehra manaya kyun jaata hai. Aakhir mein darshan ka link hai."

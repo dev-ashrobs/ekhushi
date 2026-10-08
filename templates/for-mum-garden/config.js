@@ -26,24 +26,24 @@ window.MUM_CONFIG = {
     // ----------------------------------------------------------------
     voice: {
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         open: "Happy birthday, {mum}. Someone made you a garden. Tap the button to start planting it.",
         things: "Every kind thing you do is one of these. Tap each one and watch the garden below fill up.",
         recipe: "A recipe, written down so it is never forgotten.",
         letter: "And a letter at the end. Read it slowly."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         open: "जन्मदिन मुबारक हो, {mum}। आपके लिए एक बग़ीचा बनाया गया है। लगाना शुरू करने के लिए बटन दबाइए।",
         things: "आपकी हर अच्छी आदत इनमें से एक है। हर एक को छूइए और नीचे बग़ीचे को भरते देखिए।",
         recipe: "एक नुस्ख़ा, लिख दिया गया है ताकि कभी भूले नहीं।",
         letter: "और आख़िर में एक चिट्ठी। आराम से पढ़िए।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         open: "Janamdin mubarak ho, {mum}. Aapke liye ek bagicha banaya gaya hai. Lagana shuru karne ke liye button dabaiye.",
         things: "Aapki har achhi aadat inmein se ek hai. Har ek ko chuiye aur neeche bagiche ko bharte dekhiye.",
         recipe: "Ek nuskha, likh diya gaya hai taaki kabhi bhoole nahi.",

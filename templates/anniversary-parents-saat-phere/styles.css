@@ -674,15 +674,35 @@ body.ek-has-voice { padding-bottom: 104px; }
    and without it the line shows through in the floating corner. ---- */
 .ek-voice { flex-wrap: wrap; }
 .ek-voice-hint {
-  flex-basis: 100%;
+  /* `flex: 0 0 100%`, not `flex-basis: 100%`.
+     A flex item's wrap decision uses its hypothetical size AFTER max-width
+     is applied, so `flex-basis: 100%` with `max-width: 28ch` clamped down
+     to something that fitted beside the speaker — and the line sat on the
+     same row instead of under it. No max-width here for the same reason;
+     the sentence is short and centred. */
+  flex: 0 0 100%;
+  width: 100%;
   display: block;
   text-align: center;
   font: 500 12.5px/1.45 system-ui, -apple-system, sans-serif;
   opacity: .72;
-  margin-top: 2px;
-  max-width: 28ch;
-  margin-left: auto;
-  margin-right: auto;
+  margin-top: 6px;
+  padding: 0 8px;
+  box-sizing: border-box;
 }
 .ek-voice-hint[hidden] { display: none; }
 .ek-voice.floating .ek-voice-hint { display: none; }
+
+/* ---- the speaker (added by e खुशी) ------------------------------------
+   Every gift speaks from the moment it opens, so this control exists to
+   STOP it, not to start it. A round speaker, big enough to hit on a phone
+   (44px), with the label carried by aria-label rather than visible text —
+   an icon needs no translating. ---- */
+.ek-voice-btn {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.ek-voice-icon { font-size: 18px; }

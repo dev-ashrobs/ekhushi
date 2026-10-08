@@ -68,8 +68,8 @@ window.MICROSITE_CONFIG = {
       ],
 
       en: {
-        enable: "Voice assistant",
-        stop: "Stop",
+        enable: "Listen to this page",
+        stop: "Mute the voice",
         cover: "Happy birthday, {him}. This whole thing was made just for you. Take your time. Tap the glowing button to begin.",
         reasons: "These are the reasons. Tap each card, one at a time, and watch it light up.",
         cake: "Now your cake. Tap each candle to blow it out.",
@@ -78,8 +78,8 @@ window.MICROSITE_CONFIG = {
         letter: "This part was written for you. Read it slowly."
       },
       hi: {
-        enable: "आवाज़ सहायक",
-        stop: "बंद करो",
+        enable: "आवाज़ सुनो",
+        stop: "आवाज़ बंद करो",
         cover: "जन्मदिन मुबारक हो, {him}। यह सब ख़ास तुम्हारे लिए बनाया गया है। आराम से देखो। शुरू करने के लिए नीचे चमकता हुआ बटन दबाओ।",
         reasons: "ये हैं वो बातें। एक-एक करके हर कार्ड को छूओ, और देखो वो कैसे जगमगाता है।",
         cake: "अब तुम्हारा केक। हर मोमबत्ती को छूकर बुझाओ।",
@@ -88,8 +88,8 @@ window.MICROSITE_CONFIG = {
         letter: "यह हिस्सा तुम्हारे लिए लिखा गया है। आराम से पढ़ना।"
       },
       hinglish: {
-        enable: "Voice assistant",
-        stop: "Band karo",
+        enable: "Awaaz suno",
+        stop: "Awaaz band karo",
         cover: "Janamdin mubarak ho, {him}. Yeh sab khaas tumhare liye banaya gaya hai. Aaram se dekho. Shuru karne ke liye neeche chamakta hua button dabao.",
         reasons: "Yeh hain woh baatein. Ek ek karke har card ko chuo, aur dekho woh kaise jagmagata hai.",
         cake: "Ab tumhara cake. Har mombatti ko chookar bujhao.",
