@@ -81,11 +81,64 @@ export const PLANS: readonly Plan[] = [
     live: "Live for 20 days",
     maxPerAccount: 1,
   },
-  { id: "y79", name: "Ek saal", amountPaise: 7900, daysLive: YEAR, live: "Live for 1 year" },
-  { id: "y99", name: "Ek saal", amountPaise: 9900, daysLive: YEAR, live: "Live for 1 year" },
-  { id: "y119", name: "Ek saal", amountPaise: 11900, daysLive: YEAR, live: "Live for 1 year" },
-  { id: "y129", name: "Ek saal", amountPaise: 12900, daysLive: YEAR, live: "Live for 1 year" },
+  /* ---------------------------------------------------------------------
+     THE IDS ARE HISTORICAL LABELS, NOT PRICES.
+
+     `y79` was ₹79 when it was named and is now ₹88. The ids are kept
+     because every order ever placed stores one, and renaming them would
+     orphan that history — an old row would point at a plan that no longer
+     exists. Read the price off `amountPaise`, never off the id.
+
+     List prices as of October 2026, chosen so that 10% off lands exactly on
+     the round numbers the site used to charge:
+
+        ₹88  → ₹79      ₹110 → ₹99
+        ₹132 → ₹119     ₹143 → ₹129
+
+     See firstOrderPaise() below. -------------------------------------- */
+  { id: "y79", name: "Ek saal", amountPaise: 8800, daysLive: YEAR, live: "Live for 1 year" },
+  { id: "y99", name: "Ek saal", amountPaise: 11000, daysLive: YEAR, live: "Live for 1 year" },
+  { id: "y119", name: "Ek saal", amountPaise: 13200, daysLive: YEAR, live: "Live for 1 year" },
+  { id: "y129", name: "Ek saal", amountPaise: 14300, daysLive: YEAR, live: "Live for 1 year" },
 ] as const;
+
+/**
+ * 10% off, once per account, on the first gift somebody actually pays for.
+ *
+ * The free site is untouched and does not spend this: a customer gets their
+ * free week, and then 10% off the first year they buy.
+ */
+export const FIRST_ORDER_DISCOUNT_PCT = 10;
+
+/**
+ * What the first paid gift costs.
+ *
+ * Rounded to the whole rupee, which is the point of the list prices above —
+ * ₹88 less 10% is ₹79.20 and lands on ₹79, ₹132 less 10% is ₹118.80 and
+ * lands on ₹119. Nobody is ever quoted paise.
+ *
+ * One function, used by the checkout screen AND by the two endpoints that
+ * charge. The browser never sends a price, but it does show one, and a
+ * screen that quotes a different number from the one charged is the sort of
+ * thing a payment gateway's review treats as misleading.
+ */
+export function firstOrderPaise(listPaise: number): number {
+  const discounted = (listPaise * (100 - FIRST_ORDER_DISCOUNT_PCT)) / 100;
+  return Math.round(discounted / 100) * 100;
+}
+
+/**
+ * What to charge, given the list price and whether the discount is still
+ * available. The single place that answer is worked out.
+ *
+ * It lives here, in a file that imports nothing, because the checkout screen
+ * needs it too — and the screen is a client component. Putting it next to
+ * the database lookup that decides `discountLeft` dragged drizzle and pg
+ * into the browser bundle and broke the build on `Can't resolve 'fs'`.
+ */
+export function priceFor(listPaise: number, discountLeft: boolean): number {
+  return discountLeft ? firstOrderPaise(listPaise) : listPaise;
+}
 
 /**
  * The ordinary free plan — the one almost every design uses, and the one the

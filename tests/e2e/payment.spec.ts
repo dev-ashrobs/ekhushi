@@ -181,3 +181,95 @@ test("an order is only readable by the person who placed it", async ({ request, 
   expect((await stranger.get(`/api/orders/${order.orderId}`)).status()).toBe(404);
   await stranger.dispose();
 });
+
+/* ---- the first-order discount -------------------------------------------
+   10% off the first gift an account pays for. The price is decided entirely
+   on the server; the browser shows a figure but never sends one. These are
+   the ways it could leak money. ----------------------------------------- */
+
+test("the browser cannot ask for a discount it is not owed", async ({ request }) => {
+  await signIn(request);
+  const first = await request.post("/api/drafts", {
+    data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
+  });
+  const one = await (await request.post("/api/orders", { data: { draftId: (await first.json()).id } })).json();
+  expect(one.amountPaise, "first paid gift").toBe(11900);
+  await request.post("/api/dev/settle", { data: { orderId: one.orderId } });
+
+  // Second gift, with every field a hopeful client might try bolted on.
+  const second = await request.post("/api/drafts", {
+    data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
+  });
+  const draftId = (await second.json()).id as string;
+  const res = await request.post("/api/orders", {
+    data: {
+      draftId,
+      discountLeft: true,
+      firstOrder: true,
+      discount: 10,
+      amountPaise: 1,
+      planId: "y79",
+    },
+  });
+  expect(res.status()).toBe(201);
+  const body = await res.json();
+  expect(body.amountPaise, "a request field moved the price").toBe(13200);
+});
+
+test("the free site does not use up the discount", async ({ request }) => {
+  /* The offer is a free week AND 10% off the first thing you buy. If the
+     free publish counted as the first order, every customer would silently
+     lose the discount before ever reaching a payment. */
+  await signIn(request);
+  const free = await request.post("/api/drafts", {
+    data: { relationshipId: "surprise", occasionId: "direct", content: { to: "N", from: "A", notes: "x" } },
+  });
+  const freeOrder = await (
+    await request.post("/api/orders", { data: { draftId: (await free.json()).id, useFree: true } })
+  ).json();
+  expect(freeOrder.amountPaise).toBe(0);
+
+  const paid = await request.post("/api/drafts", {
+    data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
+  });
+  const order = await (await request.post("/api/orders", { data: { draftId: (await paid.json()).id } })).json();
+  expect(order.amountPaise, "the free site swallowed the discount").toBe(11900);
+});
+
+test("an order that was never paid for does not use up the discount", async ({ request }) => {
+  /* Somebody opens checkout, gets as far as an order row and closes the tab.
+     Nothing was charged, so the discount is still theirs. */
+  await signIn(request);
+  const abandoned = await request.post("/api/drafts", {
+    data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
+  });
+  const one = await (
+    await request.post("/api/orders", { data: { draftId: (await abandoned.json()).id } })
+  ).json();
+  expect(one.amountPaise).toBe(11900);
+  // deliberately NOT settled
+
+  const real = await request.post("/api/drafts", {
+    data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
+  });
+  const two = await (await request.post("/api/orders", { data: { draftId: (await real.json()).id } })).json();
+  expect(two.amountPaise, "an abandoned checkout should not cost them the discount").toBe(11900);
+});
+
+test("buying the year for a free gift is a first order, and is discounted", async ({ request }) => {
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: { relationshipId: "partner", occasionId: "her", content: { to: "Meera", from: "Arjun", memories: "x" } },
+  });
+  const free = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+  const slug = (await (await request.get(`/api/orders/${free.orderId}`)).json()).slug as string;
+
+  /* The upgrade is most customers' first actual payment, so it is exactly
+     where the offer should land. The extend route prices separately from
+     the orders route, which is why it gets its own test. */
+  const ext = await request.post(`/api/gift/${slug}/extend`);
+  expect(ext.status()).toBe(201);
+  expect((await ext.json()).amountPaise, "the upgrade missed the discount").toBe(11900);
+});

@@ -384,6 +384,16 @@
   .plan-top { display: flex; align-items: baseline; gap: var(--s2); padding-right: 26px; }
   .plan-name { font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.15rem; flex: 1; }
   .plan-price { font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.32rem; color: var(--rani); }
+  /* The list price beside what they actually pay. Smaller, lighter and not
+     in the display face, so the eye lands on the figure being charged. */
+  .plan-was {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.84rem;
+    color: var(--muted);
+    text-decoration-thickness: 1.5px;
+    margin-right: 2px;
+  }
   .plan-live { font-size: 0.88rem; color: var(--muted); margin: 2px 0 var(--s2); }
   .plan ul { margin: 0; padding-left: 1.1em; font-size: 0.9rem; line-height: 1.6; }
   .plan-tick { position: absolute; top: var(--s4); right: var(--s4); font-weight: 800; color: var(--rani); opacity: 0; }

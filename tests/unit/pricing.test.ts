@@ -1,45 +1,60 @@
 import { describe, expect, it } from "vitest";
 import { allOccasions, pricingFor } from "@/lib/flow";
-import { FREE_PLAN_ID, FREE_PLAN_IDS, PLANS, cheapestPaidPaise, getPlan, isFree, isFreePlanId } from "@/lib/plans";
+import {
+  FIRST_ORDER_DISCOUNT_PCT,
+  FREE_PLAN_ID,
+  FREE_PLAN_IDS,
+  PLANS,
+  cheapestPaidPaise,
+  firstOrderPaise,
+  getPlan,
+  isFree,
+  isFreePlanId,
+} from "@/lib/plans";
 import { formatInr } from "@/lib/money";
 
 /**
  * The price list, written down once as Ayush stated it.
+ *
+ * `list` is what a gift costs. `first` is what the FIRST gift an account
+ * pays for costs, with 10% off rounded to the nearest rupee — and the whole
+ * reason the list prices are ₹88 and ₹132 rather than rounder numbers is
+ * that those are what land on ₹79 and ₹119 after the discount.
  *
  * This is the test that fails if a price is ever changed in one place and
  * not the other — the screen, the pricing page and the order endpoint all
  * read from FLOW and PLANS, so getting these two right is getting all three
  * right.
  */
-const EXPECTED: Record<string, { rupees: number; free?: boolean }> = {
+const EXPECTED: Record<string, { list: number; first: number; free?: boolean }> = {
   // Aise hi — no occasion at all
-  "surprise/direct": { rupees: 79, free: true },
+  "surprise/direct": { list: 88, first: 79, free: true },
   // Birthdays: ₹99 for him, his father, his brother
-  "partner/him": { rupees: 99, free: true },
-  "parents/dad": { rupees: 99 },
-  "siblings/ybro": { rupees: 99 },
-  "siblings/ebro": { rupees: 99 },
+  "partner/him": { list: 110, first: 99, free: true },
+  "parents/dad": { list: 110, first: 99 },
+  "siblings/ybro": { list: 110, first: 99 },
+  "siblings/ebro": { list: 110, first: 99 },
   // Birthdays: ₹119 for her, her sister, her mother
-  "partner/her": { rupees: 119 },
-  "parents/mum": { rupees: 119 },
-  "siblings/ysis": { rupees: 119 },
-  "siblings/esis": { rupees: 119 },
+  "partner/her": { list: 132, first: 119 },
+  "parents/mum": { list: 132, first: 119 },
+  "siblings/ysis": { list: 132, first: 119 },
+  "siblings/esis": { list: 132, first: 119 },
   // A friend's birthday is one flat price whichever design they pick, and
   // never free: friends are the largest group anyone has, so a free one here
   // would cost more than it does anywhere else.
-  "friends/him": { rupees: 99 },
-  "friends/her": { rupees: 99 },
+  "friends/him": { list: 110, first: 99 },
+  "friends/her": { list: 110, first: 99 },
   // No occasion at all, for a partner: the same price as Aise hi, so the
   // two no-occasion gifts do not undercut each other.
-  "partner/specialher": { rupees: 79 },
-  "partner/specialhim": { rupees: 79 },
+  "partner/specialher": { list: 88, first: 79 },
+  "partner/specialhim": { list: 88, first: 79 },
   // The festival greeting, priced with the other no-occasion gift.
-  "festival/dussehra": { rupees: 79 },
+  "festival/dussehra": { list: 88, first: 79 },
   // Anniversaries
-  "partner/anniv": { rupees: 129 },
-  "parents/panniv": { rupees: 99 },
+  "partner/anniv": { list: 143, first: 129 },
+  "parents/panniv": { list: 110, first: 99 },
   // The crayon card for both parents
-  "parents/both": { rupees: 119 },
+  "parents/both": { list: 132, first: 119 },
 };
 
 describe("what each gift costs", () => {
@@ -56,7 +71,10 @@ describe("what each gift costs", () => {
     expect(pricing, `no price for ${key}`).toBeDefined();
     const plan = getPlan(pricing!.planId);
     expect(plan, `${key} names a plan that does not exist`).toBeDefined();
-    expect(plan!.amountPaise).toBe(want.rupees * 100);
+    expect(plan!.amountPaise, `${key} list price`).toBe(want.list * 100);
+    // And what the first paid gift actually costs — the number the customer
+    // sees, and the one that has to land on a round rupee.
+    expect(firstOrderPaise(plan!.amountPaise), `${key} first-order price`).toBe(want.first * 100);
     // Every paid gift is the same product: one site, one year.
     expect(plan!.daysLive).toBe(365);
   });
@@ -70,7 +88,7 @@ describe("what each gift costs", () => {
   });
 
   it("quotes ₹79 as the cheapest thing anyone can buy", () => {
-    expect(cheapestPaidPaise()).toBe(7900);
+    expect(cheapestPaidPaise()).toBe(8800);
   });
 });
 
@@ -137,8 +155,8 @@ describe("the free gift", () => {
   });
 
   it("still have a real price behind them for the second one", () => {
-    expect(getPlan(pricingFor("surprise", "direct")!.planId)!.amountPaise).toBe(7900);
-    expect(getPlan(pricingFor("partner", "him")!.planId)!.amountPaise).toBe(9900);
+    expect(getPlan(pricingFor("surprise", "direct")!.planId)!.amountPaise).toBe(8800);
+    expect(getPlan(pricingFor("partner", "him")!.planId)!.amountPaise).toBe(11000);
   });
 
   it("nothing is sold on a plan that never expires", () => {
@@ -184,5 +202,56 @@ describe("what the home page is allowed to promise", () => {
       expect(paid.amountPaise, `${occasion.label} has no paid price`).toBeGreaterThan(0);
       expect(paid.daysLive, `${occasion.label} is not a year`).toBe(365);
     }
+  });
+});
+
+describe("the first-order discount", () => {
+  it("lands every tier on a whole rupee", () => {
+    /* The whole reason the list prices are ₹88, ₹110, ₹132 and ₹143 rather
+       than rounder numbers: those are the ones that come out at ₹79, ₹99,
+       ₹119 and ₹129 after 10% off. Nobody is ever quoted paise. */
+    for (const plan of PLANS) {
+      if (isFree(plan)) continue;
+      const first = firstOrderPaise(plan.amountPaise);
+      expect(first % 100, `${plan.id} lands on paise, not a whole rupee`).toBe(0);
+    }
+  });
+
+  it("is the four prices the site used to charge", () => {
+    expect(firstOrderPaise(8800)).toBe(7900);
+    expect(firstOrderPaise(11000)).toBe(9900);
+    expect(firstOrderPaise(13200)).toBe(11900);
+    expect(firstOrderPaise(14300)).toBe(12900);
+  });
+
+  it("is within half a rupee of the advertised percentage", () => {
+    /* The page says 10% off, so the rounding must never make that a lie
+       worth noticing. Half a rupee is the most a round-to-nearest can move
+       it, and on these prices that is well under a tenth of a percent. */
+    for (const plan of PLANS) {
+      if (isFree(plan)) continue;
+      const exact = (plan.amountPaise * (100 - FIRST_ORDER_DISCOUNT_PCT)) / 100;
+      expect(Math.abs(firstOrderPaise(plan.amountPaise) - exact), plan.id).toBeLessThanOrEqual(50);
+    }
+  });
+
+  it("never discounts a free plan to less than nothing", () => {
+    expect(firstOrderPaise(0)).toBe(0);
+  });
+
+  it("is a real saving on every tier", () => {
+    // A "discount" that rounded back up to the list price would be a lie.
+    for (const plan of PLANS) {
+      if (isFree(plan)) continue;
+      expect(firstOrderPaise(plan.amountPaise), plan.id).toBeLessThan(plan.amountPaise);
+    }
+  });
+
+  it("the cheapest thing quoted on the home page is the list price", () => {
+    /* "Sites start at ₹88" has to be the price somebody can actually be
+       charged — the discounted figure is conditional, and quoting it as the
+       starting price would understate what a second gift costs. */
+    const cheapestList = Math.min(...PLANS.filter((p) => !isFree(p)).map((p) => p.amountPaise));
+    expect(cheapestPaidPaise()).toBe(cheapestList);
   });
 });

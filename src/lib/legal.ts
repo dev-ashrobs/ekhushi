@@ -1,6 +1,6 @@
 import { businessDetails as B } from "./env";
 import { allOccasions } from "./flow";
-import { FREE_PLAN_ID, getPlan } from "./plans";
+import { FIRST_ORDER_DISCOUNT_PCT, FREE_PLAN_ID, firstOrderPaise, getPlan } from "./plans";
 import { formatInr, GST_APPLICABLE, GST_PERCENT_LABEL, splitInclusiveGst } from "./money";
 
 /**
@@ -27,9 +27,14 @@ const p = (text: string): Block => ({ kind: "p", text });
 const list = (items: string[]): Block => ({ kind: "list", items });
 
 /** Without GST registration the tax column would be a claim we cannot make. */
+/* Two money columns, not one. The list price is what a second gift costs;
+   the other is what the first paid gift costs with the once-per-account
+   discount. Showing only the discounted figure would misstate the price
+   for a returning customer, and showing only the list price would
+   misstate it for a new one. */
 const priceHead = GST_APPLICABLE
-  ? ["Gift", "Base", `GST ${GST_PERCENT_LABEL}`, "You pay"]
-  : ["Gift", "You pay"];
+  ? ["Gift", "Base", `GST ${GST_PERCENT_LABEL}`, "Price", "First paid gift"]
+  : ["Gift", "Price", "First paid gift"];
 
 /**
  * One row per gift, not per tier.
@@ -68,10 +73,11 @@ const priceRows = (() => {
     .sort((a, b) => a.plan.amountPaise - b.plan.amountPaise)
     .map(({ plan, labels }) => {
       const s = splitInclusiveGst(plan.amountPaise);
+      const first = formatInr(firstOrderPaise(plan.amountPaise));
       const label = `${labels.join(", ")} — ${plan.live.toLowerCase()}`;
       return GST_APPLICABLE
-        ? [label, formatInr(s.basePaise), formatInr(s.gstPaise), formatInr(s.totalPaise)]
-        : [label, formatInr(s.totalPaise)];
+        ? [label, formatInr(s.basePaise), formatInr(s.gstPaise), formatInr(s.totalPaise), first]
+        : [label, formatInr(s.totalPaise), first];
     });
 })();
 
@@ -194,6 +200,17 @@ export const LEGAL_DOCS: LegalDoc[] = [
           ),
           p(
             `A free site can be kept online for a full year at any point, at the price listed above for that gift, and it keeps the same web address — so a link you have already sent carries on working. This also works after it has come down: we hold your content for 30 days after a site ends, and paying inside that window brings the same page back.`,
+          ),
+        ],
+      },
+      {
+        heading: `${FIRST_ORDER_DISCOUNT_PCT}% off the first gift you pay for`,
+        blocks: [
+          p(
+            `The first time you pay for a gift, whichever one it is, ${FIRST_ORDER_DISCOUNT_PCT}% comes off the price in the table above, rounded to the nearest rupee. The "first paid gift" column is what you are charged. The discount is applied automatically at checkout — there is no code to enter.`,
+          ),
+          p(
+            `It is once per account, and it is counted on gifts that cost money: taking your free site does not use it up. Every gift after your first paid one is charged the price in the Price column. Both amounts are shown before you pay.`,
           ),
         ],
       },

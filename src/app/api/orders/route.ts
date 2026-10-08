@@ -12,6 +12,7 @@ import { requestLogger } from "@/lib/log";
 import { pricingFor } from "@/lib/flow";
 import { formatInr, splitInclusiveGst } from "@/lib/money";
 import { photoIdFrom, photos } from "@/lib/photo-store";
+import { firstOrderDiscountLeft, priceFor } from "@/lib/discount";
 import { FREE_PLAN_IDS, getPlan, isFree } from "@/lib/plans";
 import { audit, purgeGift } from "@/lib/publish";
 import { templateSpec } from "@/templates/registry";
@@ -116,6 +117,11 @@ export async function POST(req: Request) {
       throw badRequest("This one isn't free. The price is shown before you pay.");
     }
 
+    /* Worked out before the free-site cap below, because that refusal has
+       to quote a price and it must be the price this person would actually
+       be charged. */
+    const discountLeft = await firstOrderDiscountLeft(account.id);
+
     const free = isFree(plan);
     if (!free && !paymentsReady()) {
       throw badRequest("Publishing isn't open yet — payment setup is still being completed.");
@@ -152,9 +158,13 @@ export async function POST(req: Request) {
         // Quote the PAID plan, not the free one we just refused — telling
         // someone their next gift costs ₹0.00 is worse than saying nothing.
         const [paidRow] = await db.select().from(schema.plans).where(eq(schema.plans.id, pricing.planId));
-        throw badRequest(
-          `You have already used your free site. This one is ${formatInr(paidRow?.amountPaise ?? 0)} for a full year.`,
-        );
+        /* The price THIS person would pay, not the list price. Somebody who
+           still has their first-order discount and is quoted ₹88 here, then
+           charged ₹79 a moment later, has been told the wrong number — and
+           the wrong number was the bigger one, which is the version that
+           loses the sale. */
+        const quote = priceFor(paidRow?.amountPaise ?? 0, discountLeft);
+        throw badRequest(`You have already used your free site. This one is ${formatInr(quote)} for a full year.`);
       }
     }
 
@@ -170,7 +180,12 @@ export async function POST(req: Request) {
       throw badRequest("The gift needs a recipient name before it can be published");
     }
 
-    const money = splitInclusiveGst(planRow.amountPaise);
+    /* 10% off the first gift this account pays for, never taken from the
+       request. The browser shows a price; it does not get to name one.
+       `planRow.amountPaise` is the list price straight out of the database,
+       so the discount is the only thing that moves. */
+    const chargePaise = priceFor(planRow.amountPaise, discountLeft);
+    const money = splitInclusiveGst(chargePaise);
     const now = new Date();
 
     const [gift] = await db
@@ -297,7 +312,10 @@ export async function POST(req: Request) {
       return [row, candidate] as const;
     }, receipt);
 
-    log.info({ orderId: order!.id, ref, receipt, amountPaise: money.totalPaise, planId }, "order created");
+    log.info(
+      { orderId: order!.id, ref, receipt, listPaise: planRow.amountPaise, amountPaise: money.totalPaise, discountLeft, planId },
+      "order created",
+    );
 
     return NextResponse.json(
       {

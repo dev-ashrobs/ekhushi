@@ -9,6 +9,7 @@ import { assertSameOrigin } from "@/lib/guard";
 import { orderRef, withOrderRef } from "@/lib/ids";
 import { requestLogger } from "@/lib/log";
 import { formatInr, splitInclusiveGst } from "@/lib/money";
+import { firstOrderDiscountLeft, priceFor } from "@/lib/discount";
 import { getPlan, isFreePlanId } from "@/lib/plans";
 import { clientIp, consume, LIMITS } from "@/lib/ratelimit";
 import { createRazorpayOrder } from "@/lib/razorpay";
@@ -91,7 +92,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     const [planRow] = await db.select().from(schema.plans).where(eq(schema.plans.id, pricing.planId));
     if (!plan || !planRow) throw badRequest(`Unknown plan ${pricing.planId}`);
 
-    const money = splitInclusiveGst(planRow.amountPaise);
+    /* The same first-order discount. Buying the year to keep a free site
+       alive is, for most customers, the first money they ever spend here —
+       so this is exactly the moment the offer should apply, and charging
+       list price here while the builder quotes the discount would be the
+       worst version of it. */
+    const discountLeft = await firstOrderDiscountLeft(account.id);
+    const money = splitInclusiveGst(priceFor(planRow.amountPaise, discountLeft));
     const ref = orderRef();
 
     const rzp = await createRazorpayOrder({

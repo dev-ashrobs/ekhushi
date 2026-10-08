@@ -2,6 +2,7 @@ import Builder from "./builder";
 import { readAnonId } from "@/lib/anon";
 import { currentUser } from "@/lib/auth";
 import { businessDetails, mockSettleAllowed, paymentsReady } from "@/lib/env";
+import { firstOrderDiscountLeft } from "@/lib/discount";
 import { freeDays, freeGiftLeft } from "@/lib/free-tier";
 import { festivalWindow } from "@/lib/festival";
 import { googleConfigured } from "@/lib/google";
@@ -39,6 +40,7 @@ export default async function Home() {
          plain yes for staff — they are simply not held to it. */
       freeLeft={account?.isStaff === true || (await freeGiftLeft({ userId: account?.id, anonId: await readAnonId() }))}
       freeDays={freeDays()}
+      discountLeft={await firstOrderDiscountLeft(account?.id)}
       dussehra={festivalWindow()}
     />
   );

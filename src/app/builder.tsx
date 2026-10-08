@@ -6,7 +6,7 @@ import { FLOW, lines, pricingFor, type Field, type Occasion, type Relationship }
 import { PALETTES } from "@/lib/palettes";
 import { formatFocus, parseFocus, photoFrame } from "@/lib/photo-frame";
 import { formatInr, GST_APPLICABLE, GST_PERCENT_LABEL, splitInclusiveGst } from "@/lib/money";
-import { cheapestPaidPaise, getPlan, isFree } from "@/lib/plans";
+import { cheapestPaidPaise, getPlan, isFree, priceFor, FIRST_ORDER_DISCOUNT_PCT } from "@/lib/plans";
 import type { Account } from "@/lib/auth";
 import { LEGAL_NAV } from "@/lib/legal-nav";
 import { TEMPLATES } from "@/templates/registry";
@@ -104,6 +104,7 @@ export default function Builder({
   signInAvailable,
   freeLeft,
   freeDays,
+  discountLeft,
   dussehra,
 }: {
   paymentsReady: boolean;
@@ -118,6 +119,14 @@ export default function Builder({
   freeLeft: boolean;
   /** How many days a free site stays up, read from the plan. */
   freeDays: number;
+  /**
+   * Whether this account still has the 10% off its first paid gift.
+   *
+   * Decided on the server and only shown here — the browser never sends a
+   * price. What matters is that this screen quotes the same number the
+   * order endpoint will charge, which is why both call the same function.
+   */
+  discountLeft: boolean;
   /** Set only while the festival is still coming. Null hides the strip. */
   dussehra: { daysLeft: number } | null;
 }) {
@@ -186,7 +195,15 @@ export default function Builder({
   }, []);
   const free = plan ? isFree(plan) : false;
   const canPublish = free || paymentsReady;
-  const bill = useMemo(() => splitInclusiveGst(plan?.amountPaise ?? 0), [plan]);
+  /* The list price, and what this person actually pays for it.
+     `priceFor` is the same function the order endpoint uses, so the figure
+     on this screen cannot drift from the figure charged. The discount is
+     never applied to a free plan — ten per cent of nothing is nothing, and
+     "10% off" beside a free site reads as a trick. */
+  const listPaise = plan?.amountPaise ?? 0;
+  const payPaise = plan && !isFree(plan) ? priceFor(listPaise, discountLeft) : listPaise;
+  const discounted = payPaise !== listPaise;
+  const bill = useMemo(() => splitInclusiveGst(payPaise), [payPaise]);
 
   /* -------- local draft, so a refresh mid-sentence loses nothing -------- */
   useEffect(() => {
@@ -992,8 +1009,33 @@ export default function Builder({
                           <span className="plan-name">
                             {isFree(pl) ? "Try it free" : "Publish it"}
                           </span>
+                          {/* The list price struck through beside what they
+                              actually pay. Both shown, because a single
+                              discounted number with no reference tells them
+                              nothing, and a struck-through price that is
+                              never charged to anyone would be a misleading
+                              advertisement — this one is what the second
+                              gift costs. */}
+                          {/* Worked out from `pl`, the option being drawn —
+                              NOT from the selected plan. Reading it off the
+                              selection meant that while "Try it free" was
+                              chosen the paid option showed its undiscounted
+                              list price, because the selected plan was the
+                              free one and free plans are never discounted.
+                              Each row prices itself. */}
                           <span className="plan-price">
-                            {isFree(pl) ? "Free" : formatInr(pl.amountPaise).replace(".00", "")}
+                            {isFree(pl) ? (
+                              "Free"
+                            ) : priceFor(pl.amountPaise, discountLeft) !== pl.amountPaise ? (
+                              <>
+                                <s className="plan-was">
+                                  {formatInr(pl.amountPaise).replace(".00", "")}
+                                </s>{" "}
+                                {formatInr(priceFor(pl.amountPaise, discountLeft)).replace(".00", "")}
+                              </>
+                            ) : (
+                              formatInr(pl.amountPaise).replace(".00", "")
+                            )}
                           </span>
                         </span>
                         <span className="plan-live">
@@ -1019,15 +1061,31 @@ export default function Builder({
 
                 <div className="bill">
                   <h3>{free ? "What this costs" : "What you'll be charged"}</h3>
+                  {/* The arithmetic has to work going down the column.
+                      With a discount that means the first line is the LIST
+                      price and the discount takes it down to the total —
+                      showing the already-discounted figure and then
+                      subtracting again gave "₹119, less ₹13, total ₹119",
+                      which is the sort of bill nobody trusts. */}
                   <div className="bill-row">
                     <span>
                       {occ.label} — {(plan?.live ?? "").toLowerCase()}
                     </span>
-                    <span>{formatInr(bill.basePaise)}</span>
+                    <span>{formatInr(discounted ? listPaise : bill.basePaise)}</span>
                   </div>
+                  {discounted ? (
+                    <div className="bill-row sub">
+                      <span>
+                        Pehli baar — {FIRST_ORDER_DISCOUNT_PCT}% off
+                      </span>
+                      <span>−{formatInr(listPaise - payPaise)}</span>
+                    </div>
+                  ) : null}
                   {GST_APPLICABLE ? (
                     <div className="bill-row sub">
-                      <span>GST @ {GST_PERCENT_LABEL}</span>
+                      <span>
+                        {discounted ? "of which GST" : "GST"} @ {GST_PERCENT_LABEL}
+                      </span>
                       <span>{formatInr(bill.gstPaise)}</span>
                     </div>
                   ) : null}
