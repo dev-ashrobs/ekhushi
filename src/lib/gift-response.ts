@@ -2,6 +2,7 @@ import { and, eq, gt, or, isNull } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { db, schema } from "@/db";
 import { giftTag } from "./publish";
+import { env } from "./env";
 import { giftTitle } from "./gift-title";
 import { photoIdFrom, photoUrl } from "./photo-store";
 import { unlockCookieName, unlockTokenValid } from "./giftlock";
@@ -157,9 +158,10 @@ export async function giftPageResponse(req: Request, slug: string, page?: string
   }
 
   const content = (gift.content ?? {}) as Record<string, unknown>;
+  const occasion = findOccasion(gift.relationshipId, gift.occasionId);
   const photoId = photoIdFrom(content);
   const config = await buildConfig(gift.templateKey, content, {
-    overrides: findOccasion(gift.relationshipId, gift.occasionId)?.configOverrides,
+    overrides: occasion?.configOverrides,
     photoSrc: photoId ? photoUrl(photoId) : null,
   });
   const rendered = await renderGiftPage({
@@ -169,6 +171,22 @@ export async function giftPageResponse(req: Request, slug: string, page?: string
     config,
     title: giftTitle(gift.templateKey, gift.relationshipId, gift.occasionId, content),
     reportHref: "/legal/contact",
+    /* The link-preview card.
+       `url` is the first page of the gift — the one people paste — so every
+       page claims it as the canonical one.
+
+       A festival greeting carries its own headline, which includes the
+       sender ("Happy Dussehra, Ayush ki or se"), and its own image. An
+       ordinary gift passes neither: it gets the fixed gift card, which
+       names nobody, because its card would otherwise print the recipient's
+       name on a lock screen. See sharePreview() in render.ts. */
+    share: {
+      url: new URL(`/g/${slug}`, env.NEXT_PUBLIC_SITE_URL).toString(),
+      title: occasion?.shareTitle
+        ? giftTitle(gift.templateKey, gift.relationshipId, gift.occasionId, content)
+        : undefined,
+      image: occasion?.shareImage,
+    },
   });
 
   const headers: Record<string, string> = {

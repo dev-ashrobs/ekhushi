@@ -234,3 +234,112 @@ test("no gift page offers music we do not sell", async ({ page, request }) => {
   await page.goto(`/g/${slug}`);
   await expect(page.locator("#musicControls")).toHaveCount(0);
 });
+
+test("a pasted gift link arrives as a card that says it is safe to open", async ({ request }) => {
+  /* The problem this solves is not decoration. A gift arrives as a bare URL
+     on a domain the recipient has never heard of, followed by twenty-two
+     random characters — which looks exactly like a phishing link, and people
+     are right not to tap those. The preview card is the only chance to say
+     otherwise before they decide. */
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "partner",
+      occasionId: "her",
+      content: { to: "Preeti", from: "Sumit", memories: "The day we met." },
+    },
+  });
+  const order = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  const html = await (await request.get(`/g/${slug}`)).text();
+  const meta = (key: string) =>
+    new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1] ?? "";
+
+  // It says what it is, and what to do with it.
+  expect(meta("og:title")).toBe("Kisi ne tumhare liye website banayi hai");
+  expect(meta("og:description")).toMatch(/click karo/i);
+  expect(meta("og:site_name")).toContain("e");
+  expect(meta("og:image")).toContain("/og.png");
+
+  /* It gives nothing away. The card shows in the chat list where anyone can
+     read it, and the chat app fetches this page to build it — so a name in
+     here is a name on a stranger's lock screen and on Meta's servers. */
+  for (const tag of ["og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description"]) {
+    expect(meta(tag), `${tag} leaks a name`).not.toContain("Preeti");
+    expect(meta(tag), `${tag} leaks a name`).not.toContain("Sumit");
+  }
+
+  // The image has to be absolute: a chat app resolves it on its own servers.
+  const img = meta("og:image");
+  expect(img).toMatch(/^https?:\/\//);
+  const res = await request.get(img);
+  expect(res.status(), "the preview image does not load").toBe(200);
+  expect(res.headers()["content-type"]).toContain("image");
+
+  // Presentable when shared on purpose is not the same as listed in search.
+  expect(html).toContain('name="robots" content="noindex,nofollow"');
+});
+
+test("a festival greeting gets its own card, naming who sent it", async ({ request }) => {
+  /* The opposite call from the ordinary gift card, and deliberately so.
+     A Dussehra greeting is a broadcast — there is no recipient to protect —
+     and the sender's name is the point: a family group seeing "Happy
+     Dussehra, Ayush ki or se" knows who it came from before anybody taps. */
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "festival",
+      occasionId: "dussehra",
+      content: { from: "Ayush", wishes: "Shubhkamnayein." },
+    },
+  });
+  const order = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  const html = await (await request.get(`/g/${slug}`)).text();
+  const meta = (key: string) =>
+    new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1] ?? "";
+
+  expect(meta("og:title")).toBe("Happy Dussehra, Ayush ki or se");
+  expect(meta("twitter:title")).toBe("Happy Dussehra, Ayush ki or se");
+  expect(meta("og:description")).toMatch(/click karo/i);
+
+  // Its own picture, not the gift card.
+  const img = meta("og:image");
+  expect(img).toContain("/og-dussehra.png");
+  expect(img).toMatch(/^https?:\/\//);
+  const res = await request.get(img);
+  expect(res.status(), "the festival card image does not load").toBe(200);
+  expect(res.headers()["content-type"]).toContain("image");
+});
+
+test("an ordinary gift's card still names nobody", async ({ request }) => {
+  /* The festival exception must not have leaked into the designs that ARE
+     addressed to one person. Their card shows in a chat list, so a name on
+     it is a surprise given away on a lock screen. */
+  await signIn(request);
+  const d = await request.post("/api/drafts", {
+    data: {
+      relationshipId: "partner",
+      occasionId: "her",
+      content: { to: "Preeti", from: "Sumit", memories: "The day we met." },
+    },
+  });
+  const order = await (
+    await request.post("/api/orders", { data: { draftId: (await d.json()).id, useFree: true } })
+  ).json();
+  const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
+
+  const html = await (await request.get(`/g/${slug}`)).text();
+  const tags = html.match(/<meta (?:property|name)="(?:og|twitter):[^"]*" content="([^"]*)"/g) ?? [];
+  expect(tags.length).toBeGreaterThan(5);
+  for (const t of tags) {
+    expect(t, "a name reached the card").not.toContain("Preeti");
+    expect(t, "a name reached the card").not.toContain("Sumit");
+  }
+});

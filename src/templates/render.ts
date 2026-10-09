@@ -201,6 +201,11 @@ export async function renderGiftPage(args: {
   linkBase?: string;
   /** Where the footer mark links to. Defaults to this deployment's own address. */
   brandUrl?: string;
+  /**
+   * The link-preview card for this gift. Left out for the downloadable
+   * copy, which has no address to preview.
+   */
+  share?: SharePreview;
 }): Promise<RenderedPage> {
   const spec = templateSpec(args.templateKey);
   if (!spec) throw new Error(`Unknown template: ${args.templateKey}`);
@@ -221,7 +226,7 @@ export async function renderGiftPage(args: {
 
   html = html.replace(BRAND_PLACEHOLDER, escapeHtml(brandHome(args.brandUrl)));
 
-  html = html.replace(/<head>/i, `<head>\n<meta name="robots" content="noindex,nofollow">`);
+  html = html.replace(/<head>/i, `<head>\n<meta name="robots" content="noindex,nofollow">${sharePreview(args.share)}`);
 
   const giftBase = args.linkBase ?? `/g/${args.slug}/`;
   html = html.replace(PAGE_LINK, (_m, pre: string, file: string) => `${pre}"${giftBase}${file}"`);
@@ -255,6 +260,77 @@ function brandHome(override?: string): string {
  * content — a promise nobody can invoke if the only route to us is finding the
  * home page. Kept as small and far down as it can be while still existing.
  */
+/**
+ * What a chat app shows when somebody pastes the link, before anyone taps.
+ *
+ * Without this a gift arrives as a bare blue URL on a domain the recipient
+ * has never heard of, with twenty-two random characters after it — which is
+ * indistinguishable from a phishing link, and people are right not to tap
+ * those. This is the only chance to say otherwise, so it says the three
+ * things that actually separate a gift from a scam: nothing to install,
+ * nothing to sign into, nothing to pay.
+ *
+ * Deliberately says nothing about WHO it is for or WHAT is inside. The card
+ * shows in the chat list, where anyone glancing at the phone can read it,
+ * and the preview is built by the chat app fetching this page — so a name
+ * here would be a name handed to Meta and printed on a lock screen. The
+ * recipient already knows who sent it: it arrived in that person's chat.
+ *
+ * noindex stays. This makes the link presentable when it is deliberately
+ * shared; it does not put the gift in a search engine.
+ */
+const GIFT_TITLE = "Kisi ne tumhare liye website banayi hai";
+const GIFT_DESC = "Kholne ke liye click karo \u2014 e \u0916\u0941\u0936\u0940 par banayi gayi ek personal website.";
+const FESTIVAL_DESC = "Dekhne ke liye click karo \u2014 e \u0916\u0941\u0936\u0940 par banayi gayi.";
+
+export type SharePreview = {
+  /** The absolute address of this gift. */
+  url: string;
+  /**
+   * The headline on the card. Left out for an ordinary gift, which uses the
+   * fixed line above and so gives away nothing about who it is for.
+   *
+   * A festival greeting passes its own — "Happy Dussehra, Ayush ki or se" —
+   * because it is a broadcast with no recipient to protect, and the sender's
+   * name on the card is the point: it tells a family group who it came from
+   * before anybody taps.
+   */
+  title?: string;
+  /** Which card image to use, as a path. Defaults to the gift card. */
+  image?: string;
+};
+
+function sharePreview(share?: SharePreview): string {
+  if (!share) return "";
+  const title = share.title || GIFT_TITLE;
+  const desc = share.title ? FESTIVAL_DESC : GIFT_DESC;
+  /* Absolute, because a chat app resolves these on its own servers and a
+     relative path would simply not load. */
+  const img = new URL(share.image || "/og.png", share.url).toString();
+
+  const tags: [string, string][] = [
+    ["og:type", "website"],
+    ["og:site_name", "e \u0916\u0941\u0936\u0940"],
+    ["og:title", title],
+    ["og:description", desc],
+    ["og:url", share.url],
+    ["og:image", img],
+    ["og:image:width", "1200"],
+    ["og:image:height", "630"],
+    ["og:image:alt", "e \u0916\u0941\u0936\u0940"],
+  ];
+  const named: [string, string][] = [
+    ["twitter:card", "summary_large_image"],
+    ["twitter:title", title],
+    ["twitter:description", desc],
+    ["twitter:image", img],
+  ];
+  let out = "";
+  for (const [k, v] of tags) out += `\n<meta property="${k}" content="${escapeHtml(v)}">`;
+  for (const [k, v] of named) out += `\n<meta name="${k}" content="${escapeHtml(v)}">`;
+  return out;
+}
+
 function reportLink(href?: string): string {
   if (!href) return "";
   return (

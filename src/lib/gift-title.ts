@@ -40,7 +40,7 @@ export function giftTitle(
   /* "ki or se" reads as the forward it is, and tells the group who sent it
      before anyone taps. Dropped entirely when the sender left their name
      blank, rather than printing a dangling "— ki or se". */
-  return from ? `${headline} — ${from} ki or se` : headline;
+  return from ? `${headline}, ${from} ki or se` : headline;
 }
 
 function text(v: unknown): string {

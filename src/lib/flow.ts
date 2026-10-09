@@ -39,6 +39,13 @@ export type Occasion = {
    */
   shareTitle?: string;
   /**
+   * The link-preview card image for this occasion, as a path under public/.
+   * Only a design with its own `shareTitle` needs one — a festival greeting
+   * that should arrive looking like a festival rather than like a gift.
+   * Everything else gets the ordinary gift card.
+   */
+  shareImage?: string;
+  /**
    * What this gift costs, as a plan id from src/lib/plans.ts.
    *
    * The price belongs to the occasion rather than to a tier the customer
@@ -457,6 +464,7 @@ export const FLOW: Relationship[] = [
         label: "Dussehra greetings",
         sub: "Ek link, poore group ke liye",
         shareTitle: "Happy Dussehra",
+        shareImage: "/og-dussehra.png",
         templateKey: "festival_dussehra",
         /* The only design on a different free plan: twenty days rather than
            seven, because a greeting sent a fortnight early would otherwise

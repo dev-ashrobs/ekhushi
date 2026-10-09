@@ -2,10 +2,28 @@ import type { Metadata } from "next";
 import { env } from "@/lib/env";
 import "./globals.css";
 
+const TAGLINE = "Small personal websites you give to someone. Build it free, pay only when you publish.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: "e खुशी — banao, bhejo",
-  description: "Small personal websites you give to someone. Build it free, pay only when you publish.",
+  description: TAGLINE,
+  /* So a link to the site pasted into WhatsApp arrives as a card rather
+     than a bare blue URL. Gift pages carry their own, deliberately vaguer
+     set — see src/templates/render.ts. */
+  openGraph: {
+    type: "website",
+    siteName: "e खुशी",
+    title: "e खुशी — banao, bhejo",
+    description: TAGLINE,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "e खुशी" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "e खुशी — banao, bhejo",
+    description: TAGLINE,
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -324,7 +324,7 @@ test("the link goes out as the greeting and the sender, never 'For someone'", as
      on this design produced the literal words "For someone". */
   const html = await (await request.get(`/g/${order.slug}`)).text();
   const title = /<title>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "";
-  expect(title).toBe("Happy Dussehra — Ayush ki or se");
+  expect(title).toBe("Happy Dussehra, Ayush ki or se");
   expect(title).not.toContain("someone");
 });
 
@@ -357,7 +357,7 @@ test("the account page names it by the greeting, and still offers the year", asy
   expect(res.status()).toBe(201);
 
   await page.goto("/account");
-  await expect(page.getByText("Happy Dussehra — Ayush ki or se")).toBeVisible();
+  await expect(page.getByText("Happy Dussehra, Ayush ki or se")).toBeVisible();
   await expect(page.getByText("For someone")).toHaveCount(0);
 
   /* The upgrade button decided whether a gift still had content by looking
