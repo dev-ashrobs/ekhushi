@@ -279,7 +279,7 @@ function brandHome(override?: string): string {
  * noindex stays. This makes the link presentable when it is deliberately
  * shared; it does not put the gift in a search engine.
  */
-const GIFT_TITLE = "Kisi ne tumhare liye website banayi hai";
+const GIFT_TITLE = "Kisi ne aapke liye website banayi hai";
 const GIFT_DESC = "Kholne ke liye click karo \u2014 e \u0916\u0941\u0936\u0940 par banayi gayi ek personal website.";
 const FESTIVAL_DESC = "Dekhne ke liye click karo \u2014 e \u0916\u0941\u0936\u0940 par banayi gayi.";
 

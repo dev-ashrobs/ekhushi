@@ -57,6 +57,13 @@
       "when": 1790515828998,
       "tag": "0007_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791793993227,
+      "tag": "0008_gift_notes",
+      "breakpoints": true
     }
   ]
 }

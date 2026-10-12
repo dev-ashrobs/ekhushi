@@ -257,3 +257,39 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_subject_idx").on(t.subject, t.at), index("audit_action_idx").on(t.action, t.at)],
 );
+
+/**
+ * A note written back by the person who received a gift.
+ *
+ * The one place in this product where content flows the other way. A gift
+ * link is public to anybody holding it, so this is a box on a public page
+ * that writes to the database — treated accordingly: capped in length,
+ * rate limited per gift and per address in the route, stored as plain text
+ * and never rendered as HTML, and deletable by the gift's owner.
+ *
+ * No author identity. The recipient is not asked to sign in and never will
+ * be — the whole point is that a gift needs nothing of them. `name` is
+ * optional and self-declared, worth exactly what a typed name is worth.
+ */
+export const giftNotes = pgTable(
+  "gift_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    giftId: uuid("gift_id")
+      .notNull()
+      .references(() => gifts.id),
+    /** What they typed. Plain text, capped by the route. */
+    body: text("body").notNull(),
+    /** Optional, self-declared, unverified. */
+    name: text("name"),
+    /** Truncated, for rate limiting and abuse reports. Never shown. */
+    ip: text("ip"),
+    /** Set when the owner removes it; the row is kept for an abuse trail. */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // the account page reads newest-first for one gift
+    index("gift_notes_gift_idx").on(t.giftId, t.createdAt),
+  ],
+);

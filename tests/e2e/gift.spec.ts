@@ -259,7 +259,7 @@ test("a pasted gift link arrives as a card that says it is safe to open", async 
     new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1] ?? "";
 
   // It says what it is, and what to do with it.
-  expect(meta("og:title")).toBe("Kisi ne tumhare liye website banayi hai");
+  expect(meta("og:title")).toBe("Kisi ne aapke liye website banayi hai");
   expect(meta("og:description")).toMatch(/click karo/i);
   expect(meta("og:site_name")).toContain("e");
   expect(meta("og:image")).toContain("/og.png");

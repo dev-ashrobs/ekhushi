@@ -9,6 +9,8 @@
     { key: "cover",  word: "The cover" },
     { key: "powers", word: "His powers" },
     { key: "card",   word: "Hero card" },
+    { key: "cake",   word: "The cake" },
+    { key: "thanks", word: "Thank you" },
     { key: "real",   word: "Last page" }
   ];
 
@@ -16,6 +18,7 @@
 
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var seen = { cover: true };
+  var current = "cover";
 
   function fill(s, extra) {
     s = String(s || "")
@@ -252,27 +255,173 @@
   });
 
   /* ---------- Routing ---------- */
-  function show(key) {
+  /**
+   * Marks a section as the one being looked at, and scrolls to it.
+   *
+   * It used to hide the other three. Everything is on one page now, so this
+   * only moves the view and keeps the issue bar in step — `.on` still marks
+   * the current section, because the bar and the voice both read it.
+   */
+  /* ---------------- the cake ----------------
+     Cut once. The knife comes down, the halves part, the candles go out and
+     a slice lands on the plate. Tap rather than drag: a drag on a phone is
+     a scroll, and this page is now a long one. */
+  function buildCake() {
+    var btn = document.getElementById("cakeBtn");
+    var art = document.getElementById("cakeArt");
+    var done = document.getElementById("cakeDone");
+    if (!btn || !art) return;
+
+    put("cakeTitle", CONFIG.cake.title);
+    put("cakeIntro", CONFIG.cake.intro);
+    btn.textContent = fill(CONFIG.cake.button);
+
+    var cut = false;
+    btn.addEventListener("click", function () {
+      if (cut) return;
+      cut = true;
+      art.classList.add("cut");
+      btn.disabled = true;
+      btn.textContent = fill(CONFIG.cake.buttonDone);
+      if (done) {
+        done.textContent = fill(CONFIG.cake.after);
+        done.hidden = false;
+      }
+      /* The same confetti the cheer button throws, from the cake. Skipped
+         when the reader has asked for less motion. */
+      if (!REDUCED) stars(art, 26, true);
+      /* Named so voice.js can narrate it — see `voice.watch` in config.js.
+         It watches for the class, which is why this sets one. */
+    });
+  }
+
+  /* ---------------- a thank-you back ----------------
+     The only part of a gift that sends anything anywhere. It posts to
+     /api/gift/<slug>/note; the slug is in the path this page is served
+     under, so nothing has to be baked into the template. */
+  function buildThanks() {
+    var form = document.getElementById("thanksForm");
+    if (!form) return;
+    var t = CONFIG.thanks || {};
+    put("thanksTitle", t.title);
+    put("thanksIntro", t.intro);
+    put("thanksBodyLabel", t.bodyLabel);
+    put("thanksNameLabel", t.nameLabel);
+    var btn = document.getElementById("thanksBtn");
+    var body = document.getElementById("thanksBody");
+    var name = document.getElementById("thanksName");
+    var msg = document.getElementById("thanksMsg");
+    if (btn) btn.textContent = fill(t.button);
+    if (body) body.placeholder = fill(t.placeholder || "");
+
+    /* The gift's own address. "/g/<slug>" when it is served, and nothing
+       when this file is opened straight off a disk — in which case the box
+       says so rather than posting into the void. */
+    var m = /^\/g\/([^/]+)/.exec(location.pathname);
+    var slug = m ? m[1] : "";
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!body || !body.value.trim()) return;
+      if (!slug) {
+        if (msg) msg.textContent = fill(t.offline || "");
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = fill(t.sending || ""); }
+      if (msg) msg.textContent = "";
+
+      fetch("/api/gift/" + encodeURIComponent(slug) + "/note", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ body: body.value, name: name ? name.value : "" }),
+      })
+        .then(function (res) {
+          return res.json().then(function (j) { return { ok: res.ok, j: j }; });
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error((r.j && r.j.error && r.j.error.message) || "");
+          form.innerHTML = "";
+          var p = document.createElement("p");
+          p.className = "thanksdone";
+          p.textContent = fill(t.sent);
+          form.appendChild(p);
+          if (!REDUCED) stars(form, 18, true);
+        })
+        .catch(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = fill(t.button); }
+          /* The server's own words where it gave some — a rate limit says
+             how long to wait, and "try again" would be a worse answer. */
+          if (msg) msg.textContent = (err && err.message) || fill(t.failed || "");
+        });
+    });
+  }
+
+  function show(key, scroll) {
     if (!SCENES.some(function (s) { return s.key === key; })) key = "cover";
 
     Array.prototype.forEach.call(document.querySelectorAll(".scene"), function (s) {
       s.classList.remove("on");
     });
-    document.getElementById("scene-" + key).classList.add("on");
-
-    if (key === "card" && !statsBuilt) { statsBuilt = true; buildStats(); }
+    var el = document.getElementById("scene-" + key);
+    if (el) el.classList.add("on");
 
     seen[key] = true;
     paintBar(key);
-    window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
+    if (scroll && el) {
+      el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+    }
   }
 
-  function route() { show((location.hash || "#cover").slice(1)); }
+  function route() { show((location.hash || "#cover").slice(1), true); }
+
+  /**
+   * Keeps the bar, and the voice, following what is actually on screen.
+   *
+   * `replaceState` rather than setting location.hash: assigning to the hash
+   * scrolls the page, which fights the scroll that triggered this. The
+   * hashchange is then dispatched by hand because replaceState does not
+   * fire one, and voice.js listens for it to know which part to read.
+   */
+  function watchScroll() {
+    if (!window.IntersectionObserver) return;
+    var io = new window.IntersectionObserver(
+      function (entries) {
+        var best = null;
+        entries.forEach(function (e) {
+          if (e.isIntersecting && (!best || e.intersectionRatio > best.intersectionRatio)) best = e;
+        });
+        if (!best) return;
+        var key = best.target.id.slice(6);
+        if (key === current) return;
+        current = key;
+        show(key, false);
+        if (location.hash.slice(1) !== key) {
+          try {
+            history.replaceState(null, "", "#" + key);
+            window.dispatchEvent(new HashChangeEvent("hashchange"));
+          } catch (e) {
+            /* older browsers: the bar still moves, the voice just waits for
+               a tap on the issue bar instead of following the scroll */
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.01, 0.5] },
+    );
+    Array.prototype.forEach.call(document.querySelectorAll(".scene[id^='scene-']"), function (s) {
+      io.observe(s);
+    });
+  }
 
   buildBar();
   buildBunting(22);
+  /* Built on load now. It used to be built the first time somebody stepped
+     onto the hero card, and on one page that step never happens. */
+  if (!statsBuilt) { statsBuilt = true; buildStats(); }
+  buildCake();
+  buildThanks();
   window.addEventListener("hashchange", route);
   route();
+  watchScroll();
 })();
 
 /* ---- optional cover photograph (added by e खुशी) ----------------------

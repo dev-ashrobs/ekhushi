@@ -96,4 +96,14 @@ export const LIMITS = {
   // One photo per gift, and a person changing their mind a few times. Tighter
   // than the others because this is the only endpoint that stores megabytes.
   photoUpload: { limit: envLimit("RL_PHOTO_UPLOAD", 12), windowSec: 3600 },
+  /**
+   * Thank-you notes, per address. The gift page is public to anyone holding
+   * the link and this is the one box on it that writes to the database, so
+   * it gets its own bucket. Generous enough for a family passing a phone
+   * round, tight enough that one person cannot bury somebody.
+   *
+   * There is a second, per-gift cap in the route itself: this one stops a
+   * single sender, that one stops a link in a group chat.
+   */
+  giftNote: { limit: envLimit("RL_GIFT_NOTE", 8), windowSec: 3600 },
 } as const;

@@ -1,0 +1,16 @@
+e khushi — files changed since the copy now on GitHub
+Generated 12 Oct 2026
+
+82 files. Drag the whole set into GitHub's 'Add file -> Upload files'
+with the folder structure intact; every path here is relative to the
+repository root, so folders are matched and files replaced in place.
+
+New files in this set:
+  drizzle/0008_gift_notes.sql
+  drizzle/meta/0008_snapshot.json
+  public/og-dussehra.png
+  public/og.png
+  src/app/account/notes.tsx
+  src/app/api/gift/[slug]/note/route.ts
+  src/lib/discount.ts
+  tests/e2e/dad-note.spec.ts

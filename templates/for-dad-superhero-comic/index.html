@@ -68,7 +68,6 @@
   <p class="tally" id="powTally" aria-live="polite"></p>
 
   <div class="actions">
-    <a class="btn btn-plain" href="#cover">← Back</a>
     <a class="btn btn-primary" href="#card" id="powCta"></a>
   </div>
 </section>
@@ -85,8 +84,66 @@
   </div>
 
   <div class="actions">
-    <a class="btn btn-plain" href="#powers">← Back</a>
-    <a class="btn btn-primary" href="#real" id="cardCta"></a>
+    <a class="btn btn-primary" href="#cake" id="cardCta"></a>
+  </div>
+</section>
+
+
+<!-- ============ SECTION — the cake ============ -->
+<section class="scene center" id="scene-cake">
+  <div class="panel tilt-r">
+    <h2 id="cakeTitle"></h2>
+    <p class="splash" id="cakeIntro"></p>
+
+    <!-- Drawn rather than photographed, like everything else here. The two
+         halves are one shape until it is cut, then they part. -->
+    <div class="cakewrap">
+      <svg class="cake" id="cakeArt" viewBox="0 0 260 210" role="img" aria-labelledby="cakeAlt">
+        <title id="cakeAlt">A birthday cake, waiting to be cut</title>
+        <g class="cake-half cake-l">
+          <rect x="34" y="104" width="96" height="66" rx="7" fill="#F6D9B0" stroke="#16213E" stroke-width="5"/>
+          <path d="M34 122h96v16H34z" fill="#C4241C" stroke="#16213E" stroke-width="4"/>
+          <path d="M30 104h100c0-16-12-24-50-24s-50 8-50 24z" fill="#FFF3E2" stroke="#16213E" stroke-width="5"/>
+          <rect x="74" y="56" width="9" height="26" rx="3" fill="#2E6FB7" stroke="#16213E" stroke-width="4"/>
+          <path class="flame" d="M78.5 40c7 8 7 13 0 16-7-3-7-8 0-16z" fill="#F2B01E" stroke="#16213E" stroke-width="3"/>
+        </g>
+        <g class="cake-half cake-r">
+          <rect x="130" y="104" width="96" height="66" rx="7" fill="#F6D9B0" stroke="#16213E" stroke-width="5"/>
+          <path d="M130 122h96v16h-96z" fill="#C4241C" stroke="#16213E" stroke-width="4"/>
+          <path d="M130 104h100c0-16-12-24-50-24s-50 8-50 24z" fill="#FFF3E2" stroke="#16213E" stroke-width="5"/>
+          <rect x="177" y="56" width="9" height="26" rx="3" fill="#2E6FB7" stroke="#16213E" stroke-width="4"/>
+          <path class="flame" d="M181.5 40c7 8 7 13 0 16-7-3-7-8 0-16z" fill="#F2B01E" stroke="#16213E" stroke-width="3"/>
+        </g>
+        <!-- the knife, resting across the top until it is used -->
+        <g class="knife" id="knifeArt">
+          <rect x="124" y="8" width="12" height="104" rx="4" fill="#DCE3EC" stroke="#16213E" stroke-width="4"/>
+          <rect x="120" y="108" width="20" height="30" rx="5" fill="#16213E"/>
+        </g>
+      </svg>
+      <p class="cake-plate" id="cakePlate" aria-hidden="true"></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="cakeBtn"></button>
+    </div>
+    <p class="cheer-count" id="cakeDone" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<!-- ============ SECTION — a thank-you back ============ -->
+<section class="scene center" id="scene-thanks">
+  <div class="quiet tilt-l">
+    <h2 id="thanksTitle"></h2>
+    <p id="thanksIntro"></p>
+
+    <form class="thanksform" id="thanksForm" novalidate>
+      <label class="thankslabel" for="thanksBody" id="thanksBodyLabel"></label>
+      <textarea id="thanksBody" rows="4" maxlength="1200" required></textarea>
+      <label class="thankslabel" for="thanksName" id="thanksNameLabel"></label>
+      <input id="thanksName" type="text" maxlength="60" autocomplete="name">
+      <button class="btn btn-blue" type="submit" id="thanksBtn"></button>
+      <p class="thanksnote" id="thanksMsg" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>
 
@@ -106,9 +163,6 @@
   </div>
   <p class="cheer-count" id="cheerCount" aria-live="polite"></p>
 
-  <div class="actions">
-    <a class="btn btn-plain" href="#card">← Back</a>
-  </div>
 </section>
 
 <script src="config.js"></script>

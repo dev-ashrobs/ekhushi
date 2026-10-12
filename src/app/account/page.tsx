@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { currentUser } from "@/lib/auth";
 import { googleConfigured } from "@/lib/google";
 import { formatInr } from "@/lib/money";
 import SignOut from "./signout";
 import ExtendButton from "./extend";
+import Notes, { type AccountNote } from "./notes";
 import { pricingFor } from "@/lib/flow";
 import { giftTitle } from "@/lib/gift-title";
 import { getPlan, isFreePlanId } from "@/lib/plans";
@@ -17,6 +18,22 @@ export const metadata = { title: "Your account — e खुशी" };
 function when(d: Date | null): string {
   if (!d) return "";
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/**
+ * A thank-you wants the hour as well as the day — "yesterday evening" is part
+ * of what it says. Formatted here, on the server, and passed down as a string:
+ * the same call in the browser uses the reader's own locale and timezone, and
+ * the two disagreeing is a hydration error on the finished page.
+ */
+function whenExact(d: Date): string {
+  return d.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
 }
 
 /**
@@ -67,6 +84,7 @@ export default async function AccountPage() {
      is fine with three rows becomes slow with thirty. */
   const joined = await db
     .select({
+      id: schema.gifts.id,
       slug: schema.gifts.slug,
       status: schema.gifts.status,
       content: schema.gifts.content,
@@ -98,6 +116,39 @@ export default async function AccountPage() {
 
   const live = rows.filter((r) => r.status === "live");
 
+  /* Every note left on any of their gifts, in one query rather than one per
+     row. Hidden ones are left out here, so removing a note on this page and
+     reloading it agree. */
+  const notesByGift = new Map<string, AccountNote[]>();
+  if (rows.length > 0) {
+    const noteRows = await db
+      .select({
+        id: schema.giftNotes.id,
+        giftId: schema.giftNotes.giftId,
+        body: schema.giftNotes.body,
+        name: schema.giftNotes.name,
+        createdAt: schema.giftNotes.createdAt,
+      })
+      .from(schema.giftNotes)
+      .where(
+        and(
+          inArray(
+            schema.giftNotes.giftId,
+            rows.map((r) => r.id),
+          ),
+          isNull(schema.giftNotes.hiddenAt),
+        ),
+      )
+      .orderBy(desc(schema.giftNotes.createdAt));
+
+    for (const n of noteRows) {
+      const list = notesByGift.get(n.giftId) ?? [];
+      list.push({ id: n.id, body: n.body, name: n.name, at: whenExact(n.createdAt) });
+      notesByGift.set(n.giftId, list);
+    }
+  }
+  const noteCount = [...notesByGift.values()].reduce((a, l) => a + l.length, 0);
+
   return (
     <main className="sheetpage">
       <Link className="legal-link" href="/" style={{ paddingLeft: 0 }}>
@@ -118,7 +169,10 @@ export default async function AccountPage() {
       <p style={{ color: "var(--muted)", marginBottom: "var(--s5)" }}>
         {rows.length === 0
           ? "Nothing published yet."
-          : `${rows.length} ${rows.length === 1 ? "gift" : "gifts"}, ${live.length} still live.`}
+          : `${rows.length} ${rows.length === 1 ? "gift" : "gifts"}, ${live.length} still live.` +
+            (noteCount > 0
+              ? ` ${noteCount} ${noteCount === 1 ? "message" : "messages"} back from the people who opened them.`
+              : "")}
       </p>
 
       {rows.length === 0 ? (
@@ -203,6 +257,7 @@ export default async function AccountPage() {
                   />
                 </span>
               ) : null}
+              <Notes slug={r.slug} notes={notesByGift.get(r.id) ?? []} />
             </div>
           );
         })

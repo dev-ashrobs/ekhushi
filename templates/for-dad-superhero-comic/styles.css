@@ -113,8 +113,19 @@
   .bunting span:nth-child(3n+3) { background: var(--blue); }
 
   /* ---------------- Scenes ---------------- */
-  .scene { display: none; max-width: var(--col); margin: 0 auto; }
-  .scene.on { display: block; }
+  /* One page, not four.
+     This design used to show one .scene at a time and step between them
+     with Next buttons. Everything is on the page together now and the
+     issue bar at the top scrolls you about instead. `.on` is still set by
+     script.js — it marks which section you are looking at, for the bar and
+     for the voice — it just no longer decides what is visible. */
+  .scene {
+    display: block;
+    max-width: var(--col);
+    margin: 0 auto;
+    scroll-margin-top: calc(var(--bar-h, 56px) + 14px);
+    padding-bottom: var(--s7, 48px);
+  }
 
   #scene-cover.on {
     display: flex;
@@ -615,3 +626,53 @@ body.ek-has-voice { padding-bottom: 104px; }
   border-radius: 50%;
 }
 .ek-voice-icon { font-size: 18px; }
+
+/* ============================================
+   The cake, and the thank-you box
+   Both added when this design became one page.
+   ============================================ */
+.cakewrap { position: relative; margin: var(--s5) auto var(--s4); max-width: 340px; }
+.cake { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* The halves are one cake until the knife comes down, then they part. */
+.cake-half { transition: transform .75s cubic-bezier(.22,.9,.3,1); }
+.cake.cut .cake-l { transform: translate(-16px, 6px) rotate(-5deg); }
+.cake.cut .cake-r { transform: translate(16px, 6px) rotate(5deg); }
+
+/* The knife rests above the cake, drops through it, and is gone. */
+.knife { transform: translateY(-48px); transition: transform .45s ease-in, opacity .3s ease .5s; }
+.cake.cut .knife { transform: translateY(26px); opacity: 0; }
+
+/* Candles out on the cut: the cake has been served, nobody is wishing now. */
+.flame { transition: opacity .3s ease .35s, transform .3s ease .35s; transform-origin: 50% 100%; }
+.cake.cut .flame { opacity: 0; transform: scaleY(.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cake-half, .knife, .flame { transition: none; }
+}
+
+.thanksform { display: grid; gap: 8px; margin-top: var(--s4); text-align: left; }
+.thankslabel { font: 700 .86rem/1.3 'Baloo 2', system-ui, sans-serif; color: var(--ink); }
+.thanksform textarea,
+.thanksform input {
+  width: 100%;
+  font: 400 1rem/1.5 'Baloo 2', system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  /* 16px or more, or iOS zooms the whole page in on focus and the reader
+     is left scrolled sideways on a page that was fine a second ago. */
+  font-size: 16px;
+}
+.thanksform textarea { resize: vertical; min-height: 96px; }
+.thanksform textarea:focus-visible,
+.thanksform input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.thanksform .btn { justify-self: start; margin-top: 4px; }
+.thanksnote { margin: 4px 0 0; font-size: .9rem; color: var(--red, #C4241C); min-height: 1.2em; }
+.thanksdone {
+  margin: 0; font: 700 1.05rem/1.5 'Baloo 2', system-ui, sans-serif;
+  color: var(--ink); text-align: center;
+}

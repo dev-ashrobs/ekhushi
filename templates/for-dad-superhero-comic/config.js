@@ -14,6 +14,35 @@ window.DAD_CONFIG = {
     coverPhoto: "",
 
     // ----------------------------------------------------------------
+    // THE CAKE. Cut once, and it stays cut.
+    // ----------------------------------------------------------------
+    cake: {
+      title: "Cake kaatiye",
+      intro: "Har hero ko ek cake milta hai. Yeh aapka hai.",
+      button: "🔪 Cake kaato",
+      buttonDone: "Cut! 🎉",
+      after: "Pehla piece aapka, {dad}. Baaki sabke liye bhi bacha hai."
+    },
+
+    // ----------------------------------------------------------------
+    // THE THANK-YOU BOX.
+    // Written by the person who RECEIVED the gift, and read by the person
+    // who sent it, on their account page. Nothing is emailed anywhere.
+    // ----------------------------------------------------------------
+    thanks: {
+      title: "Kuch kehna hai?",
+      intro: "{child} ne yeh banaya hai. Jo mann mein hai yahan likh dijiye — seedha unhe pahunch jayega.",
+      bodyLabel: "Aapka message",
+      placeholder: "Bas do line bhi chalega.",
+      nameLabel: "Aapka naam (optional)",
+      button: "Bhej do",
+      sending: "Bhej rahe hain…",
+      sent: "Pahunch gaya. 💛 {child} ko dikh jayega.",
+      failed: "Abhi nahi ja paya. Thodi der baad try kijiye.",
+      offline: "Yeh sirf live gift par kaam karta hai."
+    },
+
+    // ----------------------------------------------------------------
     // SPOKEN GUIDANCE (optional)
     //   Only used when a gift is bought with voice turned on. The person
     //   who opens the gift taps a button; nothing is ever said by itself.
@@ -25,12 +54,19 @@ window.DAD_CONFIG = {
     //   Keep every line short. Chrome cuts off a long one mid-sentence.
     // ----------------------------------------------------------------
     voice: {
+      /* The cut is the one moment here beyond arriving somewhere. The class
+         is set by script.js when the cake is cut; voice.js watches for it. */
+      watch: [{ id: "cakeArt", cls: "cut", say: "cakecut" }],
+
       en: {
         enable: "Listen to this page",
         stop: "Mute the voice",
         cover: "Happy birthday, Super {dad}. Tap the button to see your powers.",
         powers: "Your superpowers. Tap each one to find out what it does.",
         card: "The official hero card. These stats were checked.",
+        cake: "Now the cake. Tap the button to cut it.",
+        cakecut: "Cut. First piece is yours, {dad}.",
+        thanks: "There is a box here if you want to write back. Whatever you type goes straight to {child}.",
         real: "And the last page, which is the real reason for all this."
       },
       hi: {
@@ -39,6 +75,9 @@ window.DAD_CONFIG = {
         cover: "जन्मदिन मुबारक हो, सुपर {dad}। अपनी शक्तियाँ देखने के लिए बटन दबाइए।",
         powers: "आपकी सुपर शक्तियाँ। हर एक को छूकर देखिए वो क्या करती है।",
         card: "आधिकारिक हीरो कार्ड। ये आँकड़े जाँचे हुए हैं।",
+        cake: "अब केक। काटने के लिए बटन दबाइए।",
+        cakecut: "कट गया। पहला टुकड़ा आपका, {dad}।",
+        thanks: "यहाँ एक डिब्बा है — कुछ कहना हो तो लिख दीजिए। जो लिखेंगे वो सीधा {child} तक पहुँचेगा।",
         real: "और आख़िरी पन्ना, जो इस सब की असली वजह है।"
       },
       hinglish: {
@@ -47,6 +86,9 @@ window.DAD_CONFIG = {
         cover: "Janamdin mubarak ho, Super {dad}. Apni shaktiyan dekhne ke liye button dabaiye.",
         powers: "Aapki super shaktiyan. Har ek ko chookar dekhiye wo kya karti hai.",
         card: "Adhikarik hero card. Ye aankde jaanche hue hain.",
+        cake: "Ab cake. Kaatne ke liye button dabaiye.",
+        cakecut: "Cut ho gaya. Pehla piece aapka, {dad}.",
+        thanks: "Yahan ek dibba hai — kuch kehna ho to likh dijiye. Jo likhenge woh seedha {child} tak pahunchega.",
         real: "Aur aakhiri panna, jo is sab ki asli wajah hai."
       }
     },
