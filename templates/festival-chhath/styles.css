@@ -1,0 +1,344 @@
+:root {
+    /* ---- Dawn on a river: the sky at the top of the page, near-white at
+       the bottom where the words are. Every colour below measured against
+       --cream, which is what text actually sits on. ---- */
+    --cream:      #FFF6E6;
+    --cream-deep: #FFE9C6;
+    --ink:        #40180A;   /* 14.8:1 */
+    --ink-soft:   #7A4418;   /*  7.8:1 */
+    --sun:        #BF2E0B;   /*  5.4:1 — the accent, and the button ground */
+    --saffron:    #E8721A;   /*  decoration only */
+    --river:      #1F6F7A;   /*  5.4:1 — the water, and the second accent */
+    --gold:       #8A5A10;   /*  5.5:1 */
+    --leaf:       #4F7A3A;
+    --edge:       #F0D6AE;
+    --card:       #FFFDF7;
+
+    --s1: 4px;  --s2: 8px;   --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px;  --s7: 48px; --s8: 64px;
+
+    --trail-h: 56px;
+    --col: 620px;
+    --r: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--cream); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Mukta', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    padding: calc(var(--trail-h) + var(--s6)) var(--s4) var(--s8);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The sky. Sunrise at the top of the page and gone by the time the text
+     starts, so nothing is ever read against the strong colour. */
+  .dawn {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg,
+      rgba(191, 46, 11, .22) 0%,
+      rgba(232, 114, 26, .16) 22%,
+      rgba(255, 213, 138, .14) 44%,
+      rgba(255, 246, 230, 0) 68%);
+  }
+
+  /* ---------------- the trail ---------------- */
+  .trail {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--trail-h);
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(4px, 2.2vw, 20px); padding: 0 var(--s3);
+    background: rgba(255, 246, 230, 0.93);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--edge);
+    z-index: 100;
+  }
+  .step {
+    display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; color: var(--ink-soft);
+    font-size: 0.74rem; font-weight: 700; letter-spacing: .02em;
+  }
+  .step:hover { color: var(--ink); }
+  .step-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--edge); display: block;
+    transition: background .25s ease, box-shadow .25s ease;
+  }
+  .step.done .step-dot { background: var(--river); }
+  .step.here { color: var(--sun); }
+  .step.here .step-dot { background: var(--sun); box-shadow: 0 0 0 4px rgba(191, 46, 11, .18); }
+  .step-word { display: none; }
+  /* Six steps, not three. The words only fit on a wide screen, and even
+     there they are the short form — "Din 1", not "Nahay Khay". */
+  @media (min-width: 720px) { .step-word { display: inline; } }
+
+  /* ---------------- scenes ---------------- */
+  .scene { display: none; position: relative; z-index: 1; max-width: var(--col); margin: 0 auto; }
+  .scene.on { display: block; animation: rise .5s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .center { text-align: center; }
+  .center p { margin-left: auto; margin-right: auto; }
+
+  .kicker {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold); margin: 0 0 var(--s3);
+  }
+  h1, h2 {
+    font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
+    line-height: 1.15; margin: 0 0 var(--s3); color: var(--sun);
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2.1rem, 9vw, 3.1rem); }
+  h2 { font-size: clamp(1.7rem, 6.5vw, 2.3rem); }
+  .lede, .sub { font-size: 1.05rem; color: var(--ink-soft); max-width: 36ch; margin: 0 0 var(--s4); }
+  .signed { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin: var(--s5) 0 0; }
+
+  /* ---------------- the voice control, first on the page ----------------
+     It sits above the greeting rather than under the button, because the
+     page starts talking the moment it opens and the control that stops it
+     has to be the first thing in reach. Centred, with room under it so it
+     does not crowd the kicker. */
+  .voice-first { margin: 0 0 var(--s5); }
+
+  /* ---------------- the opening picture ---------------- */
+  .hero-img {
+    display: block; width: 100%; max-width: 420px; height: auto;
+    margin: 0 auto var(--s4); border-radius: var(--r);
+    border: 1px solid var(--edge); box-shadow: 0 10px 28px rgba(64, 24, 10, .14);
+  }
+  .art {
+    display: block; width: 100%; max-width: 420px; height: auto;
+    margin: 0 auto var(--s5); border-radius: var(--r);
+    border: 1px solid var(--edge); box-shadow: 0 8px 22px rgba(64, 24, 10, .12);
+  }
+  /* `.art` carries display:block above, which OUTRANKS the plain `hidden`
+     attribute — without this rule the fallback drawing shows underneath the
+     photograph instead of standing in for it. This is the fourth design in
+     this catalogue to need the line; it is not optional. */
+  .art[hidden] { display: none; }
+
+  /* ---------------- the clock ----------------
+     Four dates, not one. It counts to whichever ritual has not happened
+     yet and names it, so a page opened on the second morning says what the
+     second morning is for. */
+  .clock {
+    background: var(--card); border: 1px solid var(--edge); border-radius: var(--r);
+    padding: var(--s5) var(--s4) var(--s4); margin: var(--s5) auto var(--s3);
+    max-width: 30rem; box-shadow: 0 6px 18px rgba(64, 24, 10, .07);
+  }
+  .clock-for {
+    font-size: 0.82rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--gold); margin: 0 0 var(--s3);
+  }
+  .clock-for.today { color: var(--sun); }
+  .count { display: flex; justify-content: center; gap: var(--s2); flex-wrap: wrap; }
+  .count-unit {
+    background: var(--cream); border: 1px solid var(--edge); border-radius: 14px;
+    padding: var(--s3) var(--s2); min-width: 66px;
+  }
+  .count-unit b {
+    display: block; font-family: 'Mukta', system-ui, sans-serif;
+    font-size: 1.7rem; font-weight: 800; line-height: 1.1; color: var(--sun);
+    font-variant-numeric: tabular-nums;
+  }
+  .count-unit span {
+    display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-soft); margin-top: 2px;
+  }
+  .count[hidden] { display: none; }
+  .count-done {
+    font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700;
+    font-size: 1.35rem; color: var(--sun); margin: var(--s2) 0;
+  }
+  .count-done[hidden] { display: none; }
+
+  /* the four days, under the clock */
+  .rail {
+    list-style: none; display: flex; flex-wrap: wrap; justify-content: center;
+    gap: var(--s1) var(--s2); margin: var(--s4) 0 0; padding: 0;
+  }
+  .rail li {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .04em;
+    color: var(--ink-soft); background: var(--cream);
+    border: 1px solid var(--edge); border-radius: 999px; padding: 3px 10px;
+  }
+  .rail li.done { color: var(--river); border-color: var(--river); opacity: .75; }
+  .rail li.now { color: #FFF6E6; background: var(--sun); border-color: var(--sun); }
+
+  /* ---------------- the wishes ---------------- */
+  .wishes { display: grid; gap: var(--s3); margin: var(--s6) 0 var(--s5); }
+  .wish {
+    background: var(--card); border: 1px solid var(--edge); border-left: 4px solid var(--saffron);
+    border-radius: 0 var(--r) var(--r) 0; padding: var(--s4) var(--s5);
+    font-size: 1.04rem; line-height: 1.6; text-align: left;
+  }
+  .from-label {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold); margin: var(--s6) 0 var(--s1);
+  }
+  .from-name {
+    font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700;
+    font-size: 1.5rem; color: var(--sun); margin: 0;
+  }
+
+  /* ---------------- a ritual day ---------------- */
+  .day-n {
+    font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 700;
+    font-size: 0.95rem; color: var(--river); margin: 0 0 var(--s1);
+    letter-spacing: .04em;
+  }
+  .day-date {
+    font-size: 0.84rem; color: var(--ink-soft); margin: 0 0 var(--s5);
+  }
+  .day-sub {
+    font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 600;
+    font-size: 1.08rem; color: var(--gold); margin: 0 0 var(--s4);
+  }
+  .daytext {
+    background: var(--card); border: 1px solid var(--edge); border-radius: var(--r);
+    padding: var(--s6) var(--s5); margin: 0 auto; max-width: 34rem; text-align: left;
+  }
+  .daytext p { margin: 0 0 var(--s4); font-size: 1.02rem; line-height: 1.75; }
+  .daytext p:last-child { margin-bottom: 0; }
+  .daytext .day-sub { text-align: center; }
+
+  .chips {
+    list-style: none; display: flex; flex-wrap: wrap; justify-content: center;
+    gap: var(--s2); margin: var(--s4) 0 0; padding: 0;
+  }
+  .chips li {
+    font-size: 0.8rem; font-weight: 600; color: var(--ink-soft);
+    background: var(--cream-deep); border-radius: 999px; padding: 5px 13px;
+  }
+
+  .closer {
+    font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 600;
+    font-size: 1.1rem; color: var(--sun); margin: var(--s6) auto var(--s2);
+    max-width: 30ch;
+  }
+  .timenote { font-size: 0.78rem; color: var(--ink-soft); margin: 0 auto; max-width: 34ch; }
+
+  /* ---------------- buttons ---------------- */
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s6); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 12px 26px; border-radius: 999px;
+    font: 700 16px/1.2 'Mukta', system-ui, sans-serif;
+    text-decoration: none; cursor: pointer; border: 1.5px solid transparent;
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .btn-sun { background: var(--sun); color: #FFF6E6; box-shadow: 0 8px 22px rgba(191, 46, 11, .28); }
+  .btn-sun:hover { transform: translateY(-1px); box-shadow: 0 11px 26px rgba(191, 46, 11, .36); }
+  .btn-quiet { background: transparent; color: var(--ink-soft); border-color: var(--edge); }
+  .btn-quiet:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene.on { animation: none; }
+    .btn, .step-dot { transition: none; }
+  }
+
+/* ---- one optional photograph (added by e खुशी) ---------------------- */
+.ek-photo { margin: 0; overflow: hidden; background: rgba(127,127,127,.1); line-height: 0; }
+.ek-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ek-photo--cover {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 220px;
+  margin: 20px auto 4px;
+  border-radius: 50%;
+  border: 3px solid var(--saffron);
+  box-shadow: 0 10px 26px rgba(64, 24, 10, .16);
+}
+
+/* ---- the e khushi mark, on every gift (added by e khushi) ----------- */
+.ek-brand {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 34px 16px 28px; text-decoration: none;
+  opacity: .8; transition: opacity .2s ease;
+  position: relative; z-index: 1;
+}
+.ek-brand:hover, .ek-brand:focus-visible { opacity: 1; }
+.ek-brand img { width: 112px; height: auto; display: block; }
+.ek-brand-cta {
+  font: 600 10.5px/1.4 'Mukta', system-ui, sans-serif;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+}
+@media (prefers-reduced-motion: reduce) { .ek-brand { transition: none; } }
+
+/* ---- spoken guidance control (added by e खुशी) ---------------------- */
+.ek-voice { --ekv-bg: #FFFDF7; --ekv-fg: #40180A; --ekv-edge: #F0D6AE; --ekv-accent: #BF2E0B; }
+.ek-voice-slot { margin-top: 16px; }
+.ek-voice { display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; z-index: 1; }
+.ek-voice.floating {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 90; justify-content: flex-start;
+}
+body.ek-has-voice { padding-bottom: 104px; }
+.ek-voice-btn,
+.ek-voice-lang {
+  font: 600 13px/1 'Mukta', system-ui, sans-serif;
+  color: var(--ekv-fg); background: var(--ekv-bg);
+  border: 1px solid var(--ekv-edge); border-radius: 999px; cursor: pointer;
+  min-height: 44px; padding: 0 15px;
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: border-color .2s ease, color .2s ease;
+}
+.ek-voice-btn:hover, .ek-voice-lang:hover { border-color: var(--ekv-accent); }
+.ek-voice-btn.on { border-color: var(--ekv-accent); color: var(--ekv-accent); }
+.ek-voice-icon { font-size: 15px; line-height: 1; }
+.ek-voice-lang { font-weight: 500; opacity: .8; padding: 0 12px; }
+.ek-voice-lang[hidden] { display: none; }
+.ek-voice-btn:focus-visible, .ek-voice-lang:focus-visible { outline: 2px solid var(--ekv-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ek-voice-btn, .ek-voice-lang { transition: none; } }
+
+/* ---- what the voice button is for (added by e खुशी) -------------------
+   People were not realising a gift could read itself to them, so the
+   control says so in a line underneath. Only on the opening screen, and
+   only until it is switched on.
+
+   flex-basis forces its own row inside .ek-voice, which is a flex row, so
+   the buttons stay side by side above it. The [hidden] rule is not
+   optional: `display` on the element outranks the plain hidden attribute,
+   and without it the line shows through in the floating corner. ---- */
+.ek-voice { flex-wrap: wrap; }
+.ek-voice-hint {
+  /* `flex: 0 0 100%`, not `flex-basis: 100%`.
+     A flex item's wrap decision uses its hypothetical size AFTER max-width
+     is applied, so `flex-basis: 100%` with a max-width clamped down to
+     something that fitted beside the speaker — and the line sat on the same
+     row instead of under it. */
+  flex: 0 0 100%;
+  width: 100%;
+  display: block;
+  text-align: center;
+  font: 500 12.5px/1.45 system-ui, -apple-system, sans-serif;
+  opacity: .72;
+  margin-top: 6px;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+.ek-voice-hint[hidden] { display: none; }
+.ek-voice.floating .ek-voice-hint { display: none; }
+
+/* ---- the speaker (added by e खुशी) ------------------------------------
+   Every gift speaks from the moment it opens, so this control exists to
+   STOP it, not to start it. A round speaker, big enough to hit on a phone
+   (44px), with the label carried by aria-label rather than visible text —
+   an icon needs no translating. ---- */
+.ek-voice-btn {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.ek-voice-icon { font-size: 18px; }

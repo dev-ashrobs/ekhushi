@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Chhath Puja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="dawn" aria-hidden="true"></div>
+
+<div class="trail" id="trail"></div>
+
+<!-- ============ SCREEN 1 — the greeting and the live clock ============ -->
+<section class="scene center" id="scene-chhath">
+
+  <!-- The speaker comes FIRST, before the greeting and before the clock.
+       Every gift starts talking when it opens, so the one control that
+       matters on arrival is the one that stops it — and somebody who does
+       not want a page talking at them should meet that control before they
+       meet anything else, not after scrolling past a countdown. Empty and
+       invisible when the gift was bought without a voice. See voice.js. -->
+  <div class="ek-voice-slot voice-first" id="voiceSlot"></div>
+
+  <p class="kicker" id="cKicker"></p>
+
+  <!-- The greeting picture. A plain <img> on purpose: the server rewrites a
+       relative src to the shared /t/ copy, so it is cached once across every
+       gift rather than re-sent per visitor. The drawing below it is the
+       fallback and is unhidden if this file ever fails to load. -->
+  <img class="hero-img" id="cHero" src="chhath-hero.jpg" alt="Happy Chhath Puja" width="840" height="840" loading="eager" decoding="async">
+
+  <!-- Sun over the water with a soop of fruit: the fallback, and what a gift
+       falls back to if the picture above does not arrive. -->
+  <svg class="art art-hero" viewBox="0 0 280 170" role="img" aria-labelledby="heroArtTitle" hidden>
+    <title id="heroArtTitle">The sun low over a river, with an offering tray</title>
+    <defs>
+      <!-- userSpaceOnUse on purpose: the default bounding-box units give a
+           flat shape zero height, and the gradient then never paints. -->
+      <linearGradient id="hSky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="170">
+        <stop offset="0" stop-color="#F6A01C"/><stop offset="1" stop-color="#FFE9B8"/>
+      </linearGradient>
+      <linearGradient id="hSun" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="140">
+        <stop offset="0" stop-color="#FFE066"/><stop offset="1" stop-color="#F6861C"/>
+      </linearGradient>
+    </defs>
+    <rect width="280" height="170" fill="url(#hSky)"/>
+    <circle cx="140" cy="116" r="44" fill="url(#hSun)"/>
+    <rect y="116" width="280" height="54" fill="#E8721A" opacity=".82"/>
+    <g stroke="#FFD98A" stroke-width="2.2" stroke-linecap="round" opacity=".85">
+      <path d="M26 132 h40 M86 142 h52 M160 132 h44 M44 152 h58 M152 156 h62"/>
+    </g>
+    <!-- the soop: a bamboo winnowing tray, the one object every Chhath
+         picture has in it -->
+    <g transform="translate(140 92)">
+      <ellipse rx="40" ry="12" fill="#E8B86A" stroke="#8A5A10" stroke-width="2.4"/>
+      <ellipse cy="-3" rx="40" ry="12" fill="#F3D39C" stroke="#8A5A10" stroke-width="2.4"/>
+      <circle cx="-16" cy="-6" r="6" fill="#C2340B"/>
+      <circle cx="-2" cy="-8" r="6.5" fill="#E8A21C"/>
+      <circle cx="13" cy="-6" r="6" fill="#4F7A3A"/>
+      <path d="M24 -8 l8 -14" stroke="#4F7A3A" stroke-width="3.4" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <h1 id="cTitle"></h1>
+  <p class="lede" id="cLede"></p>
+
+  <!-- The clock. Not one date but four: it counts to whichever ritual is
+       next, says so by name, and keeps going through the festival instead
+       of dying after the first day. Rebuilt every second. -->
+  <div class="clock">
+    <p class="clock-for" id="clockFor"></p>
+    <div class="count" id="count" aria-live="polite">
+      <div class="count-unit"><b id="cD">—</b><span id="cDL">din</span></div>
+      <div class="count-unit"><b id="cH">—</b><span id="cHL">ghante</span></div>
+      <div class="count-unit"><b id="cM">—</b><span id="cML">minute</span></div>
+      <div class="count-unit"><b id="cS">—</b><span id="cSL">second</span></div>
+    </div>
+    <p class="count-done" id="countDone" hidden></p>
+    <!-- Which of the four days is next, and which have gone. Built by
+         script.js from the same list the clock reads. -->
+    <ol class="rail" id="rail" aria-label="Chaar din"></ol>
+  </div>
+
+  <p class="signed" id="cSigned"></p>
+
+  <div class="actions">
+    <a class="btn btn-sun" href="#wishes" id="cCta"></a>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2 — the wishes, and who they are from ============ -->
+<section class="scene" id="scene-wishes">
+  <div class="center">
+    <p class="kicker" id="wKicker"></p>
+    <h2 id="wTitle"></h2>
+    <p class="sub" id="wIntro"></p>
+  </div>
+
+  <div class="wishes" id="wishes"></div>
+
+  <div class="center">
+    <!-- The sender's own photograph is inserted just after this label. -->
+    <p class="from-label" id="wFromLabel"></p>
+    <p class="from-name" id="wFromName"></p>
+
+    <div class="actions">
+      <a class="btn btn-quiet" href="#chhath" id="wBack">← Peeche</a>
+      <a class="btn btn-sun" href="#d1" id="wCta"></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREENS 3-6 — one per ritual day ============
+     Four sections with the same shape, filled from schedule.days in
+     config.js. The artwork is drawn rather than photographed: each day is a
+     different hour of the same river, which is a thing a drawing can say in
+     one frame and a stock photograph cannot. -->
+
+<!-- ---- Day 1 · Nahay Khay ---- -->
+<section class="scene center day" id="scene-d1">
+  <p class="kicker" id="d1Kicker"></p>
+  <p class="day-n" id="d1N"></p>
+  <h2 id="d1Title"></h2>
+  <p class="day-date" id="d1Date"></p>
+
+  <svg class="art" viewBox="0 0 280 170" role="img" aria-labelledby="d1ArtT">
+    <title id="d1ArtT">Morning: a figure bathing in the river, with a gourd and rice on the bank</title>
+    <defs>
+      <linearGradient id="s1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="170">
+        <stop offset="0" stop-color="#FFD98A"/><stop offset="1" stop-color="#FFF3DC"/>
+      </linearGradient>
+    </defs>
+    <rect width="280" height="170" fill="url(#s1)"/>
+    <circle cx="64" cy="48" r="22" fill="#FFC53D"/>
+    <!-- the far bank -->
+    <path d="M0 108 q70 -10 140 0 t140 -2 v8 H0 Z" fill="#CBB184" opacity=".55"/>
+    <rect y="112" width="280" height="58" fill="#7EB6C4" opacity=".75"/>
+    <g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".7">
+      <path d="M20 128 h34 M74 140 h44 M186 130 h40 M38 154 h50 M170 158 h56"/>
+    </g>
+    <!-- The vratin, waist deep, tipping a lota. Head ABOVE the raised arm
+         and the torso narrow at the shoulder: drawn the other way round the
+         figure reads as a vase, which is what the first version did. -->
+    <g>
+      <path d="M126 120 q-5 -25 3 -41 q4 -9 14 -9 q10 0 14 9 q8 16 3 41 Z" fill="#C2340B"/>
+      <path d="M143 72 v46" stroke="#E8B84A" stroke-width="2.4"/>
+      <circle cx="143" cy="62" r="9.5" fill="#8A5A10"/>
+      <path d="M133 66 q10 -18 20 0 q3 8 1 14 q-11 -6 -22 0 Z" fill="#E8721A"/>
+      <!-- the arm, and the lota it tips -->
+      <path d="M156 80 q15 -11 17 -26" stroke="#8A5A10" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      <g transform="translate(173 46)">
+        <path d="M-9 0 q0 -8 9 -8 q9 0 9 8 q0 7 -9 7 q-9 0 -9 -7 Z" fill="#D99A1E" stroke="#8A5A10" stroke-width="1.6"/>
+        <path d="M-10 -8 h20" stroke="#8A5A10" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- the water going back to the river -->
+      <path d="M173 54 q-3 28 -5 58" stroke="#BFE3EC" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <!-- kaddu and a bowl of rice, waiting on the bank -->
+    <g transform="translate(44 88)">
+      <!-- a bottle gourd, which has a neck; without one it is just a circle -->
+      <path d="M0 16 q-11 0 -11 -9 q0 -7 5 -10 q2 -3 2 -8 q0 -3 4 -3 q4 0 4 3 q0 5 2 8 q5 3 5 10 q0 9 -11 9 Z" fill="#4F7A3A"/>
+      <path d="M0 -14 q1 -5 5 -7" stroke="#4F7A3A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <!-- rice, heaped in a bowl -->
+      <g transform="translate(36 4)">
+        <path d="M-15 0 q2 12 15 12 q13 0 15 -12 Z" fill="#FFFDF6" stroke="#8A5A10" stroke-width="1.8"/>
+        <path d="M-15 0 q15 -11 30 0" fill="#FFFDF6" stroke="#8A5A10" stroke-width="1.8"/>
+      </g>
+    </g>
+  </svg>
+
+  <div class="daytext">
+    <p class="day-sub" id="d1Sub"></p>
+    <p id="d1Body1"></p>
+    <p id="d1Body2"></p>
+  </div>
+  <ul class="chips" id="d1Chips"></ul>
+
+  <div class="actions">
+    <a class="btn btn-quiet" href="#wishes" id="d1Prev"></a>
+    <a class="btn btn-sun" href="#d2" id="d1Next"></a>
+  </div>
+</section>
+
+<!-- ---- Day 2 · Kharna ---- -->
+<section class="scene center day" id="scene-d2">
+  <p class="kicker" id="d2Kicker"></p>
+  <p class="day-n" id="d2N"></p>
+  <h2 id="d2Title"></h2>
+  <p class="day-date" id="d2Date"></p>
+
+  <svg class="art" viewBox="0 0 280 170" role="img" aria-labelledby="d2ArtT">
+    <title id="d2ArtT">Dusk: a bowl of kheer, puris and a lit diya</title>
+    <defs>
+      <linearGradient id="s2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="170">
+        <stop offset="0" stop-color="#E8721A"/><stop offset=".55" stop-color="#FFC06B"/><stop offset="1" stop-color="#FFF0D6"/>
+      </linearGradient>
+    </defs>
+    <rect width="280" height="170" fill="url(#s2)"/>
+    <!-- the sun already at the horizon: the fast breaks after this goes -->
+    <circle cx="214" cy="70" r="19" fill="#FFE066" opacity=".9"/>
+    <path d="M0 74 h280" stroke="#F0A33C" stroke-width="2" opacity=".5"/>
+    <!-- the table -->
+    <path d="M0 118 h280 v52 H0 Z" fill="#C98A3E" opacity=".35"/>
+    <!-- the bowl of kheer, steaming -->
+    <g transform="translate(132 112)">
+      <path d="M-38 0 q4 26 38 26 q34 0 38 -26 Z" fill="#FFFDF6" stroke="#8A5A10" stroke-width="2.4"/>
+      <ellipse rx="38" ry="7" fill="#F3DFC2" stroke="#8A5A10" stroke-width="2.4"/>
+      <circle cx="-12" cy="-1" r="2.2" fill="#C98A3E"/>
+      <circle cx="6" cy="2" r="2" fill="#C98A3E"/>
+      <circle cx="18" cy="-2" r="2.2" fill="#C98A3E"/>
+      <g stroke="#FFFDF6" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85">
+        <path d="M-14 -12 q6 -10 0 -20"/>
+        <path d="M2 -16 q7 -11 0 -22"/>
+        <path d="M18 -12 q6 -10 0 -20"/>
+      </g>
+    </g>
+    <!-- a stack of puris -->
+    <g transform="translate(50 126)" stroke="#8A5A10" stroke-width="2" fill="#F0C068">
+      <ellipse ry="5.5" rx="22"/>
+      <ellipse cy="-9" ry="5.5" rx="22"/>
+      <ellipse cy="-18" ry="5.5" rx="22"/>
+    </g>
+    <!-- the diya -->
+    <g transform="translate(232 130)">
+      <path d="M-15 0 q2 11 15 11 q13 0 15 -11 Z" fill="#8A5A10"/>
+      <ellipse ry="3.4" rx="15" fill="#A86A18"/>
+      <path d="M0 -4 q-6 -8 0 -15 q6 7 0 15 Z" fill="#FFC53D"/>
+    </g>
+  </svg>
+
+  <div class="daytext">
+    <p class="day-sub" id="d2Sub"></p>
+    <p id="d2Body1"></p>
+    <p id="d2Body2"></p>
+  </div>
+  <ul class="chips" id="d2Chips"></ul>
+
+  <div class="actions">
+    <a class="btn btn-quiet" href="#d1" id="d2Prev"></a>
+    <a class="btn btn-sun" href="#d3" id="d2Next"></a>
+  </div>
+</section>
+
+<!-- ---- Day 3 · Sandhya Arghya ---- -->
+<section class="scene center day" id="scene-d3">
+  <p class="kicker" id="d3Kicker"></p>
+  <p class="day-n" id="d3N"></p>
+  <h2 id="d3Title"></h2>
+  <p class="day-date" id="d3Date"></p>
+
+  <svg class="art" viewBox="0 0 280 170" role="img" aria-labelledby="d3ArtT">
+    <title id="d3ArtT">Sunset: a figure standing in the river holding up a tray of offerings to the setting sun</title>
+    <defs>
+      <linearGradient id="s3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="170">
+        <stop offset="0" stop-color="#C2340B"/><stop offset=".45" stop-color="#F0761A"/><stop offset="1" stop-color="#FFD98A"/>
+      </linearGradient>
+      <linearGradient id="s3sun" gradientUnits="userSpaceOnUse" x1="0" y1="66" x2="0" y2="124">
+        <stop offset="0" stop-color="#FFF0A8"/><stop offset="1" stop-color="#FFB22E"/>
+      </linearGradient>
+    </defs>
+    <rect width="280" height="170" fill="url(#s3)"/>
+    <!-- the sun, half taken by the water -->
+    <circle cx="140" cy="118" r="46" fill="url(#s3sun)"/>
+    <rect y="118" width="280" height="52" fill="#B8420E" opacity=".86"/>
+    <!-- its reflection, broken by the ripples -->
+    <g stroke="#FFD98A" stroke-width="3" stroke-linecap="round" opacity=".55">
+      <path d="M118 128 h44 M124 138 h32 M114 148 h52 M126 158 h30"/>
+    </g>
+    <g stroke="#FFE9B8" stroke-width="1.8" stroke-linecap="round" opacity=".5">
+      <path d="M16 134 h40 M196 132 h48 M30 154 h44 M188 156 h56"/>
+    </g>
+    <!-- The vratin, standing in the water with the soop raised.
+         The soop sits CLEAR of the head rather than over it: drawn at the
+         same height the whole figure collapsed into one red shape with no
+         face, which is what the first version did. -->
+    <g>
+      <path d="M122 128 q-5 -27 3 -44 q4 -10 15 -10 q11 0 15 10 q8 17 3 44 Z" fill="#9E1B0B"/>
+      <path d="M140 74 v54" stroke="#E8B84A" stroke-width="2.6"/>
+      <!-- both arms, reaching up to the rim -->
+      <path d="M127 80 q-10 -17 -4 -31" stroke="#8A5A10" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M153 80 q10 -17 4 -31" stroke="#8A5A10" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="62" r="10" fill="#8A5A10"/>
+      <!-- the odhni, over the head and down the shoulders -->
+      <path d="M129 66 q11 -19 22 0 q3 9 1 15 q-12 -7 -24 0 Z" fill="#C2340B"/>
+    </g>
+    <!-- the soop: a bamboo winnowing tray, the one object every Chhath
+         picture has in it, held above the head -->
+    <g transform="translate(140 36)">
+      <ellipse rx="33" ry="9" fill="#C98A3E" stroke="#5E3A08" stroke-width="2.2"/>
+      <ellipse cy="-4" rx="33" ry="9" fill="#F3D39C" stroke="#5E3A08" stroke-width="2.2"/>
+      <circle cx="-14" cy="-7" r="5.5" fill="#C2340B"/>
+      <circle cx="-1" cy="-9" r="6" fill="#E8A21C"/>
+      <circle cx="12" cy="-7" r="5.5" fill="#4F7A3A"/>
+      <!-- sugarcane, which is the other thing always in the soop -->
+      <path d="M21 -9 l9 -17 M26 -9 l9 -17" stroke="#4F7A3A" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- floating diyas -->
+    <g transform="translate(52 142)">
+      <path d="M-9 0 q1 7 9 7 q8 0 9 -7 Z" fill="#8A5A10"/>
+      <path d="M0 -3 q-4 -6 0 -11 q4 5 0 11 Z" fill="#FFC53D"/>
+    </g>
+    <g transform="translate(226 148)">
+      <path d="M-9 0 q1 7 9 7 q8 0 9 -7 Z" fill="#8A5A10"/>
+      <path d="M0 -3 q-4 -6 0 -11 q4 5 0 11 Z" fill="#FFC53D"/>
+    </g>
+  </svg>
+
+  <div class="daytext">
+    <p class="day-sub" id="d3Sub"></p>
+    <p id="d3Body1"></p>
+    <p id="d3Body2"></p>
+  </div>
+  <ul class="chips" id="d3Chips"></ul>
+
+  <div class="actions">
+    <a class="btn btn-quiet" href="#d2" id="d3Prev"></a>
+    <a class="btn btn-sun" href="#d4" id="d3Next"></a>
+  </div>
+</section>
+
+<!-- ---- Day 4 · Usha Arghya ---- -->
+<section class="scene center day" id="scene-d4">
+  <p class="kicker" id="d4Kicker"></p>
+  <p class="day-n" id="d4N"></p>
+  <h2 id="d4Title"></h2>
+  <p class="day-date" id="d4Date"></p>
+
+  <svg class="art" viewBox="0 0 280 170" role="img" aria-labelledby="d4ArtT">
+    <title id="d4ArtT">Dawn: the same figure in the river, offering to the rising sun</title>
+    <defs>
+      <linearGradient id="s4" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="170">
+        <stop offset="0" stop-color="#F6A01C"/><stop offset=".5" stop-color="#FFD98A"/><stop offset="1" stop-color="#FFF6E6"/>
+      </linearGradient>
+    </defs>
+    <rect width="280" height="170" fill="url(#s4)"/>
+    <!-- risen clear of the water, and throwing rays -->
+    <g>
+      <circle cx="140" cy="62" r="26" fill="#FFE066"/>
+      <g stroke="#FFC53D" stroke-width="3" stroke-linecap="round" opacity=".9">
+        <path d="M140 22 v-10 M140 112 v10 M100 62 h-10 M180 62 h10
+                 M112 34 l-7 -7 M168 90 l7 7 M168 34 l7 -7 M112 90 l-7 7"/>
+      </g>
+    </g>
+    <!-- birds, because the fourth morning is the loud one -->
+    <g stroke="#B8702A" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7">
+      <path d="M38 44 q6 -5 11 0 q5 -5 11 0"/>
+      <path d="M212 32 q5 -4 9 0 q4 -4 9 0"/>
+    </g>
+    <rect y="120" width="280" height="50" fill="#7EB6C4" opacity=".7"/>
+    <g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".75">
+      <path d="M22 134 h38 M206 132 h46 M40 152 h48 M176 158 h58"/>
+    </g>
+    <g stroke="#FFE9B8" stroke-width="3" stroke-linecap="round" opacity=".6">
+      <path d="M122 138 h36 M128 150 h24 M118 162 h44"/>
+    </g>
+    <!-- the vratin again, same pose, different hour -->
+    <g>
+      <path d="M122 130 q-5 -27 3 -44 q4 -10 15 -10 q11 0 15 10 q8 17 3 44 Z" fill="#C2340B"/>
+      <path d="M140 76 v54" stroke="#E8B84A" stroke-width="2.6"/>
+      <path d="M127 82 q-10 -17 -4 -31" stroke="#8A5A10" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M153 82 q10 -17 4 -31" stroke="#8A5A10" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="64" r="10" fill="#8A5A10"/>
+      <path d="M129 68 q11 -19 22 0 q3 9 1 15 q-12 -7 -24 0 Z" fill="#E8721A"/>
+    </g>
+    <g transform="translate(140 38)">
+      <ellipse rx="33" ry="9" fill="#C98A3E" stroke="#5E3A08" stroke-width="2.2"/>
+      <ellipse cy="-4" rx="33" ry="9" fill="#F3D39C" stroke="#5E3A08" stroke-width="2.2"/>
+      <!-- thekua, the one that gets handed round at the end -->
+      <ellipse cx="-13" cy="-7" rx="7" ry="5" fill="#A8651E"/>
+      <ellipse cx="1" cy="-9" rx="7" ry="5" fill="#C07C28"/>
+      <ellipse cx="15" cy="-7" rx="7" ry="5" fill="#A8651E"/>
+    </g>
+  </svg>
+
+  <div class="daytext">
+    <p class="day-sub" id="d4Sub"></p>
+    <p id="d4Body1"></p>
+    <p id="d4Body2"></p>
+  </div>
+  <ul class="chips" id="d4Chips"></ul>
+
+  <p class="closer" id="dCloser"></p>
+  <p class="timenote" id="dTimeNote"></p>
+
+  <div class="actions">
+    <a class="btn btn-quiet" href="#d3" id="d4Prev"></a>
+    <a class="btn btn-quiet" href="#chhath" id="d4Restart"></a>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+<script src="voice.js"></script>
+<!-- e khushi, on every gift it made. The href is rewritten to the live
+     site when a gift is served; left as-is it still points somewhere sane. -->
+<a class="ek-brand" href="https://ekhushi.example/" target="_blank" rel="noopener">
+  <img src="ekhushi-logo.svg" alt="e khushi" width="112" height="37">
+  <span class="ek-brand-cta">Apna bhi banao &rarr;</span>
+</a>
+</body>
+</html>

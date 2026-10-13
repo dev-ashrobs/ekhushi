@@ -1,0 +1,1 @@
+ALTER TABLE "plans" ADD COLUMN "live_until" timestamp with time zone;
