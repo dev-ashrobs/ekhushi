@@ -28,10 +28,10 @@ async function main() {
   for (const p of PLANS) {
     await db
       .insert(schema.plans)
-      .values({ id: p.id, name: p.name, amountPaise: p.amountPaise, daysLive: p.daysLive })
+      .values({ id: p.id, name: p.name, amountPaise: p.amountPaise, daysLive: p.daysLive, liveUntil: p.liveUntil ? new Date(p.liveUntil) : null })
       .onConflictDoUpdate({
         target: schema.plans.id,
-        set: { name: p.name, amountPaise: p.amountPaise, daysLive: p.daysLive },
+        set: { name: p.name, amountPaise: p.amountPaise, daysLive: p.daysLive, liveUntil: p.liveUntil ? new Date(p.liveUntil) : null },
       });
   }
 

@@ -365,5 +365,11 @@ test("the account page names it by the greeting, and still offers the year", asy
      one of them read as already blanked by the privacy sweep and quietly
      lost its "keep it for a year" button — on the one design where the
      customer is most likely to want it. */
-  await expect(page.getByRole("button", { name: /year/i }).first()).toBeVisible();
+  /* Matched on the price rather than the word "year": the same button now
+     also sells a festival greeting until a date, and hard-coding "year"
+     here would have made this test pass for the wrong reason the day that
+     changed. What matters is that a greeting with no recipient still gets
+     an upgrade offer at all. */
+  await expect(page.locator(".keep .keepbtn").first()).toBeVisible();
+  await expect(page.locator(".keep .keepbtn").first()).toContainText("₹");
 });

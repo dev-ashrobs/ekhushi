@@ -37,10 +37,15 @@ function loadCheckout(): Promise<boolean> {
 export default function ExtendButton({
   slug,
   priceLabel,
+  termLabel,
   expired,
 }: {
   slug: string;
   priceLabel: string;
+  /** What the plan actually sells — "Live for 1 year", "Live till Chhath
+      ends (17 Nov)". Printed rather than assumed, because this button is
+      now used for both. */
+  termLabel: string;
   expired: boolean;
 }) {
   const [busy, setBusy] = useState(false);
@@ -93,7 +98,7 @@ export default function ExtendButton({
         amount: json.amountPaise,
         currency: "INR",
         name: "e खुशी",
-        description: "One year online",
+        description: termLabel,
         notes: { ref: json.ref },
         theme: { color: "#C2185B" },
         handler: () => {
@@ -122,7 +127,13 @@ export default function ExtendButton({
   return (
     <>
       <button className="ghostbtn keepbtn" type="button" onClick={() => void start()} disabled={busy || waiting}>
-        {waiting ? "Confirming…" : busy ? "Opening…" : expired ? `Bring it back — ${priceLabel}` : `Keep it a year — ${priceLabel}`}
+        {waiting
+          ? "Confirming…"
+          : busy
+            ? "Opening…"
+            : expired
+              ? `Bring it back — ${priceLabel}`
+              : `Keep it — ${priceLabel}`}
       </button>
       {err ? (
         <span className="keeperr" role="alert">

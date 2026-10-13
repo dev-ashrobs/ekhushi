@@ -10,7 +10,7 @@ import { orderRef, withOrderRef } from "@/lib/ids";
 import { requestLogger } from "@/lib/log";
 import { formatInr, splitInclusiveGst } from "@/lib/money";
 import { firstOrderDiscountLeft, priceFor } from "@/lib/discount";
-import { getPlan, isFreePlanId } from "@/lib/plans";
+import { getPlan, isFreePlanId, planClosed } from "@/lib/plans";
 import { clientIp, consume, LIMITS } from "@/lib/ratelimit";
 import { createRazorpayOrder } from "@/lib/razorpay";
 
@@ -91,6 +91,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     const plan = getPlan(pricing.planId);
     const [planRow] = await db.select().from(schema.plans).where(eq(schema.plans.id, pricing.planId));
     if (!plan || !planRow) throw badRequest(`Unknown plan ${pricing.planId}`);
+
+    /* The upgrade on a festival greeting buys it until the festival ends.
+       After that there is nothing to buy, and taking ₹29 for a link that
+       expires the same second is the worst thing this endpoint could do. */
+    if (planClosed(plan)) {
+      throw badRequest("That festival is over for this year. There is nothing left to extend to.");
+    }
 
     /* The same first-order discount. Buying the year to keep a free site
        alive is, for most customers, the first money they ever spend here —

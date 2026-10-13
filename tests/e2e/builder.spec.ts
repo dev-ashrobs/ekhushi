@@ -168,7 +168,10 @@ test("the Dussehra form never asks who it is for, and still lets you through", a
   await signIn(page.request);
   await page.goto("/");
 
-  await page.locator(".festbar").click();
+  /* Named, not just ".festbar". Two festivals can be in season at once —
+     mid-October has Dussehra a week away and Chhath a month away — and a
+     bare class selector then picks whichever happens to come first. */
+  await page.locator('.festbar[data-festival="dussehra"]').click();
 
   // No recipient box at all — not optional, absent.
   await expect(page.locator("#f_to")).toHaveCount(0);
@@ -313,7 +316,10 @@ test("switching design mid-session publishes the design on screen, not the previ
   const back = page.getByRole("button", { name: "Go back" });
   await back.click();
   await back.click();
-  await page.locator(".festbar").click();
+  /* Named, not just ".festbar". Two festivals can be in season at once —
+     mid-October has Dussehra a week away and Chhath a month away — and a
+     bare class selector then picks whichever happens to come first. */
+  await page.locator('.festbar[data-festival="dussehra"]').click();
   await page.locator("#f_from").fill("Ayush");
   await page.getByRole("button", { name: /Naam likho|Aage chalo/ }).click();
   await page.locator("#f_wishes").fill("Shubhkamnayein.");

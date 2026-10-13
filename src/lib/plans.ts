@@ -31,8 +31,37 @@ export type Plan = {
   /** What the invoice calls it. The bill line names the gift, not this. */
   name: string;
   amountPaise: number;
-  /** null means the gift never expires. See the note at the bottom. */
+  /**
+   * How long the gift stays online, counted from the moment it is paid for.
+   *
+   * null means one of two things, and `liveUntil` is what tells them apart:
+   * with `liveUntil` set the plan ends on a fixed date instead; without it
+   * the gift never expires. See the note at the bottom, and `expiryFor()`.
+   */
   daysLive: number | null;
+  /**
+   * A fixed end date, in place of a rolling term. ISO 8601 with an offset.
+   *
+   * A festival plan is not a length of time, it is a deadline: a Chhath
+   * greeting bought a month early and one bought the night before are worth
+   * the same, because both are worthless on the 17th. Counting days from
+   * the payment would either cut the early buyer short or leave the late one
+   * hosting an expired festival until February.
+   *
+   * Set this and `daysLive` is ignored — which is why `daysLive: null` on
+   * its own can no longer be read as "forever" anywhere in the codebase.
+   */
+  liveUntil?: string;
+  /**
+   * Keep this plan out of "from ₹X" on the home page.
+   *
+   * A seasonal plan is cheap because it is short, not because it is the
+   * entry price of the product. ₹29 advertised as the starting price would
+   * be true for four days in November and misleading every other day of the
+   * year — and in India a misleading advertisement is its own exposure, not
+   * just a bad look.
+   */
+  seasonal?: true;
   live: string;
   /**
    * How many gifts one person may ever publish on this plan.
@@ -96,6 +125,31 @@ export const PLANS: readonly Plan[] = [
         ₹132 → ₹119     ₹143 → ₹129
 
      See firstOrderPaise() below. -------------------------------------- */
+  /* ---------------------------------------------------------------------
+     THE ONE PLAN THAT IS NOT A YEAR.
+
+     Chhath runs 13-16 November 2026 and a greeting for it is worth nothing
+     on the 17th. So this sells the only thing that is actually worth
+     anything: the link stays up until the festival is over, whoever buys it
+     and whenever. ₹29 because that is what four days of hosting a greeting
+     is worth, and because the free week it follows runs out for anyone who
+     makes one more than seven days early.
+
+     `liveUntil` is a day and a bit past the last arghya — somebody opening
+     the link on the morning of the 16th should not find it gone, and the
+     page's own clock says "Chhath sampann" from 10am that day anyway.
+
+     NEXT YEAR THIS NEEDS A NEW PLAN ROW, not an edited date: orders already
+     placed point at this id and must keep meaning what they meant. ------ */
+  {
+    id: "chhath29",
+    name: "Chhath tak",
+    amountPaise: 2900,
+    daysLive: null,
+    liveUntil: "2026-11-17T23:59:59+05:30",
+    seasonal: true,
+    live: "Live till Chhath ends (17 Nov)",
+  },
   { id: "y79", name: "Ek saal", amountPaise: 8800, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y99", name: "Ek saal", amountPaise: 11000, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y119", name: "Ek saal", amountPaise: 13200, daysLive: YEAR, live: "Live for 1 year" },
@@ -175,12 +229,55 @@ export function planSplit(id: string): Split | undefined {
 }
 
 export function neverExpires(plan: Plan): boolean {
-  return plan.daysLive === null;
+  /* `daysLive: null` alone is not enough any more. A plan with `liveUntil`
+     also has no rolling term, and reading that as "forever" would hand out
+     permanent hosting for ₹29 — the one mistake in this file that cannot be
+     undone afterwards, because the links are already out there. */
+  return plan.daysLive === null && !plan.liveUntil;
 }
 
-/** The cheapest thing anyone can buy — what the home page quotes as "from". */
+/**
+ * When a gift on this plan goes offline, given the moment it was paid for.
+ *
+ * The single place that answers the question, so a fixed-date plan cannot
+ * mean one thing at checkout and another at settlement. Three cases, in
+ * order: a deadline, then forever, then a rolling term.
+ */
+export function expiryFor(
+  /* A Date as well as a string, because this is called both with a PLANS
+     entry (where the date is written as ISO text) and with the row read
+     back out of Postgres (where drizzle has already made it a Date). The
+     two must not be allowed to disagree. */
+  plan: { daysLive: number | null; liveUntil?: string | Date | null },
+  from: Date,
+): Date | null {
+  if (plan.liveUntil) {
+    const at =
+      plan.liveUntil instanceof Date ? plan.liveUntil.getTime() : Date.parse(plan.liveUntil);
+    /* An unparseable date is a deployment mistake, and the safe reading of
+       it is the short one: a gift that expires too early is a complaint,
+       one that never expires is a cost with no end. */
+    if (!Number.isNaN(at)) return new Date(at);
+    return new Date(from.getTime() + 7 * 86_400_000);
+  }
+  if (plan.daysLive === null) return null;
+  return new Date(from.getTime() + plan.daysLive * 86_400_000);
+}
+
+/** Has a fixed-date plan's date already gone? Nothing should be sold after. */
+export function planClosed(plan: Plan, now: Date = new Date()): boolean {
+  if (!plan.liveUntil) return false;
+  const at = Date.parse(plan.liveUntil);
+  return !Number.isNaN(at) && at <= now.getTime();
+}
+
+/**
+ * The cheapest thing anyone can buy — what the home page quotes as "from".
+ *
+ * Seasonal plans are left out: see `seasonal` on the Plan type.
+ */
 export function cheapestPaidPaise(): number {
-  return Math.min(...PLANS.filter((p) => !isFree(p)).map((p) => p.amountPaise));
+  return Math.min(...PLANS.filter((p) => !isFree(p) && !p.seasonal).map((p) => p.amountPaise));
 }
 
 /* ---------------------------------------------------------------------------

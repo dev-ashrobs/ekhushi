@@ -29,6 +29,7 @@ export const PHOTO_FRAMES: Record<string, PhotoFrame> = {
   brother_gully: { aspect: "4 / 3" },
   sister_mehendi: { aspect: "1 / 1" },
   festival_dussehra: { aspect: "1 / 1", round: true },
+  festival_chhath: { aspect: "1 / 1", round: true },
   special_her_subah: { aspect: "4 / 3" },
   special_him_chhat: { aspect: "4 / 3" },
   surprise_dabba: { aspect: "4 / 3" },

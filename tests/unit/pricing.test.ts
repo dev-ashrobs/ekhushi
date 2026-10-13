@@ -10,6 +10,7 @@ import {
   getPlan,
   isFree,
   isFreePlanId,
+  neverExpires,
 } from "@/lib/plans";
 import { formatInr } from "@/lib/money";
 
@@ -55,6 +56,9 @@ const EXPECTED: Record<string, { list: number; first: number; free?: boolean }> 
   "parents/panniv": { list: 110, first: 99 },
   // The crayon card for both parents
   "parents/both": { list: 132, first: 119 },
+  /* The one gift that is not sold by the year. ₹29 buys the link until
+     Chhath ends, because a Chhath greeting is worth nothing in March. */
+  "festival/chhath": { list: 29, first: 26 },
 };
 
 describe("what each gift costs", () => {
@@ -75,8 +79,11 @@ describe("what each gift costs", () => {
     // And what the first paid gift actually costs — the number the customer
     // sees, and the one that has to land on a round rupee.
     expect(firstOrderPaise(plan!.amountPaise), `${key} first-order price`).toBe(want.first * 100);
-    // Every paid gift is the same product: one site, one year.
-    expect(plan!.daysLive).toBe(365);
+    /* Every paid gift is one site for a year — except a seasonal one, which
+       is one site until a date. Both have a definite end; see the plan-shape
+       test below, which is where that invariant actually lives. */
+    if (plan!.seasonal) expect(plan!.liveUntil).toBeTruthy();
+    else expect(plan!.daysLive).toBe(365);
   });
 
   it("all taxes are inside the price — nothing is added at checkout", () => {
@@ -114,13 +121,26 @@ describe("the free gift", () => {
     for (const { occasion } of freeOnes) {
       const days = getPlan(occasion.freePlanId!)!.daysLive;
       expect(days, `${occasion.label}`).toBe(occasion.id === "dussehra" ? 20 : 7);
+      /* Chhath deliberately is NOT on the long free plan: it gets the
+         ordinary week, and then ₹29 carries it to the festival. A long
+         free tier there would be giving away the only thing being sold. */
     }
   });
 
-  it("the paid version is a year, Dussehra included", () => {
-    // Only the FREE Dussehra site is short. What somebody pays for is a year.
+  it("the paid version is a year, or a festival plan with a real end date", () => {
+    /* Everything is a year except the seasonal plans, which sell a deadline
+       rather than a length of time. Either way what somebody pays for has
+       to have a definite end — the one thing that must never be true of a
+       paid plan is that nobody knows when it stops. */
     for (const { occasion } of allOccasions()) {
-      expect(getPlan(occasion.planId)!.daysLive, `${occasion.label}`).toBe(365);
+      const plan = getPlan(occasion.planId)!;
+      if (plan.seasonal) {
+        expect(plan.liveUntil, `${occasion.label} is seasonal with no end date`).toBeTruthy();
+        expect(Number.isNaN(Date.parse(plan.liveUntil!)), `${occasion.label}`).toBe(false);
+        expect(plan.daysLive, `${occasion.label} has both a term and a date`).toBeNull();
+      } else {
+        expect(plan.daysLive, `${occasion.label}`).toBe(365);
+      }
     }
   });
 
@@ -160,7 +180,13 @@ describe("the free gift", () => {
   });
 
   it("nothing is sold on a plan that never expires", () => {
-    for (const plan of PLANS) expect(plan.daysLive).not.toBeNull();
+    /* `daysLive === null` used to be the whole test, and it stopped being
+       enough the moment a plan could end on a fixed date instead: a
+       seasonal plan has a null term and is not permanent. `neverExpires` is
+       the one function allowed to answer this, and selling permanent
+       hosting by accident is the mistake in this file that cannot be undone
+       afterwards — the links are already out there. */
+    for (const plan of PLANS) expect(neverExpires(plan), plan.id).toBe(false);
   });
 });
 
@@ -200,7 +226,7 @@ describe("what the home page is allowed to promise", () => {
     for (const { relationshipId, occasion } of allOccasions()) {
       const paid = getPlan(pricingFor(relationshipId, occasion.id)!.planId)!;
       expect(paid.amountPaise, `${occasion.label} has no paid price`).toBeGreaterThan(0);
-      expect(paid.daysLive, `${occasion.label} is not a year`).toBe(365);
+      expect(neverExpires(paid), `${occasion.label} would never expire`).toBe(false);
     }
   });
 });
@@ -251,7 +277,15 @@ describe("the first-order discount", () => {
     /* "Sites start at ₹88" has to be the price somebody can actually be
        charged — the discounted figure is conditional, and quoting it as the
        starting price would understate what a second gift costs. */
-    const cheapestList = Math.min(...PLANS.filter((p) => !isFree(p)).map((p) => p.amountPaise));
+    const cheapestList = Math.min(
+      ...PLANS.filter((p) => !isFree(p) && !p.seasonal).map((p) => p.amountPaise),
+    );
     expect(cheapestPaidPaise()).toBe(cheapestList);
+    /* And the seasonal plan is genuinely cheaper, which is the whole reason
+       it has to be excluded: without the filter the home page would advertise
+       "from ₹29" for a plan that exists for four days in November. */
+    const seasonal = PLANS.filter((p) => p.seasonal);
+    expect(seasonal.length).toBeGreaterThan(0);
+    for (const p of seasonal) expect(p.amountPaise).toBeLessThan(cheapestPaidPaise());
   });
 });

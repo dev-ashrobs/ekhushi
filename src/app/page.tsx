@@ -4,7 +4,7 @@ import { currentUser } from "@/lib/auth";
 import { businessDetails, mockSettleAllowed, paymentsReady } from "@/lib/env";
 import { firstOrderDiscountLeft } from "@/lib/discount";
 import { freeDays, freeGiftLeft } from "@/lib/free-tier";
-import { festivalWindow } from "@/lib/festival";
+import { festivalWindows } from "@/lib/festival";
 import { googleConfigured } from "@/lib/google";
 
 /**
@@ -41,7 +41,7 @@ export default async function Home() {
       freeLeft={account?.isStaff === true || (await freeGiftLeft({ userId: account?.id, anonId: await readAnonId() }))}
       freeDays={freeDays()}
       discountLeft={await firstOrderDiscountLeft(account?.id)}
-      dussehra={festivalWindow()}
+      festivals={festivalWindows()}
     />
   );
 }

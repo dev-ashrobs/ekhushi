@@ -138,9 +138,15 @@ test("the home page stops promising the free site once it has been used", async 
      payment gateway's review reads as misleading. */
   await expect(strip).toContainText("kam se kam 7 din");
 
-  // The festival strip, while Dussehra is coming, says the longer figure.
-  const fest = page.locator(".festbar");
-  if (await fest.count()) await expect(fest).toContainText("free mein 20 din live");
+  /* Each festival strip quotes ITS OWN free period, which is not the same
+     number: Dussehra's free version is twenty days so a greeting sent early
+     survives to the day, and Chhath's is the ordinary week, because what is
+     sold there is the ₹29 that carries it to the festival. One strip
+     quoting the other's figure would be quoting a term nobody is offered. */
+  const dussehra = page.locator('.festbar[data-festival="dussehra"]');
+  if (await dussehra.count()) await expect(dussehra).toContainText("free mein 20 din live");
+  const chhath = page.locator('.festbar[data-festival="chhath"]');
+  if (await chhath.count()) await expect(chhath).toContainText("free mein 7 din live");
 
   const d = await page.request.post("/api/drafts", {
     data: { relationshipId: "surprise", occasionId: "direct", content: { to: "Neha", from: "Me", notes: "one" } },

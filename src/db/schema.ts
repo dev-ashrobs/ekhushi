@@ -49,8 +49,14 @@ export const plans = pgTable("plans", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   amountPaise: integer("amount_paise").notNull(),
-  /** null = never expires */
+  /** null = no rolling term; see liveUntil, and plans.expiryFor(). */
   daysLive: integer("days_live"),
+  /**
+   * A fixed end date instead of a rolling term — a festival plan, where
+   * what is sold is a deadline rather than a length of time. Set, and
+   * daysLive is ignored.
+   */
+  liveUntil: timestamp("live_until", { withTimezone: true }),
   active: text("active").notNull().default("yes"),
 });
 

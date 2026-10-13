@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache";
 import { db, schema } from "@/db";
 import { financialYear } from "./money";
 import { log } from "./log";
+import { expiryFor } from "./plans";
 
 export const giftTag = (slug: string) => `gift:${slug}`;
 
@@ -115,8 +116,11 @@ export async function settleOrder(args: {
       // see, not to paper over.
       throw new Error(`order ${order.ref} references missing plan ${order.planId}`);
     }
-    // null days = the gift never expires.
-    const expiresAt = plan.daysLive === null ? null : new Date(now.getTime() + plan.daysLive * 86_400_000);
+    /* One function answers this, for every plan shape: a fixed festival
+       deadline, a gift that never expires, or a rolling term. Computing it
+       inline here is how a plan ends up meaning one thing at checkout and
+       another at settlement. */
+    const expiresAt = expiryFor(plan, now);
 
     await tx
       .update(schema.orders)

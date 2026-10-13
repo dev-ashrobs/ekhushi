@@ -203,6 +203,18 @@ export const TEMPLATES: Record<TemplateKey, TemplateSpec> = {
     photoKey: "coverPhoto",
     voice: true,
   },
+  festival_chhath: {
+    dir: "festival-chhath",
+    configGlobal: "CHHATH_CONFIG",
+    pages: ["index.html"],
+    // No toName: Chhath wishes go to a group, not to a person.
+    fromName: "fromName",
+    listField: "wishes",
+    listKey: "wishes.items",
+    textKey: "text",
+    photoKey: "coverPhoto",
+    voice: true,
+  },
   surprise_dabba: {
     dir: "surprise-dabba-shayari-chalo",
     configGlobal: "DABBA_CONFIG",

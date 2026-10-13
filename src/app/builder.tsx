@@ -7,6 +7,7 @@ import { PALETTES } from "@/lib/palettes";
 import { formatFocus, parseFocus, photoFrame } from "@/lib/photo-frame";
 import { formatInr, GST_APPLICABLE, GST_PERCENT_LABEL, splitInclusiveGst } from "@/lib/money";
 import { cheapestPaidPaise, getPlan, isFree, priceFor, FIRST_ORDER_DISCOUNT_PCT } from "@/lib/plans";
+import type { FestivalWindow } from "@/lib/festival";
 import type { Account } from "@/lib/auth";
 import { LEGAL_NAV } from "@/lib/legal-nav";
 import { TEMPLATES } from "@/templates/registry";
@@ -105,7 +106,7 @@ export default function Builder({
   freeLeft,
   freeDays,
   discountLeft,
-  dussehra,
+  festivals,
 }: {
   paymentsReady: boolean;
   /** True only while settlement is faked. Never true on a live deployment. */
@@ -128,7 +129,7 @@ export default function Builder({
    */
   discountLeft: boolean;
   /** Set only while the festival is still coming. Null hides the strip. */
-  dussehra: { daysLeft: number } | null;
+  festivals: FestivalWindow[];
 }) {
   const [step, setStep] = useState<Step>(0);
   const [rel, setRel] = useState<Relationship | null>(null);
@@ -185,14 +186,22 @@ export default function Builder({
   const useFree = Boolean(freePlan) && takeFree;
   const plan = (useFree ? freePlan : paidPlan) ?? paidPlan;
 
-  /* How long Dussehra's free version lasts, read off the flow rather than
-     typed in here, so the strip cannot drift from what the order endpoint
-     will actually give. Computed up here with the other plan lookups. */
-  const dussehraFreeDays = useMemo(() => {
-    const p = pricingFor("festival", "dussehra");
-    const fp = p?.freePlanId ? getPlan(p.freePlanId) : undefined;
-    return fp?.daysLive ?? null;
-  }, []);
+  /* What each festival in season actually costs and how long its free
+     version lasts, read off the flow rather than typed into the strip, so
+     the strip cannot drift from what the order endpoint will give. The two
+     festivals are sold on different terms — Dussehra is a free fortnight
+     then a year, Chhath a free week then a fixed date — and the strip has
+     to be able to say so without knowing which is which. */
+  const festivalTerms = useMemo(() => {
+    const out: Record<string, { freeDays: number | null; paid: string | null }> = {};
+    for (const f of festivals) {
+      const p = pricingFor("festival", f.occasionId);
+      const fp = p?.freePlanId ? getPlan(p.freePlanId) : undefined;
+      const pp = p?.planId ? getPlan(p.planId) : undefined;
+      out[f.occasionId] = { freeDays: fp?.daysLive ?? null, paid: pp?.live ?? null };
+    }
+    return out;
+  }, [festivals]);
   const free = plan ? isFree(plan) : false;
   const canPublish = free || paymentsReady;
   /* The list price, and what this person actually pays for it.
@@ -784,42 +793,48 @@ export default function Builder({
                     place the free strip sits in rather than stacking another
                     banner above the choices, and it is shown by a date so it
                     cannot be left up stale after the day. */}
-                {dussehra ? (
+                {festivals.map((f) => (
                   <button
+                    key={f.occasionId}
                     type="button"
                     className="festbar"
+                    /* Which festival this strip is for. There can be two at
+                       once — mid-October 2026 has Dussehra a week out and
+                       Chhath a month out — so neither the markup nor a test
+                       can assume there is only one. */
+                    data-festival={f.occasionId}
                     /* chooseOccasion, not setRel/setOcc/setStep by hand.
                        Those three only move the screen; chooseOccasion is
                        also what creates the draft on the server. Setting
                        the state directly put somebody on the form with no
                        draft behind it, and publishing then failed on "this
                        draft hasn't saved yet" with nothing they could do
-                       about it — on the one entry point this festival has. */
+                       about it — on the one entry point a festival has. */
                     onClick={() => {
                       const rel = FLOW.find((r) => r.id === "festival");
-                      const occasion = rel?.occasions[0];
+                      const occasion = rel?.occasions.find((o) => o.id === f.occasionId);
                       if (!rel || !occasion) return;
                       void chooseOccasion(rel, occasion);
                     }}
                   >
                     <span className="festbar-icon" aria-hidden="true">
-                      🏹
+                      {f.emoji}
                     </span>
                     <span className="festbar-text">
-                      <b>Dussehra ki shubhkamnayein</b>
+                      <b>{f.title}</b>
                       <span className="festbar-sub">
-                        Send Dussehra greetings to your family and friends
-                        {dussehra.daysLeft > 0
-                          ? ` — ${dussehra.daysLeft} din baaki`
-                          : " — aaj hi hai"}
-                        {dussehraFreeDays ? ` · free mein ${dussehraFreeDays} din live` : ""}
+                        {f.sub}
+                        {f.daysLeft > 0 ? ` — ${f.daysLeft} din baaki` : " — aaj hi hai"}
+                        {festivalTerms[f.occasionId]?.freeDays
+                          ? ` · free mein ${festivalTerms[f.occasionId]!.freeDays} din live`
+                          : ""}
                       </span>
                     </span>
                     <span className="festbar-go" aria-hidden="true">
                       ›
                     </span>
                   </button>
-                ) : null}
+                ))}
 
                 <div className="choices">
                   {/* The festival is not a relationship, and listing it here

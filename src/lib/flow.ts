@@ -93,6 +93,7 @@ export type TemplateKey =
   | "brother_gully"
   | "sister_mehendi"
   | "festival_dussehra"
+  | "festival_chhath"
   | "special_her_subah"
   | "special_him_chhat"
   | "surprise_dabba";
@@ -453,7 +454,7 @@ export const FLOW: Relationship[] = [
   {
     id: "festival",
     emoji: "\u{1F3F9}",
-    name: "Dussehra",
+    name: "Tyohar",
     sub: "Shubhkamnayein — ghar aur doston ke liye",
     /* Not "kiske liye", the way every other category asks. One link goes to
        everybody, so the question is what is being sent, not who to. */
@@ -494,6 +495,46 @@ export const FLOW: Relationship[] = [
               "May the courage you need always arrive before the trouble does.",
               "May every Ravana in your year go up exactly as cleanly.",
               "May your house stay as full and as loud as it is today.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "chhath",
+        label: "Chhath Puja greetings",
+        sub: "Chaar din ki vidhi, ek link mein",
+        shareTitle: "Happy Chhath Puja",
+        shareImage: "/og-chhath.png",
+        templateKey: "festival_chhath",
+        /* The ordinary free week, and then ₹29 — not a year.
+           Chhath is four days in November and a greeting for it is worth
+           nothing in March, so selling a year of hosting for it would be
+           selling eleven months nobody wants. `chhath29` is priced and
+           dated for exactly what it is: the link stays up until the
+           festival ends, whenever it was bought. See plans.ts. */
+        freePlanId: "free7",
+        planId: "chhath29",
+        /* No "who is it for", same as Dussehra. Chhath wishes go to a
+           family group — one link, the same page for everybody — and there
+           is no "Dear ___" at the top of it. */
+        fields: [
+          {
+            id: "from",
+            kind: "text",
+            label: "Who is it from?",
+            placeholder: "Your name",
+            help: "The only name on it. Everyone you send it to sees the same page.",
+          },
+          {
+            id: "wishes",
+            kind: "long",
+            label: "Your wishes",
+            placeholder: "One per line.",
+            help: "Four or five short lines read best. They appear one under the other.",
+            starters: [
+              "Suraj dev ki tarah aapka ghar roz ujala ho — bina naage, bina shor.",
+              "Jo vrat aap rakhti hain, uska phal poore parivaar ko mile.",
+              "Aur agle Chhath par hum sab phir isi tarah ikatthe hon.",
             ],
           },
         ],

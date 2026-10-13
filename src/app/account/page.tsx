@@ -9,7 +9,7 @@ import ExtendButton from "./extend";
 import Notes, { type AccountNote } from "./notes";
 import { pricingFor } from "@/lib/flow";
 import { giftTitle } from "@/lib/gift-title";
-import { getPlan, isFreePlanId } from "@/lib/plans";
+import { getPlan, isFreePlanId, planClosed } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -205,8 +205,13 @@ export default async function AccountPage() {
              for `to` read every one of them as already cleared and quietly
              hid the upgrade button on the only gift that most needs it. */
           const hasContent = Object.keys(content).length > 0;
-          const yearPlan = getPlan(pricingFor(r.relationshipId, r.occasionId)?.planId ?? "");
-          const canExtend = onFree && alive && hasContent && Boolean(yearPlan);
+          const upgrade = getPlan(pricingFor(r.relationshipId, r.occasionId)?.planId ?? "");
+          /* A festival plan stops being sellable the day the festival ends.
+             Offering it afterwards would take ₹29 for a link that expires
+             in the same second — so the button goes when the date goes,
+             and the order endpoint refuses it too. */
+          const canExtend =
+            onFree && alive && hasContent && Boolean(upgrade) && !planClosed(upgrade!);
           return (
             <div className="giftrow" key={r.slug}>
               <span className="to">{title}</span>
@@ -247,12 +252,15 @@ export default async function AccountPage() {
                 <span className="keep">
                   <span className="keepnote">
                     {r.status === "expired"
-                      ? "The free week is over and the link has stopped working. Paying brings this same link back for a year."
-                      : "This is the free week. Pay and this same link stays up for a year — nothing to resend."}
+                      ? `The free period is over and the link has stopped working. Paying brings this same link back — ${upgrade!.live.toLowerCase()}.`
+                      : `This is the free period. Pay and this same link stays up — ${upgrade!.live.toLowerCase()} — with nothing to resend.`}
                   </span>
                   <ExtendButton
                     slug={r.slug}
-                    priceLabel={formatInr(yearPlan!.amountPaise)}
+                    priceLabel={formatInr(upgrade!.amountPaise)}
+                    /* "a year" is wrong for a festival greeting, which is
+                       sold until a date. The plan says what it sells. */
+                    termLabel={upgrade!.live}
                     expired={r.status === "expired"}
                   />
                 </span>

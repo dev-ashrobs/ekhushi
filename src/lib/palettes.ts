@@ -16,6 +16,9 @@ export const PALETTES: Record<TemplateKey, { pal: [string, string, string]; ink:
   brother_gully: { pal: ["#0F2E22", "#F5A524", "#B5232B"], ink: "#F3EDDF", label: "Gully" },
   sister_mehendi: { pal: ["#2E1020", "#F2A93B", "#E86A8A"], ink: "#F5E6E9", label: "Mehendi" },
   festival_dussehra:  { pal: ["#FFF4DC", "#C2560E", "#8A6410"], ink: "#3A2008", label: "Dussehra" },
+  /* The three colours the Chhath page is actually built from: the cream it
+     is read on, the sun it is about, and the river it stands in. */
+  festival_chhath:    { pal: ["#FFF6E6", "#BF2E0B", "#1F6F7A"], ink: "#40180A", label: "Chhath" },
   special_her_subah:  { pal: ["#FFF7EE", "#C2561F", "#9A6B14"], ink: "#33261F", label: "Subah" },
   special_him_chhat:  { pal: ["#101827", "#F2A74B", "#7FA7D4"], ink: "#E9E4DA", label: "Chhat" },
   both_parents_crayon: { pal: ["#FFF8EC", "#C2381F", "#F5B301"], ink: "#3A3226", label: "Crayon" },

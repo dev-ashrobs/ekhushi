@@ -90,7 +90,12 @@ describe("the lines themselves", () => {
       const page = readFileSync(path.join(process.cwd(), "templates", spec.dir, spec.pages[0]!), "utf8");
 
       // A line keyed to a screen that does not exist is a line nobody hears.
-      const scenes = [...page.matchAll(/id="scene-([a-z_]+)"/g)].map((m) => m[1]!);
+      /* [a-z0-9_], not [a-z_]. A design whose screens are numbered — the
+         four days of Chhath are `scene-d1` to `scene-d4` — matched nothing
+         at all under the old pattern, and the test then declared every one
+         of its day lines unreachable. The scene ids were right; the regex
+         reading them was not. */
+      const scenes = [...page.matchAll(/id="scene-([a-z0-9_]+)"/g)].map((m) => m[1]!);
       if (!scenes.length) return; // the four-page design keys on its pages instead
 
       // A line may also be keyed to a watched moment rather than a screen —

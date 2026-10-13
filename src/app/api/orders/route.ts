@@ -13,7 +13,7 @@ import { pricingFor } from "@/lib/flow";
 import { formatInr, splitInclusiveGst } from "@/lib/money";
 import { photoIdFrom, photos } from "@/lib/photo-store";
 import { firstOrderDiscountLeft, priceFor } from "@/lib/discount";
-import { FREE_PLAN_IDS, getPlan, isFree } from "@/lib/plans";
+import { expiryFor, FREE_PLAN_IDS, getPlan, isFree, planClosed } from "@/lib/plans";
 import { audit, purgeGift } from "@/lib/publish";
 import { templateSpec } from "@/templates/registry";
 import { clientIp, consume, LIMITS } from "@/lib/ratelimit";
@@ -117,6 +117,16 @@ export async function POST(req: Request) {
       throw badRequest("This one isn't free. The price is shown before you pay.");
     }
 
+    /* A festival plan sells a link that is live until a fixed date. Once
+       that date has gone there is nothing left to sell: the gift would be
+       published and expire in the same second, and the customer would have
+       paid for it. Refused here rather than relying on the festival strip
+       having been taken down, because the strip is a front-end decision and
+       this is the one that takes money. */
+    if (planClosed(plan)) {
+      throw badRequest("That festival is over for this year. This greeting can't be published any more.");
+    }
+
     /* Worked out before the free-site cap below, because that refusal has
        to quote a price and it must be the price this person would actually
        be charged. */
@@ -201,7 +211,7 @@ export async function POST(req: Request) {
         content,
         status: free ? "live" : "awaiting_payment",
         publishedAt: free ? now : null,
-        expiresAt: free && planRow.daysLive !== null ? new Date(now.getTime() + planRow.daysLive * 86_400_000) : null,
+        expiresAt: free ? expiryFor(planRow, now) : null,
       })
       .returning();
 
