@@ -27,3 +27,34 @@ export function voiceLang(raw: unknown): VoiceLang {
 export function voiceLabel(raw: unknown): string {
   return voiceLang(raw) === "hi" ? "Hindi" : "English";
 }
+
+/**
+ * Whether the gift should be read by a woman's voice or a man's.
+ *
+ * A PREFERENCE, not a guarantee, and the distinction matters. The voices
+ * belong to the device that opens the gift, not to us — the Web Speech API
+ * offers whatever the recipient's phone has installed, and it has no gender
+ * field at all, so this is matched against the names of the voices that
+ * actually ship on Android, iOS, Windows and macOS. A phone with only one
+ * Hindi voice gets that one whatever was chosen here.
+ *
+ * Which is why there is no "no preference" option and no way for this to
+ * fail visibly: it tips the ranking, and the gift still speaks either way.
+ */
+export type VoiceGender = "f" | "m";
+
+/** Most of these gifts are read in a woman's voice, so it leads. */
+export const DEFAULT_VOICE_GENDER: VoiceGender = "f";
+
+export const VOICE_GENDERS: { id: VoiceGender; label: string; sub: string }[] = [
+  { id: "f", label: "Zanana", sub: "A woman's voice" },
+  { id: "m", label: "Mardana", sub: "A man's voice" },
+];
+
+export function voiceGender(raw: unknown): VoiceGender {
+  return raw === "m" ? "m" : DEFAULT_VOICE_GENDER;
+}
+
+export function voiceGenderLabel(raw: unknown): string {
+  return voiceGender(raw) === "m" ? "Mardana" : "Zanana";
+}

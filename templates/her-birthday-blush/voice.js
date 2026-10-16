@@ -44,6 +44,9 @@
   if (!C) return;
 
   var WANT = typeof C.voiceLang === "string" ? C.voiceLang : "";
+  /* Chosen by the buyer at checkout. A preference the ranking leans on,
+     never a requirement — see score() below. */
+  var GENDER = C.voiceGender === "m" ? "m" : "f";
   if (WANT !== "hi" && WANT !== "en") return; // not bought with a voice; add nothing
   if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") return;
 
@@ -104,12 +107,87 @@
     window.setTimeout(go, 1200);
   }
 
-  function pick(voices, want) {
-    for (var i = 0; i < voices.length; i++) {
-      var l = voices[i].lang ? String(voices[i].lang).toLowerCase() : "";
-      if (l.indexOf(want) === 0) return voices[i];
+  /* ---------------- choosing which voice reads the gift ----------------
+
+     The voices belong to the phone that opens the gift, not to us. We
+     cannot ship one, and the Web Speech API has no gender field and no
+     quality field — only a name, a lang and a localService flag. So this
+     ranks what is installed, which is the whole of the available headroom.
+
+     It matters more than it sounds. The old version took the FIRST voice
+     whose language matched, and on most Androids that is the decade-old
+     robotic engine sitting above a perfectly good neural one in the same
+     list. Same device, same gift, markedly better reading. */
+
+  /* Names the good engines use for themselves, best first. Matched loosely
+     and case-insensitively: "Microsoft Swara Online (Natural) - Hindi
+     (India)", "Google हिन्दी", "Lekha (Enhanced)". */
+  var GOOD = ["neural", "natural", "premium", "enhanced", "online", "wavenet", "google"];
+  /* The obvious duds, kept below everything else rather than excluded —
+     on a device where one of these is all there is, it still speaks. */
+  var POOR = ["compact", "eloquence", "espeak", "pico"];
+
+  /* There is no gender on a SpeechSynthesisVoice, so these are the names
+     that actually ship on Android, iOS, Windows and macOS for the two
+     languages this product speaks. A name not on either list scores zero
+     and is placed on how good it sounds instead. */
+  var FEMALE = ["swara", "lekha", "veena", "heera", "kalpana", "female", "aditi", "raveena",
+                "neerja", "priya", "samantha", "karen", "moira", "tessa", "zira", "susan", "nicky"];
+  var MALE = ["madhur", "rishi", "hemant", "prabhat", "male", "ravi", "daniel", "alex",
+              "fred", "rishabh", "david", "mark", "george", "oliver", "aaron"];
+
+  function has(name, list) {
+    for (var i = 0; i < list.length; i++) if (name.indexOf(list[i]) !== -1) return true;
+    return false;
+  }
+
+  /**
+   * Score one voice for a wanted language and gender. Higher wins.
+   *
+   * Language is a gate rather than a score — a beautiful English voice is
+   * no use for Devanagari. Everything after that is preference, and a
+   * device with one voice gets that one however it scores.
+   */
+  function score(v, want, gender) {
+    var lang = v.lang ? String(v.lang).toLowerCase() : "";
+    if (lang.indexOf(want) !== 0) return -1;
+    var name = (v.name || v.voiceURI || "").toLowerCase();
+    var n = 0;
+
+    /* Quality first and by a wide margin: a neural voice of the wrong
+       gender is a better gift than a robotic one of the right gender. */
+    for (var i = 0; i < GOOD.length; i++) {
+      if (name.indexOf(GOOD[i]) !== -1) { n += 100 - i * 5; break; }
     }
-    return null;
+    if (has(name, POOR)) n -= 60;
+
+    if (gender === "m" && has(name, MALE)) n += 40;
+    else if (gender === "f" && has(name, FEMALE)) n += 40;
+    /* Clearly the other one. A small penalty, not a veto: on a phone with
+       exactly one Hindi voice this still leaves it the winner. */
+    else if (gender === "m" && has(name, FEMALE)) n -= 20;
+    else if (gender === "f" && has(name, MALE)) n -= 20;
+
+    /* An exact regional match — hi-IN over hi, en-IN over en-US — reads
+       Indian names and places closer to right. */
+    if (lang.indexOf("-in") !== -1) n += 12;
+    /* Installed locally rather than streamed: it starts instantly and it
+       still works on a train with no signal. Worth a little, not a lot. */
+    if (v.localService) n += 4;
+    if (v["default"]) n += 2;
+    return n;
+  }
+
+  function pick(voices, want, gender) {
+    var best = null;
+    var bestScore = -1;
+    for (var i = 0; i < voices.length; i++) {
+      var n = score(voices[i], want, gender);
+      /* Strictly greater, so an earlier voice wins a tie — the platform
+         lists its own preferred voice first and that is a real signal. */
+      if (n > bestScore) { bestScore = n; best = voices[i]; }
+    }
+    return bestScore < 0 ? null : best;
   }
 
   /** Remembered so a four-page design does not ask, or restart, twice. */
@@ -168,12 +246,12 @@
      */
     function resolve(lang) {
       if (lang === "hi") {
-        var hi = pick(voices, "hi");
+        var hi = pick(voices, "hi", GENDER);
         if (hi) return { voice: hi, lines: C.voice.hi, bcp: hi.lang || "hi-IN" };
-        var fb = pick(voices, "en");
+        var fb = pick(voices, "en", GENDER);
         return { voice: fb, lines: C.voice.hinglish || C.voice.en, bcp: fb ? fb.lang : "en-IN" };
       }
-      var en = pick(voices, "en");
+      var en = pick(voices, "en", GENDER);
       return { voice: en, lines: C.voice.en, bcp: en ? en.lang : "en-US" };
     }
 
@@ -278,13 +356,19 @@
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = "🔊";
 
-    /* The control is a speaker and nothing else. It used to read "Voice
-       assistant", which was a label for a thing nobody had asked for; now
-       every gift talks from the moment it opens, so the only question the
-       control answers is "how do I stop this", and a speaker answers it in
-       every language without being translated.
-       The accessible name is still a sentence — see paint(). */
+    /* A speaker and one word.
+       It was an icon on its own for a while, on the reasoning that an icon
+       needs no translating. That was true and still wrong: people were not
+       noticing a gift could read itself to them, because a small round
+       speaker in a corner reads as decoration. The word makes it a control.
+       It is one word so it survives both scripts, and it says what the
+       button will DO next rather than what is happening now — see paint(),
+       which is also where the full sentence for a screen reader lives. */
+    var word = document.createElement("span");
+    word.className = "ek-voice-word";
+
     toggle.appendChild(icon);
+    toggle.appendChild(word);
 
     var swap = document.createElement("button");
     swap.type = "button";
@@ -332,6 +416,10 @@
       toggle.setAttribute("aria-pressed", state.on ? "true" : "false");
       toggle.classList.toggle("on", state.on);
       icon.textContent = state.on ? "🔊" : "🔇";
+      /* Devanagari when the gift is being read in it, Latin otherwise, so
+         the control is in the same script as the page it belongs to. */
+      var dev = state.lines === C.voice.hi;
+      word.textContent = state.on ? (dev ? "बंद करो" : "Mute") : (dev ? "सुनो" : "Listen");
       /* The icon is the whole button, so the accessible name has to carry
          what a sighted reader gets from its shape and its state. */
       toggle.setAttribute("aria-label", state.on ? l.stop || "Mute the voice" : l.enable || "Listen to this page");
@@ -370,8 +458,35 @@
        One element, two positions, rather than two controls to keep in step. */
     var slot = document.getElementById("voiceSlot");
 
+    /* Is the slot actually where somebody will see it?
+
+       Every design puts the slot inside its opening screen, but "inside the
+       opening screen" is not the same as "on the first screenful": on some
+       of them it sits under a full-width photograph and a countdown, which
+       on a phone is well below the fold. A control nobody scrolls to is a
+       control nobody uses, and the ring drawing attention to it would be
+       drawing attention to empty space.
+
+       So the corner is not only for later screens any more. If the slot
+       would open out of sight, the control starts in the corner, where it
+       is visible from the first moment. Nothing in any design's markup had
+       to move for this, which is the point — thirteen covers are thirteen
+       compositions and none of them wants a speaker inserted at the top. */
+    function slotIsVisible() {
+      if (!slot || !slot.getBoundingClientRect) return true;
+      var r = slot.getBoundingClientRect();
+      var h = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (!h) return true;
+      // Zero-sized means the slot is inside something not being shown.
+      if (!r.width && !r.height && !r.top) return false;
+      /* 0.85 rather than 1: a control at the very bottom edge is on screen
+         and still missed, and the first screenful is what gets looked at. */
+      return r.top < h * 0.85;
+    }
+
     function place() {
       var floating = slot ? scene() !== firstScene() : true;
+      if (!floating && !slotIsVisible()) floating = true;
       /* The slot lives inside the opening section, and a hidden section hides
          everything in it — fixed positioning included. So the control is
          actually moved between the two parents rather than merely restyled.
@@ -395,6 +510,38 @@
     }
 
     place();
+    /* Turning a phone sideways moves the fold, and so can a photograph
+       finishing loading. Cheap to recheck; place() is idempotent. */
+    window.addEventListener("resize", place);
+    window.addEventListener("load", place);
+
+    /* ---------------- being noticed ----------------
+       A soft ring around the control for the first few seconds, and then
+       never again. The problem it solves is real and was reported from the
+       live site: people did not know a gift could read itself to them, so
+       the one control the page has was being walked straight past.
+
+       It stops on its own, and it stops the moment the reader touches
+       anything — an animation still going after somebody has engaged with
+       the page is nagging rather than pointing. Silent under
+       prefers-reduced-motion, where the CSS renders a static ring instead
+       of a pulse: the control still stands out, nothing moves. */
+    (function callAttention() {
+      wrap.classList.add("ek-voice--new");
+      var stopped = false;
+      function settle() {
+        if (stopped) return;
+        stopped = true;
+        wrap.classList.remove("ek-voice--new");
+        ["pointerdown", "keydown", "touchstart", "wheel"].forEach(function (e) {
+          window.removeEventListener(e, settle);
+        });
+      }
+      ["pointerdown", "keydown", "touchstart", "wheel"].forEach(function (e) {
+        window.addEventListener(e, settle, { passive: true });
+      });
+      window.setTimeout(settle, 6000);
+    })();
 
     /* ---------------- starting on its own ----------------
        The gift speaks its first line as soon as it opens, without anybody

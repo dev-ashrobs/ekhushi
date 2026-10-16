@@ -3,7 +3,14 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildConfig } from "@/templates/render";
 import { TEMPLATES } from "@/templates/registry";
-import { DEFAULT_VOICE_LANG, VOICE_CHOICES, voiceLang } from "@/lib/voice";
+import {
+  DEFAULT_VOICE_GENDER,
+  DEFAULT_VOICE_LANG,
+  VOICE_CHOICES,
+  VOICE_GENDERS,
+  voiceGender,
+  voiceLang,
+} from "@/lib/voice";
 
 const DESIGNS = Object.entries(TEMPLATES);
 const SCRIPTS = ["en", "hi", "hinglish"] as const;
@@ -29,6 +36,25 @@ describe("who gets a voice", () => {
     expect(VOICE_CHOICES.map((c) => c.id).sort()).toEqual(["en", "hi"]);
     expect(VOICE_CHOICES.some((c) => !c.id), "an empty choice is an off switch").toBe(false);
   });
+
+  it("takes a man's or a woman's voice, and nothing else", () => {
+    expect(voiceGender("m")).toBe("m");
+    expect(voiceGender("f")).toBe("f");
+    /* Same rule as the language: an unrecognised value is a preference
+       nobody can act on, not a reason to stop speaking. */
+    for (const odd of ["", "M", "male", "woman", null, undefined, 0, {}, ["m"]]) {
+      expect(voiceGender(odd), String(odd)).toBe(DEFAULT_VOICE_GENDER);
+    }
+    expect(VOICE_GENDERS.map((c) => c.id).sort()).toEqual(["f", "m"]);
+  });
+
+  for (const [key] of DESIGNS) {
+    it(`${key} carries the chosen voice, defaulting rather than dropping it`, async () => {
+      expect((await buildConfig(key, { to: "X", voice: "hi", voiceGender: "m" })).voiceGender).toBe("m");
+      expect((await buildConfig(key, { to: "X", voice: "hi", voiceGender: "f" })).voiceGender).toBe("f");
+      expect((await buildConfig(key, { to: "X", voice: "hi" })).voiceGender).toBe(DEFAULT_VOICE_GENDER);
+    });
+  }
 
   for (const [key] of DESIGNS) {
     it(`${key} carries the buyer's choice, and speaks regardless`, async () => {

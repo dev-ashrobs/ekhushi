@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { env } from "@/lib/env";
 import { lines } from "@/lib/flow";
 import { focusToCss } from "@/lib/photo-frame";
-import { voiceLang } from "@/lib/voice";
+import { voiceGender, voiceLang } from "@/lib/voice";
 import { templateSpec, type TemplateSpec } from "./registry";
 
 const ROOT = path.join(process.cwd(), "templates");
@@ -106,6 +106,9 @@ export async function buildConfig(
      config.js is all it takes for this to start working there. */
   if (cfg.voice && typeof cfg.voice === "object") {
     cfg.voiceLang = voiceLang(content.voice);
+    /* A preference the shared voice script leans its ranking on, not a
+       requirement it can meet — see VoiceGender in lib/voice.ts. */
+    cfg.voiceGender = voiceGender(content.voiceGender);
   }
 
   const to = typeof content.to === "string" ? content.to.trim() : "";

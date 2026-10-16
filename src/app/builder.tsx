@@ -11,7 +11,14 @@ import type { FestivalWindow } from "@/lib/festival";
 import type { Account } from "@/lib/auth";
 import { LEGAL_NAV } from "@/lib/legal-nav";
 import { TEMPLATES } from "@/templates/registry";
-import { VOICE_CHOICES, voiceLang, type VoiceLang } from "@/lib/voice";
+import {
+  VOICE_CHOICES,
+  VOICE_GENDERS,
+  voiceGender,
+  voiceLang,
+  type VoiceGender,
+  type VoiceLang,
+} from "@/lib/voice";
 
 type Data = Record<string, string>;
 type Saved = {
@@ -979,8 +986,10 @@ export default function Builder({
                 {formStep === 1 && TEMPLATES[occ.templateKey].voice ? (
                   <VoiceField
                     value={voiceLang(data.voice)}
+                    gender={voiceGender(data.voiceGender)}
                     toName={(data.to ?? "").trim()}
                     onChange={(v) => update("voice", v)}
+                    onGenderChange={(g) => update("voiceGender", g)}
                   />
                 ) : null}
 
@@ -1419,12 +1428,16 @@ export default function Builder({
  */
 function VoiceField({
   value,
+  gender,
   toName,
   onChange,
+  onGenderChange,
 }: {
   value: VoiceLang;
+  gender: VoiceGender;
   toName: string;
   onChange: (v: VoiceLang) => void;
+  onGenderChange: (g: VoiceGender) => void;
 }) {
   const who = toName || "they";
   const Who = who === "they" ? "They" : who;
@@ -1444,11 +1457,39 @@ function VoiceField({
           </button>
         ))}
       </div>
+
+      <label id="voice-gender-label" style={{ marginTop: "var(--s4)" }}>
+        Aur kis aawaz mein?
+      </label>
+      <div className="chips" role="group" aria-labelledby="voice-gender-label">
+        {VOICE_GENDERS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className="chip"
+            aria-pressed={gender === c.id}
+            onClick={() => onGenderChange(c.id)}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+
       <p className="helper">
         The gift reads itself out — what to tap, the cards, the candles, the
         parcel. It starts on its own when {who === "they" ? "they" : who} open{who === "they" ? "" : "s"} the
         link. {Who} can mute it with the speaker button, or switch language, at
         any time.
+      </p>
+      {/* Said plainly rather than discovered. The voices belong to the
+          phone that opens the gift — we cannot send one with it — so this
+          leans the choice rather than guaranteeing it, and a phone with
+          only one Hindi voice installed will use that one. Promising a
+          man's voice and delivering a woman's is a complaint; saying so
+          here is not. */}
+      <p className="helper">
+        Aawaz unke phone ki hoti hai, isliye yeh ek preference hai — jis phone
+        mein sirf ek hi awaaz ho, wahi bolegi.
       </p>
     </div>
   );
@@ -1835,6 +1876,13 @@ function FieldView({
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const id = `f_${field.id}`;
+  /* Which register the suggestions are in. Plain by default, always: the
+     looser set is an option somebody reaches for, never one they have to
+     delete. Per field, and not remembered between gifts — the same person
+     writes to a mate one day and their mother the next. */
+  const [masti, setMasti] = useState(false);
+  const hasMasti = Boolean(field.mastiStarters?.length);
+  const starters = (masti && hasMasti ? field.mastiStarters : field.starters) ?? [];
 
   if (field.kind === "chips") {
     return (
@@ -1888,7 +1936,32 @@ function FieldView({
       {field.starters ? (
         <div className="starters">
           <p>Samajh nahi aa raha kya likhein? Tap one to use it:</p>
-          {field.starters.map((line) => (
+
+          {/* Two registers, on the designs where the reader is a peer. Not
+              offered at all on the ones written to a parent or an elder
+              sibling — see mastiStarters in flow.ts. */}
+          {hasMasti ? (
+            <div className="tones" role="group" aria-label="Kis tarah ka?">
+              <button
+                type="button"
+                className="tone"
+                aria-pressed={!masti}
+                onClick={() => setMasti(false)}
+              >
+                Seedha
+              </button>
+              <button
+                type="button"
+                className="tone"
+                aria-pressed={masti}
+                onClick={() => setMasti(true)}
+              >
+                Masti
+              </button>
+            </div>
+          ) : null}
+
+          {starters.map((line) => (
             <button
               key={line}
               type="button"

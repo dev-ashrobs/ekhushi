@@ -511,7 +511,7 @@
    Under the opening button, where it is noticed. From the second screen on
    it floats instead, so it stays reachable without taking room from the
    writing. The four colours come from this design's own palette. ------ */
-.ek-voice { --ekv-bg: #0F2830; --ekv-fg: #F2EDE4; --ekv-edge: #2A4750; --ekv-accent: #FF7A66; }
+.ek-voice { --ekv-bg: #0F2830; --ekv-fg: #F2EDE4; --ekv-edge: #2A4750; --ekv-accent: #FF7A66; --ekv-ring: rgba(255, 122, 102, .40); }
 .ek-voice-slot { margin-top: 16px; }
 .ek-voice { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .ek-voice.floating {
@@ -581,14 +581,43 @@ body.ek-has-voice { padding-bottom: 104px; }
 
 /* ---- the speaker (added by e खुशी) ------------------------------------
    Every gift speaks from the moment it opens, so this control exists to
-   STOP it, not to start it. A round speaker, big enough to hit on a phone
-   (44px), with the label carried by aria-label rather than visible text —
-   an icon needs no translating. ---- */
+   STOP it, not to start it.
+
+   It was a bare round icon for a while, on the reasoning that an icon needs
+   no translating. True, and still wrong: a small round speaker reads as
+   decoration, and people were not realising a gift could read itself to
+   them. It is a pill with one word in it now — the word says what the next
+   tap DOES, and it is set in whichever script the gift is being read in. ---- */
 .ek-voice-btn {
-  width: 44px;
   min-width: 44px;
-  padding: 0;
+  padding: 0 16px 0 13px;
+  gap: 7px;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 999px;
+  font-weight: 700;
 }
 .ek-voice-icon { font-size: 18px; }
+.ek-voice-word { font-size: 13.5px; line-height: 1; white-space: nowrap; }
+
+/* ---- and being noticed, once ----
+   A ring that breathes for a few seconds when the gift opens, then stops
+   for good — see callAttention() in voice.js, which also kills it the
+   moment the reader touches anything. Under prefers-reduced-motion the
+   same ring is drawn and simply does not move: still prominent, nothing
+   animating at somebody who asked for that. */
+@keyframes ek-voice-ping {
+  0%   { box-shadow: 0 0 0 0 var(--ekv-ring, rgba(194, 24, 91, .40)); }
+  70%  { box-shadow: 0 0 0 12px rgba(0, 0, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+.ek-voice--new .ek-voice-btn {
+  border-color: var(--ekv-accent);
+  color: var(--ekv-accent);
+  animation: ek-voice-ping 1.9s ease-out 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ek-voice--new .ek-voice-btn {
+    animation: none;
+    box-shadow: 0 0 0 4px var(--ekv-ring, rgba(194, 24, 91, .22));
+  }
+}

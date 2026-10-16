@@ -19,6 +19,24 @@ export type Field = {
   options?: string[];
   /** Tappable half-sentences. A blank textarea is where people quit. */
   starters?: string[];
+  /**
+   * The same suggestions in a looser register, offered beside the plain ones
+   * rather than instead of them.
+   *
+   * Short, lowercase, observational — the voice of an Indian food-delivery
+   * billboard rather than imported internet slang. That is a deliberate
+   * choice about shelf life: a line built on a joke about everyday life
+   * still works next year, and a line built on whichever word was funny in
+   * October does not. These pages stay up for twelve months.
+   *
+   * ONLY on designs whose reader is a peer — friends, a younger sibling, a
+   * partner, an aise-hi surprise. Deliberately absent from Mumma, Papa,
+   * both parents, bade bhaiya, badi didi, the parents' anniversary and the
+   * festival greetings: the reader there is usually a generation up, the
+   * tone lands badly, and the sender cannot take it back once the link has
+   * gone. There is a test that fails if one appears on any of those.
+   */
+  mastiStarters?: string[];
 };
 
 export type Occasion = {
@@ -137,6 +155,25 @@ const siblingFields = (bro: boolean, address: string): Field[] => [
           "Every secret I gave her is still with her.",
           "She taught me how to answer relatives.",
         ],
+    /* Only for the younger two. `address` is "by name" for chhota bhai and
+       chhoti behen and the elder's own title for bade bhaiya and badi didi,
+       which is the one thing already in scope here that tells them apart —
+       and an elder sibling is exactly the reader this register is wrong
+       for. */
+    mastiStarters:
+      address !== "by name"
+        ? undefined
+        : bro
+          ? [
+              "khidki tooti thi. ilzaam kis par aaya, woh alag kahani hai.",
+              "aaj tak ghar pe nahi bataya. ek baar bhi nahi.",
+              "raat ke do baje maggi, dono kitchen mein khade.",
+            ]
+          : [
+              "ek dupatta, dono. kyunki main phir bhool gayi thi.",
+              "jo bhi bataya, aaj tak uske paas hai. leak zero.",
+              "rishtedaaron ko jawab dena isi ne sikhaya.",
+            ],
   },
 ];
 
@@ -167,6 +204,11 @@ export const FLOW: Relationship[] = [
               "You are unbelievably steady when everything else isn't.",
               "You make me braver than I actually am.",
             ],
+            mastiStarters: [
+              "tum ek cheez samjhane lagte ho aur mera pura din theek ho jaata hai.",
+              "sab log drama kar rahe hote hain, tum bas chai bana rahe hote ho.",
+              "mujhse zyada confidence tumhe mujh par hai. weird, par chalega.",
+            ],
           },
         ],
       },
@@ -188,6 +230,11 @@ export const FLOW: Relationship[] = [
               "The day we met, and how badly I played it.",
               "That trip where nothing went to plan and it was still the best week.",
               "The ordinary Tuesday I realised this was it.",
+            ],
+            mastiStarters: [
+              "pehli baar mile the. maine socha smooth tha. nahi tha.",
+              "woh trip jahan kuch plan ke hisaab se nahi hua. best week.",
+              "ek normal mangalwar, bina kuch special ke. wahi din tha.",
             ],
           },
         ],
@@ -212,6 +259,11 @@ export const FLOW: Relationship[] = [
               "You notice something is off before I say a word.",
               "You let me be completely unimpressive and still want me around.",
             ],
+            mastiStarters: [
+              "poochti ho din kaisa tha, aur phir sach mein sunti ho. rare.",
+              "mere bolne se pehle pata chal jaata hai. kaise, abhi tak nahi samjha.",
+              "main bilkul boring ho sakta hoon tumhare saamne. yeh bada deal hai.",
+            ],
           },
         ],
       },
@@ -234,6 +286,11 @@ export const FLOW: Relationship[] = [
               "You handle things without making them anyone else's problem.",
               "You take me seriously when I am not sure I should be.",
               "You are steady on the days when I am not.",
+            ],
+            mastiStarters: [
+              "sab sambhal lete ho aur kisi ko batate bhi nahi. har baar.",
+              "jis din mujhe khud par shaq hota hai, us din tum normal behave karte ho. kaafi hai.",
+              "shor mein bhi tum wahi rehte ho. steady. boring. perfect.",
             ],
           },
         ],
@@ -264,6 +321,11 @@ export const FLOW: Relationship[] = [
               "The first message — and how long I took to send it.",
               "First time I met your friends and survived it.",
               "The first time I said it and meant it.",
+            ],
+            mastiStarters: [
+              "pehla message. draft mein chalees minute pada tha.",
+              "pehli baar tumhare doston se mila. survive kiya.",
+              "pehli baar kaha tha, aur sach mein mtlb tha.",
             ],
           },
         ],
@@ -306,6 +368,11 @@ export const FLOW: Relationship[] = [
               "You are the one person I can say anything to and it stays there.",
               "Half my best stories have you in them.",
             ],
+            mastiStarters: [
+              "bulana nahi padta. bas aa jaata hai. har baar.",
+              "meri aadhi best stories mein tu hai. baaki aadhi teri wajah se hain.",
+              "jo tujhe bataya, wahin ruk gaya. aaj tak.",
+            ],
           },
         ],
       },
@@ -334,6 +401,11 @@ export const FLOW: Relationship[] = [
               "The day we became friends, which neither of us planned.",
               "That trip where nothing went right and we laughed the whole way.",
               "The night you picked up the phone when nobody else would have.",
+            ],
+            mastiStarters: [
+              "dost kab bane pata hi nahi chala. plan to bilkul nahi tha.",
+              "woh trip jahan sab kuch galat gaya aur hum hanste rahe.",
+              "us raat tune phone uthaya tha. aur kisi ne nahi uthaya hota.",
             ],
           },
         ],
@@ -566,6 +638,11 @@ export const FLOW: Relationship[] = [
               "Kuch khaas baat nahin. Bas tumhara naam lena tha.",
               "Chai banate waqt do cup nikal liye. Phir yaad aaya tum yahan nahin ho.",
               "Aaj ke liye bas itna kaafi hai. You've done enough.",
+            ],
+            mastiStarters: [
+              "koi kaam nahi tha. bas naam lena tha.",
+              "chai banate waqt do cup nikal liye. phir yaad aaya.",
+              "aaj ke liye itna kaafi hai. seriously, bas karo ab.",
             ],
           },
           { id: "moods", kind: "chips", label: "Group them by mood?", options: ["Haan, unhe chunne do", "Rakho random"] },
