@@ -30,12 +30,12 @@ test("a person can build and publish a gift from the first screen", async ({ pag
   await page.getByRole("button", { name: /Bana do/ }).click();
 
   /* Checkout offers the free week or the year. The price is still decided
-     by the gift and not chosen — her birthday is ₹119 whichever way — so
+     by the gift and not chosen — her birthday is ₹49 whichever way — so
      this takes the paid one and checks the bill agrees. */
   await expect(page.locator(".plan")).toHaveCount(2);
   await page.locator(".plan", { hasText: "Publish it" }).click();
-  await expect(page.locator(".bill-total")).toContainText("₹119.00");
-  const payBtn = page.getByRole("button", { name: /Pay ₹119\.00 securely/ });
+  await expect(page.locator(".bill-total")).toContainText("₹44.00");
+  const payBtn = page.getByRole("button", { name: /Pay ₹44\.00 securely/ });
   await expect(payBtn).toBeEnabled();
 
   // refusing without consent explains itself and moves focus to the fix
@@ -65,14 +65,14 @@ test("a gift with a free option offers exactly two choices, and only two", async
   await page.getByRole("button", { name: /Aage chalo/ }).click();
   await page.getByRole("button", { name: /Bana do/ }).click();
 
-  // Aise hi: free for four days, or ₹79 for a year. Nothing else.
+  // Aise hi: free for a week, or ₹39 for a year. Nothing else.
   await expect(page.locator(".plan")).toHaveCount(2);
   await expect(page.locator(".plan-price").first()).toContainText("Free");
-  await expect(page.locator(".plan-price").nth(1)).toContainText("₹79");
+  await expect(page.locator(".plan-price").nth(1)).toContainText("₹35");
 
   await page.locator(".plan").nth(1).click();
-  await expect(page.locator(".bill-total")).toContainText("₹79.00");
-  await expect(page.getByRole("button", { name: /Pay ₹79\.00/ })).toBeVisible();
+  await expect(page.locator(".bill-total")).toContainText("₹35.00");
+  await expect(page.getByRole("button", { name: /Pay ₹35\.00/ })).toBeVisible();
 
   await page.locator(".plan").first().click();
   await expect(page.locator(".bill-total")).toContainText("Free");
@@ -90,7 +90,7 @@ test("every gift now offers the free week beside its real price", async ({ page 
   // Two choices now, on every gift: the free week, or the year it really
   // costs. Mumma's birthday used to be the example of a gift with neither.
   await expect(page.locator(".plan")).toHaveCount(2);
-  await expect(page.locator(".screen.on")).toContainText("₹119");
+  await expect(page.locator(".screen.on")).toContainText("₹44");
   // and nothing offers a lock any more
   await expect(page.locator("#f_lock")).toHaveCount(0);
 });

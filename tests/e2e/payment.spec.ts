@@ -28,14 +28,14 @@ test("the price comes from the server, not the request", async ({ request }) => 
   // A browser sending its own amount, its own plan, or asking for the free
   // one it is not entitled to. The price is read from the occasion the draft
   // already names, so none of it lands: this draft is "her birthday", which
-  // is ₹119, and that is what gets charged.
+  // is ₹49, and that is what gets charged.
   const res = await request.post("/api/orders", {
     data: { draftId, planId: "y79", amountPaise: 100, amount: 1, total: 1 },
   });
   expect(res.status()).toBe(201);
   const order = await res.json();
-  expect(order.amountPaise).toBe(11900);
-  expect(order.basePaise + order.gstPaise).toBe(11900);
+  expect(order.amountPaise).toBe(4400);
+  expect(order.basePaise + order.gstPaise).toBe(4400);
 });
 
 test("the free week can be taken once, and never twice", async ({ request }) => {
@@ -166,7 +166,7 @@ test("an order is only readable by the person who placed it", async ({ request, 
   // The person who placed it sees it, money and all.
   const mine = await request.get(`/api/orders/${order.orderId}`);
   expect(mine.status()).toBe(200);
-  expect((await mine.json()).amountPaise).toBe(11900);
+  expect((await mine.json()).amountPaise).toBe(4400);
 
   // A stranger holding nothing but the id. 404 and not 403: a "forbidden"
   // would confirm the id is real, which is the useful half of the answer
@@ -193,7 +193,7 @@ test("the browser cannot ask for a discount it is not owed", async ({ request })
     data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
   });
   const one = await (await request.post("/api/orders", { data: { draftId: (await first.json()).id } })).json();
-  expect(one.amountPaise, "first paid gift").toBe(11900);
+  expect(one.amountPaise, "first paid gift").toBe(4400);
   await request.post("/api/dev/settle", { data: { orderId: one.orderId } });
 
   // Second gift, with every field a hopeful client might try bolted on.
@@ -213,7 +213,7 @@ test("the browser cannot ask for a discount it is not owed", async ({ request })
   });
   expect(res.status()).toBe(201);
   const body = await res.json();
-  expect(body.amountPaise, "a request field moved the price").toBe(13200);
+  expect(body.amountPaise, "a request field moved the price").toBe(4900);
 });
 
 test("the free site does not use up the discount", async ({ request }) => {
@@ -233,7 +233,7 @@ test("the free site does not use up the discount", async ({ request }) => {
     data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
   });
   const order = await (await request.post("/api/orders", { data: { draftId: (await paid.json()).id } })).json();
-  expect(order.amountPaise, "the free site swallowed the discount").toBe(11900);
+  expect(order.amountPaise, "the free site swallowed the discount").toBe(4400);
 });
 
 test("an order that was never paid for does not use up the discount", async ({ request }) => {
@@ -246,14 +246,14 @@ test("an order that was never paid for does not use up the discount", async ({ r
   const one = await (
     await request.post("/api/orders", { data: { draftId: (await abandoned.json()).id } })
   ).json();
-  expect(one.amountPaise).toBe(11900);
+  expect(one.amountPaise).toBe(4400);
   // deliberately NOT settled
 
   const real = await request.post("/api/drafts", {
     data: { relationshipId: "parents", occasionId: "mum", content: { to: "Mumma", from: "A", things: "x" } },
   });
   const two = await (await request.post("/api/orders", { data: { draftId: (await real.json()).id } })).json();
-  expect(two.amountPaise, "an abandoned checkout should not cost them the discount").toBe(11900);
+  expect(two.amountPaise, "an abandoned checkout should not cost them the discount").toBe(4400);
 });
 
 test("buying the year for a free gift is a first order, and is discounted", async ({ request }) => {
@@ -271,5 +271,5 @@ test("buying the year for a free gift is a first order, and is discounted", asyn
      the orders route, which is why it gets its own test. */
   const ext = await request.post(`/api/gift/${slug}/extend`);
   expect(ext.status()).toBe(201);
-  expect((await ext.json()).amountPaise, "the upgrade missed the discount").toBe(11900);
+  expect((await ext.json()).amountPaise, "the upgrade missed the discount").toBe(4400);
 });

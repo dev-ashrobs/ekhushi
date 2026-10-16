@@ -243,8 +243,13 @@ test("one address is cut off long before it can bury anybody", async ({ page }) 
   const slug = await publishDad(page.request);
   await page.goto(`/g/${slug}`);
 
-  // the per-address bucket: eight an hour by default
-  const ip = `203.0.113.${1 + Math.floor(Math.random() * 200)}`;
+  /* The per-address bucket: eight an hour by default. One address, held for
+     all twelve posts — and drawn from the same 64k space as every other
+     test here rather than from 200, because these counters live in Postgres
+     and outlast the run. Picking from 200 meant a later run eventually
+     reused an address that had already spent its allowance, and the test
+     failed on a limit that was working correctly. */
+  const ip = freshAddress();
   const statuses: number[] = [];
   for (let i = 0; i < 12; i++) {
     statuses.push((await postNote(page, slug, { body: `note ${i}` }, ip)).status());

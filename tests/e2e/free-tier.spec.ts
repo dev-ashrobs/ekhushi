@@ -56,7 +56,7 @@ test("the one free site is spent whichever gift it is spent on", async ({ reques
   const b = await draft(request, AISE_HI, { to: "Second", from: "Me", notes: "two" });
   const second = await request.post("/api/orders", { data: { draftId: b, useFree: true } });
   expect(second.status()).toBe(400);
-  expect((await second.json()).error.message).toContain("₹79");
+  expect((await second.json()).error.message).toContain("₹35");
 
   // and so is a completely different gift: the allowance is one per account
   const c = await draft(request, SURPRISE_HIM, { to: "Aarav", from: "Me", reasons: "You are steady." });
@@ -66,7 +66,7 @@ test("the one free site is spent whichever gift it is spent on", async ({ reques
   // paying for either of them still works
   const paid = await request.post("/api/orders", { data: { draftId: b } });
   expect(paid.status()).toBe(201);
-  expect((await paid.json()).amountPaise).toBe(7900);
+  expect((await paid.json()).amountPaise).toBe(3500);
 });
 
 test("every gift can be the free one, including the most expensive", async ({ request }) => {
@@ -117,7 +117,7 @@ test("the downloadable copy is not offered on anything", async ({ request }) => 
     firsts: "The first message.",
   });
   const order = await (await request.post("/api/orders", { data: { draftId: id } })).json();
-  expect(order.amountPaise).toBe(12900);
+  expect(order.amountPaise).toBe(3500);
   await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
   const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug;
 
@@ -191,7 +191,7 @@ test("one free site per account, whichever gift — and the second one is charge
 
   // And it can still be bought, at the real price, for a year.
   const paid = await (await request.post("/api/orders", { data: { draftId: secondDraft } })).json();
-  expect(paid.amountPaise).toBe(9900);
+  expect(paid.amountPaise).toBe(3500);
 });
 
 /* Dussehra's free version is a different plan — twenty days rather than
@@ -213,7 +213,7 @@ test("the free Dussehra greeting stays up for twenty days, not seven", async ({ 
 test("the paid Dussehra greeting is still a year, like everything else", async ({ request }) => {
   const id = await draft(request, DUSSEHRA, { from: "Ayush", wishes: "Shubhkamnayein." });
   const order = await (await request.post("/api/orders", { data: { draftId: id } })).json();
-  expect(order.amountPaise).toBe(7900);
+  expect(order.amountPaise).toBe(3500);
   await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
 
   const live = await (await request.get(`/api/orders/${order.orderId}`)).json();
@@ -243,7 +243,7 @@ test("and the same in the other direction", async ({ request }) => {
 
   // Still buyable at its real price.
   const paid = await (await request.post("/api/orders", { data: { draftId: dus } })).json();
-  expect(paid.amountPaise).toBe(7900);
+  expect(paid.amountPaise).toBe(3500);
 });
 
 test("a free Dussehra site can still be bought a year, and keeps its link", async ({ request }) => {
@@ -255,7 +255,7 @@ test("a free Dussehra site can still be bought a year, and keeps its link", asyn
      Dussehra gift read as "already paid for" and could not be upgraded. */
   const ext = await request.post(`/api/gift/${slug}/extend`);
   expect(ext.status(), "a free Dussehra gift must still be upgradeable").toBe(201);
-  expect((await ext.json()).amountPaise).toBe(7900);
+  expect((await ext.json()).amountPaise).toBe(3500);
 });
 
 test("a free site can be bought a year at the very same link", async ({ request }) => {
@@ -271,7 +271,7 @@ test("a free site can be bought a year at the very same link", async ({ request 
   const ext = await request.post(`/api/gift/${slug}/extend`);
   expect(ext.status(), "could not start the upgrade").toBe(201);
   const order = await ext.json();
-  expect(order.amountPaise).toBe(11900); // her birthday, the real price
+  expect(order.amountPaise).toBe(4400); // her birthday, the real price
 
   await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
   const after = await (await request.get(`/api/orders/${order.orderId}`)).json();

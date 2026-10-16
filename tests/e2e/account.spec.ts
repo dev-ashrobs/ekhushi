@@ -63,7 +63,7 @@ test("a published gift appears on your account with its link and receipt", async
   await page.goto("/account");
   await expect(page.locator(".giftrow")).toHaveCount(1);
   await expect(page.locator(".giftrow")).toContainText("For Mumma");
-  await expect(page.locator(".giftrow")).toContainText("₹119.00");
+  await expect(page.locator(".giftrow")).toContainText("₹44.00");
   await expect(page.locator(".giftrow")).toContainText("EK/");
 });
 
@@ -107,7 +107,7 @@ test("the free allowance is now per account, not per browser", async ({ page }) 
   expect((await make()).status()).toBe(201);
   const second = await make();
   expect(second.status()).toBe(400);
-  expect((await second.json()).error.message).toContain("₹79");
+  expect((await second.json()).error.message).toContain("₹35");
 
   // clearing cookies used to reset it; signing back into the same account does not
   await page.context().clearCookies();

@@ -67,7 +67,7 @@ export type Occasion = {
    * What this gift costs, as a plan id from src/lib/plans.ts.
    *
    * The price belongs to the occasion rather than to a tier the customer
-   * picks, so "Mumma's birthday" simply is ₹119 and there is no cheaper
+   * picks, so "Mumma's birthday" simply is ₹49 and there is no cheaper
    * version of it to choose. The server reads this from the draft; the
    * browser never sends a price or a plan id.
    */
@@ -190,7 +190,7 @@ export const FLOW: Relationship[] = [
         label: "Surprise him",
         sub: "His birthday",
         templateKey: "his_birthday_candlelit",
-        planId: "y99",
+        planId: "yr_simple",
         freePlanId: "free7",
         fields: [
           ...NAMES,
@@ -217,7 +217,7 @@ export const FLOW: Relationship[] = [
         label: "Surprise her",
         sub: "Her birthday",
         templateKey: "her_birthday_blush",
-        planId: "y119",
+        planId: "yr_detailed",
         freePlanId: "free7",
         fields: [
           ...NAMES,
@@ -245,7 +245,7 @@ export const FLOW: Relationship[] = [
         sub: "No occasion — just because",
         templateKey: "special_her_subah",
         freePlanId: "free7",
-        planId: "y79",
+        planId: "yr_detailed",
         fields: [
           ...NAMES,
           {
@@ -273,7 +273,7 @@ export const FLOW: Relationship[] = [
         sub: "No occasion — just because",
         templateKey: "special_him_chhat",
         freePlanId: "free7",
-        planId: "y79",
+        planId: "yr_simple",
         fields: [
           ...NAMES,
           {
@@ -300,7 +300,7 @@ export const FLOW: Relationship[] = [
         label: "Your anniversary",
         sub: "Monthly or yearly",
         templateKey: "couple_anniversary",
-        planId: "y129",
+        planId: "yr_simple",
         freePlanId: "free7",
         fields: [
           ...NAMES,
@@ -344,7 +344,7 @@ export const FLOW: Relationship[] = [
         label: "Surprise him",
         sub: "His birthday",
         templateKey: "his_birthday_candlelit",
-        planId: "y99",
+        planId: "yr_simple",
         freePlanId: "free7",
         /* The same design the partner version uses, with the handful of lines
            that assume a romance written again for a friend. */
@@ -381,7 +381,7 @@ export const FLOW: Relationship[] = [
         label: "Surprise her",
         sub: "Her birthday",
         templateKey: "her_birthday_blush",
-        planId: "y99",
+        planId: "yr_detailed",
         freePlanId: "free7",
         configOverrides: {
           "landing.tagline": "I put a little something together for you. It only takes a few minutes to go through — I promise it's worth it. 💛",
@@ -424,7 +424,7 @@ export const FLOW: Relationship[] = [
         label: "Mumma's birthday",
         sub: "A garden that grows as she reads",
         templateKey: "mum_garden",
-        planId: "y119",
+        planId: "yr_detailed",
         freePlanId: "free7",
         fields: [
           ...NAMES,
@@ -446,7 +446,7 @@ export const FLOW: Relationship[] = [
         label: "Papa's birthday",
         sub: "He's the hero of issue #1",
         templateKey: "dad_comic",
-        planId: "y99",
+        planId: "yr_simple",
         freePlanId: "free7",
         fields: [
           ...NAMES,
@@ -468,7 +468,7 @@ export const FLOW: Relationship[] = [
         label: "Dono ke liye",
         sub: "Crayon on paper, from the kids",
         templateKey: "both_parents_crayon",
-        planId: "y119",
+        planId: "yr_simple",
         freePlanId: "free7",
         fields: [
           ...NAMES,
@@ -490,7 +490,7 @@ export const FLOW: Relationship[] = [
         label: "Their anniversary",
         sub: "The seven vows, and how they kept them",
         templateKey: "parents_anniversary",
-        planId: "y99",
+        planId: "yr_simple",
         freePlanId: "free7",
         fields: [
           ...NAMES,
@@ -517,10 +517,10 @@ export const FLOW: Relationship[] = [
     sub: "Bhai ya behen, bade ya chhote",
     title: "Kaun hai — aur bade ya chhote?",
     occasions: [
-      { id: "ybro", label: "Chhota bhai", sub: "Gully cricket scorecard", templateKey: "brother_gully", freePlanId: "free7", planId: "y99", address: "by name", fields: siblingFields(true, "by name") },
-      { id: "ebro", label: "Bade bhaiya", sub: "Gully cricket scorecard", templateKey: "brother_gully", freePlanId: "free7", planId: "y99", address: "Bhaiya", fields: siblingFields(true, "Bhaiya") },
-      { id: "ysis", label: "Chhoti behen", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "y119", address: "by name", fields: siblingFields(false, "by name") },
-      { id: "esis", label: "Badi didi", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "y119", address: "Didi", fields: siblingFields(false, "Didi") },
+      { id: "ybro", label: "Chhota bhai", sub: "Gully cricket scorecard", templateKey: "brother_gully", freePlanId: "free7", planId: "yr_simple", address: "by name", fields: siblingFields(true, "by name") },
+      { id: "ebro", label: "Bade bhaiya", sub: "Gully cricket scorecard", templateKey: "brother_gully", freePlanId: "free7", planId: "yr_simple", address: "Bhaiya", fields: siblingFields(true, "Bhaiya") },
+      { id: "ysis", label: "Chhoti behen", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "yr_detailed", address: "by name", fields: siblingFields(false, "by name") },
+      { id: "esis", label: "Badi didi", sub: "A mehendi night", templateKey: "sister_mehendi", freePlanId: "free7", planId: "yr_detailed", address: "Didi", fields: siblingFields(false, "Didi") },
     ],
   },
   {
@@ -544,7 +544,7 @@ export const FLOW: Relationship[] = [
            come down before the festival it is for. Paid is a year, same as
            everything else. */
         freePlanId: "free20",
-        planId: "y79",
+        planId: "yr_simple",
         /* No "who is it for". Every other design here is a letter to one
            named person; this one is a greeting you forward to a family
            group, and there is no "Dear ___" at the top of it. Asking for a
@@ -625,7 +625,7 @@ export const FLOW: Relationship[] = [
         label: "Aise hi",
         sub: "Dabba, shayari, chalo",
         templateKey: "surprise_dabba",
-        planId: "y79",
+        planId: "yr_simple",
         freePlanId: "free7",
         fields: [
           ...NAMES,

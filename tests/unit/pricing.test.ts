@@ -28,34 +28,37 @@ import { formatInr } from "@/lib/money";
  * right.
  */
 const EXPECTED: Record<string, { list: number; first: number; free?: boolean }> = {
-  // Aise hi — no occasion at all
-  "surprise/direct": { list: 88, first: 79, free: true },
-  // Birthdays: ₹99 for him, his father, his brother
-  "partner/him": { list: 110, first: 99, free: true },
-  "parents/dad": { list: 110, first: 99 },
-  "siblings/ybro": { list: 110, first: 99 },
-  "siblings/ebro": { list: 110, first: 99 },
-  // Birthdays: ₹119 for her, her sister, her mother
-  "partner/her": { list: 132, first: 119 },
-  "parents/mum": { list: 132, first: 119 },
-  "siblings/ysis": { list: 132, first: 119 },
-  "siblings/esis": { list: 132, first: 119 },
-  // A friend's birthday is one flat price whichever design they pick, and
-  // never free: friends are the largest group anyone has, so a free one here
-  // would cost more than it does anywhere else.
-  "friends/him": { list: 110, first: 99 },
-  "friends/her": { list: 110, first: 99 },
-  // No occasion at all, for a partner: the same price as Aise hi, so the
-  // two no-occasion gifts do not undercut each other.
-  "partner/specialher": { list: 88, first: 79 },
-  "partner/specialhim": { list: 88, first: 79 },
-  // The festival greeting, priced with the other no-occasion gift.
-  "festival/dussehra": { list: 88, first: 79 },
-  // Anniversaries
-  "partner/anniv": { list: 143, first: 129 },
-  "parents/panniv": { list: 110, first: 99 },
-  // The crayon card for both parents
-  "parents/both": { list: 132, first: 119 },
+  /* Two prices for the whole catalogue since 16 Oct 2026: ₹49 and ₹39, with
+     the usual 10% off a person's first paid order landing them at ₹44 and
+     ₹35. How the two tiers were assigned is recorded in plans.ts, next to
+     the plans themselves, rather than here. */
+
+  // ₹49
+  "partner/her": { list: 49, first: 44 },
+  "partner/specialher": { list: 49, first: 44 },
+  "parents/mum": { list: 49, first: 44 },
+  "siblings/ysis": { list: 49, first: 44 },
+  "siblings/esis": { list: 49, first: 44 },
+  "friends/her": { list: 49, first: 44 },
+
+  // ₹39
+  "partner/him": { list: 39, first: 35, free: true },
+  "partner/specialhim": { list: 39, first: 35 },
+  "parents/dad": { list: 39, first: 35 },
+  "siblings/ybro": { list: 39, first: 35 },
+  "siblings/ebro": { list: 39, first: 35 },
+  "friends/him": { list: 39, first: 35 },
+
+  /* ₹39 as well: nothing here is addressed to one man or one woman — two
+     anniversaries, both parents, a gift with no occasion, and a greeting
+     that goes to a whole group. They sit at the lower of the two rather
+     than being assigned a gender they do not have. */
+  "surprise/direct": { list: 39, first: 35, free: true },
+  "partner/anniv": { list: 39, first: 35 },
+  "parents/panniv": { list: 39, first: 35 },
+  "parents/both": { list: 39, first: 35 },
+  "festival/dussehra": { list: 39, first: 35 },
+
   /* The one gift that is not sold by the year. ₹29 buys the link until
      Chhath ends, because a Chhath greeting is worth nothing in March. */
   "festival/chhath": { list: 29, first: 26 },
@@ -94,8 +97,10 @@ describe("what each gift costs", () => {
     }
   });
 
-  it("quotes ₹79 as the cheapest thing anyone can buy", () => {
-    expect(cheapestPaidPaise()).toBe(8800);
+  it("quotes ₹39 as the cheapest thing anyone can buy", () => {
+    /* The seasonal Chhath plan is cheaper still and is deliberately left
+       out of this figure — see `seasonal` on the Plan type. */
+    expect(cheapestPaidPaise()).toBe(3900);
   });
 });
 
@@ -175,8 +180,8 @@ describe("the free gift", () => {
   });
 
   it("still have a real price behind them for the second one", () => {
-    expect(getPlan(pricingFor("surprise", "direct")!.planId)!.amountPaise).toBe(8800);
-    expect(getPlan(pricingFor("partner", "him")!.planId)!.amountPaise).toBe(11000);
+    expect(getPlan(pricingFor("surprise", "direct")!.planId)!.amountPaise).toBe(3900);
+    expect(getPlan(pricingFor("partner", "him")!.planId)!.amountPaise).toBe(3900);
   });
 
   it("nothing is sold on a plan that never expires", () => {
@@ -243,10 +248,16 @@ describe("the first-order discount", () => {
     }
   });
 
-  it("is the four prices the site used to charge", () => {
+  it("lands the two prices on whole rupees", () => {
+    /* ₹49 and ₹39 were not chosen to make the discount land on a round
+       number the way ₹88 was chosen to land on ₹79, so these are simply
+       what 10% off comes to, rounded to the rupee. */
+    expect(firstOrderPaise(4900)).toBe(4400);
+    expect(firstOrderPaise(3900)).toBe(3500);
+    expect(firstOrderPaise(2900)).toBe(2600);
+    /* The retired plans still round correctly, because orders placed on
+       them are still in the database and still get receipts. */
     expect(firstOrderPaise(8800)).toBe(7900);
-    expect(firstOrderPaise(11000)).toBe(9900);
-    expect(firstOrderPaise(13200)).toBe(11900);
     expect(firstOrderPaise(14300)).toBe(12900);
   });
 

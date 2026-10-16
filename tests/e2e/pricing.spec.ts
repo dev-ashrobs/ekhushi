@@ -17,18 +17,18 @@ test.beforeEach(async ({ request }) => {
    order below, because the discount is the easiest thing in this app to get
    wrong in the direction that loses money. */
 const CASES: { rel: string; occ: string; what: string; first: number; list: number; content: Record<string, string> }[] = [
-  { rel: "surprise", occ: "direct", what: "Aise hi", first: 7900, list: 8800, content: { to: "Neha", notes: "one" } },
-  { rel: "partner", occ: "him", what: "his birthday", first: 9900, list: 11000, content: { to: "Aarav", reasons: "one" } },
-  { rel: "partner", occ: "her", what: "her birthday", first: 11900, list: 13200, content: { to: "Priya", memories: "one" } },
-  { rel: "partner", occ: "anniv", what: "a couple's anniversary", first: 12900, list: 14300, content: { to: "Meera", start: "2021-02-14", firsts: "one" } },
-  { rel: "parents", occ: "mum", what: "Mumma's birthday", first: 11900, list: 13200, content: { to: "Mumma", things: "one" } },
-  { rel: "parents", occ: "dad", what: "Papa's birthday", first: 9900, list: 11000, content: { to: "Papa", powers: "one" } },
-  { rel: "parents", occ: "both", what: "the crayon card", first: 11900, list: 13200, content: { to: "Mumma & Papa", promises: "one" } },
-  { rel: "parents", occ: "panniv", what: "parents' anniversary", first: 9900, list: 11000, content: { to: "Sunita & Rajesh", vows: "one" } },
-  { rel: "siblings", occ: "ybro", what: "a younger brother", first: 9900, list: 11000, content: { to: "Rohan", moments: "one" } },
-  { rel: "siblings", occ: "ebro", what: "an elder brother", first: 9900, list: 11000, content: { to: "Bhaiya", moments: "one" } },
-  { rel: "siblings", occ: "ysis", what: "a younger sister", first: 11900, list: 13200, content: { to: "Diya", moments: "one" } },
-  { rel: "siblings", occ: "esis", what: "an elder sister", first: 11900, list: 13200, content: { to: "Didi", moments: "one" } },
+  { rel: "surprise", occ: "direct", what: "Aise hi", first: 3500, list: 3900, content: { to: "Neha", notes: "one" } },
+  { rel: "partner", occ: "him", what: "his birthday", first: 3500, list: 3900, content: { to: "Aarav", reasons: "one" } },
+  { rel: "partner", occ: "her", what: "her birthday", first: 4400, list: 4900, content: { to: "Priya", memories: "one" } },
+  { rel: "partner", occ: "anniv", what: "a couple's anniversary", first: 3500, list: 3900, content: { to: "Meera", start: "2021-02-14", firsts: "one" } },
+  { rel: "parents", occ: "mum", what: "Mumma's birthday", first: 4400, list: 4900, content: { to: "Mumma", things: "one" } },
+  { rel: "parents", occ: "dad", what: "Papa's birthday", first: 3500, list: 3900, content: { to: "Papa", powers: "one" } },
+  { rel: "parents", occ: "both", what: "the crayon card", first: 3500, list: 3900, content: { to: "Mumma & Papa", promises: "one" } },
+  { rel: "parents", occ: "panniv", what: "parents' anniversary", first: 3500, list: 3900, content: { to: "Sunita & Rajesh", vows: "one" } },
+  { rel: "siblings", occ: "ybro", what: "a younger brother", first: 3500, list: 3900, content: { to: "Rohan", moments: "one" } },
+  { rel: "siblings", occ: "ebro", what: "an elder brother", first: 3500, list: 3900, content: { to: "Bhaiya", moments: "one" } },
+  { rel: "siblings", occ: "ysis", what: "a younger sister", first: 4400, list: 4900, content: { to: "Diya", moments: "one" } },
+  { rel: "siblings", occ: "esis", what: "an elder sister", first: 4400, list: 4900, content: { to: "Didi", moments: "one" } },
 ];
 
 async function order(request: APIRequestContext, c: (typeof CASES)[number]) {
@@ -65,7 +65,7 @@ for (const c of CASES) {
 test("every price on the public pricing page is one the server will charge", async ({ request }) => {
   const html = await (await request.get("/legal/pricing")).text();
   // Both columns: what a gift costs, and what the first paid one costs.
-  for (const amount of ["₹88", "₹110", "₹132", "₹143", "₹79", "₹99", "₹119", "₹129"]) {
+  for (const amount of ["₹49", "₹39", "₹44", "₹35", "₹29", "₹26"]) {
     expect(html, `pricing page is missing ${amount}`).toContain(amount);
   }
   // and it says what the second column is, rather than leaving two numbers
@@ -107,9 +107,17 @@ test("every published gift carries the e खुशी mark", async ({ request })
   expect(logo.headers()["content-type"]).toContain("svg");
 });
 
-test("a friend's gift is ₹99 either way, and can be the free one", async ({ request }) => {
+test("a friend's gift is priced by its design, and can be the free one", async ({ request }) => {
   await signIn(request);
-  for (const occasionId of ["him", "her"]) {
+  /* The two friends' gifts used to be one flat price whichever design was
+     picked. They are not any more: the blush design is four pages and sits
+     in the ₹49 tier, the candlelit one is a single page at ₹39.
+
+     Both come back discounted. Neither order here is ever settled, and the
+     first-order discount is spent by PAYING for something, not by opening a
+     checkout — which is a rule worth having a test walk into. */
+  const want: Record<string, number> = { her: 4400, him: 3500 };
+  for (const occasionId of ["her", "him"]) {
     const d = await request.post("/api/drafts", {
       data: { relationshipId: "friends", occasionId, content: { to: "Rohan", from: "Arjun" } },
     });
@@ -118,7 +126,7 @@ test("a friend's gift is ₹99 either way, and can be the free one", async ({ re
 
     const res = await request.post("/api/orders", { data: { draftId } });
     expect(res.status()).toBe(201);
-    expect((await res.json()).amountPaise, `friends/${occasionId}`).toBe(9900);
+    expect((await res.json()).amountPaise, `friends/${occasionId}`).toBe(want[occasionId]);
 
     // Every gift can be the one free site, friends included.
     const free = await request.post("/api/orders", { data: { draftId, useFree: true } });
@@ -147,12 +155,13 @@ test("a friend's gift is not signed the way a partner's is", async ({ request })
 
 test("the no-occasion partner gifts publish, each with its own design", async ({ request, page }) => {
   await signIn(request);
-  /* Two gifts on one account, so the first is the discounted ₹79 and the
-     second is the ₹88 list price. Asserted rather than worked around,
-     because this is the ordinary shape of a returning customer. */
+  /* Two gifts on one account, so the first is discounted and the second is
+     the list price. Asserted rather than worked around, because this is the
+     ordinary shape of a returning customer. The two also sit in different
+     tiers now — ₹49 for her design, ₹39 for his — so this covers both. */
   for (const [occasionId, marker, paise] of [
-    ["specialher", "Jo tum roz karti ho", 7900],
-    ["specialhim", "Jo tum roz karte ho", 8800],
+    ["specialher", "Jo tum roz karti ho", 4400],
+    ["specialhim", "Jo tum roz karte ho", 3900],
   ] as const) {
     const d = await request.post("/api/drafts", {
       data: {
@@ -198,7 +207,7 @@ test("the Dussehra greeting publishes, counts down, and links out for darshan", 
   const draftId = (await d.json()).id as string;
 
   const order = await (await request.post("/api/orders", { data: { draftId } })).json();
-  expect(order.amountPaise).toBe(7900);
+  expect(order.amountPaise).toBe(3500);
   await request.post("/api/dev/settle", { data: { orderId: order.orderId } });
   const slug = (await (await request.get(`/api/orders/${order.orderId}`)).json()).slug as string;
 

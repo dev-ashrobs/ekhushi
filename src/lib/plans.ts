@@ -150,6 +150,40 @@ export const PLANS: readonly Plan[] = [
     seasonal: true,
     live: "Live till Chhath ends (17 Nov)",
   },
+  /* ---------------------------------------------------------------------
+     THE TWO PRICES EVERYTHING IS SOLD AT, FROM 16 OCTOBER 2026.
+
+     ₹49 for the detailed designs, ₹39 for the rest. The ids say which tier
+     a plan is rather than what it costs, which is the mistake the four
+     below are a monument to: `y79` has not cost ₹79 since the 12th.
+
+     HOW THE TIERS WERE ACTUALLY ASSIGNED, so nobody has to guess later:
+     Ayush set ₹49 for the designs written to a woman and ₹39 for the ones
+     written to a man, with everything ungendered — the anniversaries, both
+     parents, Aise hi, Dussehra — at ₹39.
+
+     Nothing customer-facing says that. The pricing page is built by
+     grouping occasions by plan (see legal.ts), so it lists the designs at
+     each price and never mentions gender, and that is deliberate: the same
+     page charging more for a gift to a woman, in those words, is a thing
+     that gets screenshotted.
+
+     Worth knowing if these are ever revisited: the design-complexity story
+     holds for the blush four-pager and not much else. Mumma's garden and
+     Papa's comic are both single-page designs of the same weight, sitting
+     ₹10 apart. ------------------------------------------------------- */
+  { id: "yr_detailed", name: "Ek saal", amountPaise: 4900, daysLive: YEAR, live: "Live for 1 year" },
+  { id: "yr_simple", name: "Ek saal", amountPaise: 3900, daysLive: YEAR, live: "Live for 1 year" },
+
+  /* ---------------------------------------------------------------------
+     RETIRED, AND KEPT ON PURPOSE.
+
+     No occasion is sold on these any more. They stay defined because an
+     order row stores the plan it was bought on, and the archive endpoint
+     and the pricing table both look a plan up by that stored id — delete
+     these and every gift bought before the 16th reads as having no plan at
+     all. They cost nothing to keep and they are not offered anywhere.
+     ------------------------------------------------------------------ */
   { id: "y79", name: "Ek saal", amountPaise: 8800, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y99", name: "Ek saal", amountPaise: 11000, daysLive: YEAR, live: "Live for 1 year" },
   { id: "y119", name: "Ek saal", amountPaise: 13200, daysLive: YEAR, live: "Live for 1 year" },
