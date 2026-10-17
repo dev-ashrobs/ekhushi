@@ -133,13 +133,36 @@
 
   .appname {
     font-family: var(--font-display), 'Baloo 2', sans-serif; font-weight: 700;
-    font-size: 1.32rem; flex: 1;
+    font-size: 1.32rem; flex: 1; min-width: 0;
+    /* A column now, because the Instagram handle sits under the wordmark on
+       the opening screen. The two glyphs of the wordmark keep their own row
+       inside `.mark` — they are aligned on the baseline, and a column would
+       have broken that. */
+    display: flex; flex-direction: column; align-items: flex-start;
+  }
+  .mark {
     /* Devanagari hangs matras above the shirorekha and below the baseline.
        At line-height 1.1 the matra on खुशी was clipped by the appbar.
        A Devanagari wordmark needs vertical room a Latin one does not. */
     line-height: 1.45;
     display: flex; align-items: baseline; gap: 0.16em;
   }
+
+  /* ---- where to find us ----
+     Under the wordmark, on the opening screen only. Small and quiet: it is
+     a way to look the shop up before trusting it with a gift, not a thing
+     to pull people off the page they came to use. */
+  .iglink {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: .01em;
+    line-height: 1; color: var(--muted); text-decoration: none;
+    margin-top: 1px; padding: 3px 0;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .iglink:hover { color: var(--rani); }
+  .iglink:focus-visible { outline: 2px solid var(--rani); outline-offset: 2px; border-radius: 4px; }
+  .iglink svg { flex: none; }
   /* Mixed script. A lowercase Latin "e" is only x-height tall while Devanagari
      fills the whole em, so at matched font-size the "e" reads as a stray letter
      rather than a prefix. Set larger and baseline-aligned, the two scripts sit

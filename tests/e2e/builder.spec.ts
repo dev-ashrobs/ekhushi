@@ -344,3 +344,28 @@ test("switching design mid-session publishes the design on screen, not the previ
   expect(html, "the previous design leaked into this gift").not.toContain("superhero");
   expect(html).toContain("Shubhkamnayein");
 });
+
+test("the Instagram handle sits under the wordmark, on the opening screen only", async ({ page }) => {
+  await page.goto("/");
+
+  const ig = page.locator(".iglink");
+  await expect(ig).toBeVisible();
+  await expect(ig).toHaveAttribute("href", "https://www.instagram.com/ashrobs_tech01");
+  /* Opens away from the gift somebody is in the middle of writing, and
+     without handing Instagram a referrer or a handle on this window. */
+  await expect(ig).toHaveAttribute("target", "_blank");
+  await expect(ig).toHaveAttribute("rel", /noopener/);
+  await expect(ig).toHaveAttribute("rel", /noreferrer/);
+
+  // under the wordmark, not beside it
+  const mark = await page.locator(".appname .mark").boundingBox();
+  const link = await ig.boundingBox();
+  expect(link!.y, "below the logo").toBeGreaterThan(mark!.y);
+  expect(Math.abs(link!.x - mark!.x), "left-aligned with it").toBeLessThan(4);
+
+  /* And gone once they start. The appbar is the one piece of chrome on
+     every screen, and somebody halfway through writing a gift does not
+     need a way off the site. */
+  await page.getByRole("button", { name: /Partner/ }).click();
+  await expect(page.locator(".iglink")).toHaveCount(0);
+});

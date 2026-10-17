@@ -692,10 +692,42 @@ export default function Builder({
               </button>
             </span>
             <div className="appname">
-              <span className="e">e</span>
-              <span className="word" lang="hi">
-                खुशी
+              <span className="mark">
+                <span className="e">e</span>
+                <span className="word" lang="hi">
+                  खुशी
+                </span>
               </span>
+              {/* Only on the opening screen. Somebody halfway through writing
+                  a gift does not need a way off the site, and the appbar is
+                  the one piece of chrome that is on every screen. */}
+              {step === 0 ? (
+                <a
+                  className="iglink"
+                  href="https://www.instagram.com/ashrobs_tech01"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {/* Drawn rather than an emoji or a hosted image: it has to
+                      sit on the baseline next to 11px text, and it costs no
+                      request. */}
+                  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">
+                    <rect
+                      x="2.5"
+                      y="2.5"
+                      width="19"
+                      height="19"
+                      rx="5.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                    <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <circle cx="17.6" cy="6.4" r="1.4" fill="currentColor" />
+                  </svg>
+                  @ashrobs_tech01
+                </a>
+              ) : null}
             </div>
             <span className={`saved${Date.now() - savedAt < 1600 ? " on" : ""}`} role="status">
               {savedAt ? (
